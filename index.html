@@ -1,0 +1,3108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WORD BALATRO · 霓虹词场</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff0055;
+      --neon-gold: #ffd700;
+      --neon-green: #00ff66;
+      --neon-purple: #b829ff;
+      --bg-void: #070312;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-void);
+      color: #f8fafc;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-arcade {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Animated Cyber Perspective Grid Background */
+    .cyber-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(184, 41, 255, 0.22) 0%, rgba(7, 3, 18, 0.96) 72%),
+        linear-gradient(180deg, #090418 0%, #14072b 50%, #06020f 100%);
+      overflow: hidden;
+    }
+
+    .cyber-grid-floor {
+      position: absolute;
+      bottom: -25%;
+      left: -50%;
+      width: 200%;
+      height: 85%;
+      background-image:
+        linear-gradient(to right, rgba(0, 243, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 0, 85, 0.18) 1px, transparent 1px);
+      background-size: 48px 48px;
+      transform: perspective(420px) rotateX(62deg);
+      animation: gridScroll 3.5s linear infinite;
+      mask-image: linear-gradient(to top, rgba(0,0,0,1) 15%, rgba(0,0,0,0) 90%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 15%, rgba(0,0,0,0) 90%);
+    }
+
+    @keyframes gridScroll {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 48px; }
+    }
+
+    /* CRT Scanlines & Vignette Overlay */
+    .crt-scanlines {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%),
+        radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.72) 100%);
+      background-size: 100% 3px, 100% 100%;
+    }
+
+    /* Fullscreen Particle Canvas */
+    #fx-canvas {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 3D Tilt & Tactile Cyber Cards */
+    .card-wrapper {
+      perspective: 900px;
+    }
+
+    .word-card {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      transform-style: preserve-3d;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .word-card.selected {
+      transform: translateY(-24px) scale(1.07) !important;
+      box-shadow: 0 0 28px rgba(0, 243, 255, 0.75), 0 0 0 3px var(--neon-cyan) !important;
+      z-index: 30;
+    }
+
+    /* Tier Cyber Visual Styles */
+    .tier-1 {
+      background: linear-gradient(155deg, #1b1e2e 0%, #0f111a 100%);
+      border: 2px solid #64748b;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+    }
+
+    .tier-2 {
+      background: linear-gradient(155deg, #062c1e 0%, #031710 100%);
+      border: 2px solid var(--neon-green);
+      box-shadow: 0 0 18px rgba(0, 255, 102, 0.25), inset 0 0 15px rgba(0, 255, 102, 0.1);
+    }
+
+    .tier-3 {
+      background: linear-gradient(155deg, #06243d 0%, #031221 100%);
+      border: 2px solid var(--neon-cyan);
+      box-shadow: 0 0 22px rgba(0, 243, 255, 0.32), inset 0 0 18px rgba(0, 243, 255, 0.14);
+    }
+
+    .tier-4 {
+      background: linear-gradient(155deg, #270b45 0%, #130424 100%);
+      border: 2px solid var(--neon-purple);
+      box-shadow: 0 0 24px rgba(184, 41, 255, 0.4), inset 0 0 20px rgba(184, 41, 255, 0.18);
+    }
+
+    /* Lv.5 Holographic Gold Foil Card */
+    .tier-5 {
+      background: linear-gradient(135deg, #3d2800 0%, #1f1300 45%, #472e00 100%);
+      border: 2px solid var(--neon-gold);
+      animation: goldPulse 2.2s infinite alternate;
+    }
+
+    .tier-5::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -120%;
+      width: 75%;
+      height: 200%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+    /* Curse Card Glitch Border - 3 Escalating Abyssal Tiers */
+    .tier-curse-1 {
+      background: linear-gradient(155deg, #420718 0%, #1c0209 100%);
+      border: 2px solid #ff0055;
+      box-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
+    }
+
+    .tier-curse-2 {
+      background: linear-gradient(155deg, #2b0642 0%, #12011f 100%);
+      border: 2px solid #d946ef;
+      box-shadow: 0 0 28px rgba(217, 70, 239, 0.75), inset 0 0 15px rgba(255, 0, 85, 0.35);
+      animation: curseFlicker 1.4s infinite;
+    }
+
+    .tier-curse-3 {
+      background: linear-gradient(155deg, #170308 0%, #090103 60%, #3b1700 100%);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 36px rgba(255, 0, 85, 0.9), 0 0 18px rgba(251, 191, 36, 0.8);
+      animation: hellfirePulse 0.9s infinite alternate;
+    }
+
+    @keyframes curseFlicker {
+      0%, 100% { border-color: #d946ef; }
+      50% { border-color: #ff0055; box-shadow: 0 0 34px rgba(255, 0, 85, 0.9); }
+    }
+
+    @keyframes hellfirePulse {
+      0% { transform: scale(1); box-shadow: 0 0 24px rgba(255, 0, 85, 0.8), inset 0 0 14px rgba(251, 191, 36, 0.4); }
+      100% { transform: scale(1.015); box-shadow: 0 0 42px rgba(251, 191, 36, 0.95), inset 0 0 22px rgba(255, 0, 85, 0.7); }
+    }
+
+    /* Joker Neon Frame */
+    .joker-card {
+      background: linear-gradient(135deg, #160c2e 0%, #27124d 50%, #120826 100%);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .joker-card:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 0 26px rgba(245, 158, 11, 0.65);
+    }
+
+    /* Neon Score Boxes */
+    .box-chips {
+      background: linear-gradient(180deg, rgba(0, 140, 255, 0.28) 0%, rgba(0, 45, 95, 0.85) 100%);
+      border: 2px solid var(--neon-cyan);
+      box-shadow: 0 0 22px rgba(0, 243, 255, 0.4), inset 0 0 14px rgba(0, 243, 255, 0.25);
+    }
+
+    .box-mult {
+      background: linear-gradient(180deg, rgba(255, 0, 85, 0.32) 0%, rgba(95, 0, 32, 0.85) 100%);
+      border: 2px solid var(--neon-pink);
+      box-shadow: 0 0 22px rgba(255, 0, 85, 0.45), inset 0 0 14px rgba(255, 0, 85, 0.25);
+    }
+
+    .num-pop {
+      animation: numPop 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes numPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.42); filter: brightness(1.5); }
+      100% { transform: scale(1); }
+    }
+
+    /* Screen Shake */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-8px, 4px) rotate(-0.8deg); }
+      30% { transform: translate(8px, -4px) rotate(0.8deg); }
+      45% { transform: translate(-6px, -3px) rotate(-0.4deg); }
+      60% { transform: translate(6px, 3px) rotate(0.4deg); }
+      75% { transform: translate(-3px, 2px) rotate(0deg); }
+    }
+    .shake-hard {
+      animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes floatDamage {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+      25% { opacity: 1; transform: translate(-50%, -25px) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -75px) scale(1.05); }
+    }
+    .damage-float {
+      position: fixed;
+      left: 50%;
+      z-index: 58;
+      pointer-events: none;
+      animation: floatDamage 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      text-shadow: 0 0 16px currentColor;
+    }
+
+    /* Fever Border Glow when combo > 0 */
+    .fever-frame {
+      box-shadow: inset 0 0 45px rgba(255, 0, 85, 0.35), inset 0 0 90px rgba(0, 243, 255, 0.2);
+    }
+
+    /* Prevent iOS long-press callout on interactive cards */
+    .no-callout {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative">
+  <!-- Cyber Grid & CRT Overlays -->
+  <div class="cyber-bg">
+    <div class="cyber-grid-floor"></div>
+  </div>
+  <div class="crt-scanlines"></div>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- TOP ARCADE HUD -->
+  <header class="w-full bg-[#090418]/90 border-b-2 border-cyan-500/30 px-3 py-2.5 sm:px-6 backdrop-blur-md sticky top-0 z-40 shadow-[0_4px_30px_rgba(0,243,255,0.12)]">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Stage -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-fuchsia-600 via-rose-600 to-amber-500 flex items-center justify-center shadow-[0_0_20px_rgba(255,0,85,0.6)] border border-white/30">
+          <span class="font-arcade text-xl font-black text-white tracking-tighter">WB</span>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-arcade text-sm sm:text-base font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-400">
+              WORD BALATRO
+            </span>
+            <button id="hud-book-badge" onclick="openDeckLobby()" class="px-2.5 py-0.5 text-xs font-black rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/70 hover:brightness-125 transition cursor-pointer" title="点击切换正式词书">
+              ⚡ 试玩模式 · 切换词书 ▾
+            </button>
+            <button id="hud-stake-badge" onclick="toggleStakeModal(true)" class="px-2.5 py-0.5 text-xs font-black rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/60 hover:brightness-125 transition cursor-pointer" title="点击切换难度档位">
+              🟡 普通·阶梯隐藏 ▾
+            </button>
+            <span id="hud-blind-badge" class="px-2.5 py-0.5 text-xs font-black rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 shadow-[0_0_10px_rgba(0,243,255,0.25)]">
+              STAGE 1 · 小盲注
+            </span>
+            <span id="hud-boss-rule" class="hidden text-xs font-extrabold text-rose-300 bg-rose-950/90 border border-rose-500 px-2.5 py-0.5 rounded-md animate-pulse">
+              BOSS限制
+            </span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
+            <span id="hud-book-progress">词书进度: <b class="text-emerald-300 font-mono-num">0/12</b> (剩余 12)</span>
+            <span>•</span>
+            <span>本局牌堆: <b id="hud-deck-count" class="text-cyan-300 font-mono-num">12</b></span>
+            <span>•</span>
+            <span>宿敌错词: <b id="hud-curse-count" class="text-rose-400 font-mono-num">0</b></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jackpot Target Meter -->
+      <div class="flex-1 min-w-[230px] max-w-md bg-[#0d0722] border-2 border-fuchsia-500/40 rounded-2xl p-2 px-3.5 shadow-[inset_0_0_20px_rgba(255,0,85,0.15)]">
+        <div class="flex justify-between items-baseline text-xs mb-1">
+          <span class="font-arcade uppercase tracking-wider text-fuchsia-300 font-bold">TARGET SCORE</span>
+          <div class="font-mono-num">
+            <span id="hud-score" class="text-xl font-black text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]">0</span>
+            <span class="text-slate-500 mx-1">/</span>
+            <span id="hud-target" class="text-sm font-black text-amber-400">300</span>
+          </div>
+        </div>
+        <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-white/10 p-0.5">
+          <div id="hud-score-bar" class="h-full bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-amber-400 transition-all duration-300 rounded-full shadow-[0_0_12px_#ff0055]" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Counters & Controls -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-3 bg-[#0d0722] border border-cyan-500/30 rounded-2xl px-3.5 py-1.5">
+          <div class="text-center pr-2.5 border-r border-white/10">
+            <div class="text-[10px] font-arcade text-cyan-400">HANDS</div>
+            <div id="hud-hands" class="font-mono-num font-black text-cyan-300 text-lg leading-tight">4</div>
+          </div>
+          <div class="text-center pr-2.5 border-r border-white/10">
+            <div class="text-[10px] font-arcade text-rose-400">DISCARD</div>
+            <div id="hud-discards" class="font-mono-num font-black text-rose-400 text-lg leading-tight">3</div>
+          </div>
+          <div class="text-center">
+            <div class="text-[10px] font-arcade text-amber-400">CREDITS</div>
+            <div id="hud-money" class="font-mono-num font-black text-amber-300 text-lg leading-tight">$6</div>
+          </div>
+        </div>
+
+        <button onclick="openCodexModal('hands')" class="px-3 py-2.5 rounded-xl bg-fuchsia-950/90 hover:bg-fuchsia-900 text-fuchsia-200 text-xs font-black border border-fuchsia-500/60 shadow-[0_0_14px_rgba(255,0,85,0.3)] transition cursor-pointer flex items-center gap-1">
+          <span>📖</span>
+          <span>牌型图鉴</span>
+        </button>
+        <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 text-sm font-bold border border-cyan-500/40 transition" title="街机音效开关">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CASINO TABLE -->
+  <main id="game-table" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 flex flex-col justify-between gap-3 relative">
+    
+    <!-- TOP RACK: JOKERS & STATIONERY -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Joker Slots (8 cols) -->
+      <div class="lg:col-span-8 bg-[#0b061d]/80 border border-amber-500/35 rounded-2xl p-3 backdrop-blur-sm shadow-[0_0_25px_rgba(245,158,11,0.08)]">
+        <div class="flex justify-between items-center mb-2">
+          <span class="font-arcade text-xs font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
+            <span>🃏 JOKER MODS · 小丑牌槽</span>
+            <span id="joker-slot-count" class="text-slate-400 font-mono-num">(0/4)</span>
+          </span>
+          <span class="text-[11px] text-amber-200/60">被动规则修改器 · 从左至右依次叠加</span>
+        </div>
+        <div id="joker-slots" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 min-h-[96px]"></div>
+      </div>
+
+      <!-- Consumable Slots (4 cols) -->
+      <div class="lg:col-span-4 bg-[#0b061d]/80 border border-purple-500/35 rounded-2xl p-3 backdrop-blur-sm">
+        <div class="flex justify-between items-center mb-2">
+          <span class="font-arcade text-xs font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
+            <span>⚡ ITEMS · 骇客文具</span>
+            <span id="item-slot-count" class="text-slate-400 font-mono-num">(0/2)</span>
+          </span>
+          <span class="text-[11px] text-purple-200/60">点击立即激活</span>
+        </div>
+        <div id="consumable-slots" class="grid grid-cols-2 gap-2.5 min-h-[96px]"></div>
+      </div>
+    </section>
+
+    <!-- CENTER STAGE: NEON CHIPS x MULT SLOT CALCULATOR -->
+    <section class="flex flex-col items-center justify-center my-0.5">
+      <div id="hand-preview-banner"
+        onclick="openCodexModal('hands')"
+        class="no-callout bg-[#090418]/95 border-2 border-cyan-500/50 hover:border-cyan-300 rounded-3xl px-5 py-3.5 shadow-[0_0_40px_rgba(0,243,255,0.18)] flex flex-col sm:flex-row items-center gap-4 sm:gap-8 relative cursor-pointer transition"
+        title="点击查看全部牌型规则与实例">
+        <!-- Hand Pattern Readout -->
+        <div class="text-center sm:text-left min-w-[205px]">
+          <div class="font-arcade text-[11px] uppercase tracking-widest text-cyan-400 font-bold flex items-center justify-center sm:justify-start gap-1.5">
+            <span>DETECTED PATTERN</span>
+            <span class="px-1.5 py-0.2 rounded bg-cyan-500/20 text-[9px] text-cyan-200 border border-cyan-400/40">点击查图鉴</span>
+          </div>
+          <div id="preview-hand-name" class="text-lg sm:text-xl font-black text-white mt-0.5 tracking-tight">
+            选择 1~5 张词牌出击
+          </div>
+          <div id="preview-hand-desc" class="text-xs text-slate-400 mt-0.5">
+            凑齐首字母、词性、音节、词缀或五阶顺子
+          </div>
+        </div>
+
+        <!-- Electric Blue Chips X Blazing Red Mult -->
+        <div class="flex items-center gap-3 font-mono-num">
+          <div id="calc-chips-box" class="box-chips rounded-2xl px-4 py-2 text-center min-w-[104px]">
+            <div class="font-arcade text-[10px] font-black text-cyan-300 tracking-widest">CHIPS 筹码</div>
+            <div id="preview-chips" class="text-2xl sm:text-3xl font-black text-white drop-shadow-[0_0_10px_#00f3ff]">0</div>
+          </div>
+
+          <div class="font-arcade text-3xl font-black text-fuchsia-500 drop-shadow-[0_0_12px_#ff0055]">×</div>
+
+          <div id="calc-mult-box" class="box-mult rounded-2xl px-4 py-2 text-center min-w-[104px]">
+            <div class="font-arcade text-[10px] font-black text-rose-300 tracking-widest">MULT 倍率</div>
+            <div id="preview-mult" class="text-2xl sm:text-3xl font-black text-white drop-shadow-[0_0_10px_#ff0055]">0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM DECK: HAND CARDS & ARCADE BUTTONS -->
+    <section class="flex flex-col gap-3">
+      <div class="bg-[#0b061d]/75 border border-white/10 rounded-3xl p-3 sm:p-4 backdrop-blur-sm">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-arcade font-bold text-cyan-300">HAND (<span id="hand-count">0</span>/7)</span>
+            <span class="text-slate-600">|</span>
+            <span class="text-[11px] text-slate-400">
+              点击选中 1~5 张词牌出击 · 规则说明请查阅右上角 <b class="text-fuchsia-300">📖 牌型图鉴</b>
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="sortHand('tier')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-950 border border-cyan-500/30 text-xs font-bold text-cyan-200 transition">按等级排序</button>
+            <button onclick="sortHand('alpha')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-fuchsia-950 border border-fuchsia-500/30 text-xs font-bold text-fuchsia-200 transition">按字母排序</button>
+          </div>
+        </div>
+
+        <div id="hand-container" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3 min-h-[195px]"></div>
+      </div>
+
+      <!-- Arcade Trigger Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pb-1">
+        <button id="btn-play-hand" onclick="startPlayHandSequence()" disabled
+          class="font-arcade px-8 py-3.5 rounded-2xl font-black text-base tracking-wider bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 hover:brightness-110 disabled:from-slate-900 disabled:to-slate-900 disabled:text-slate-600 text-slate-950 disabled:border disabled:border-slate-800 shadow-[0_0_25px_rgba(0,243,255,0.45)] disabled:shadow-none transition transform active:scale-95 cursor-pointer disabled:cursor-not-allowed">
+          ⚡ PLAY HAND · 出牌暴击 (<span id="selected-count">0</span>/5)
+        </button>
+
+        <button id="btn-discard" onclick="discardSelectedCards()" disabled
+          class="font-arcade px-5 py-3.5 rounded-2xl font-black text-sm tracking-wide bg-gradient-to-r from-rose-600 to-pink-600 hover:brightness-110 disabled:from-slate-900 disabled:to-slate-900 disabled:text-slate-600 text-white disabled:border disabled:border-slate-800 shadow-[0_0_20px_rgba(255,0,85,0.35)] disabled:shadow-none transition transform active:scale-95 cursor-pointer disabled:cursor-not-allowed">
+          🗑️ DISCARD · 弃牌
+        </button>
+
+        <button id="btn-peek-unknown" onclick="peekSelectedUnknown()" disabled
+          class="px-4 py-3.5 rounded-2xl font-black text-sm bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 disabled:bg-slate-900 disabled:border-slate-800 disabled:text-slate-600 text-emerald-300 shadow-[0_0_15px_rgba(0,255,102,0.2)] disabled:shadow-none transition transform active:scale-95 cursor-pointer disabled:cursor-not-allowed"
+          title="选中1张 Lv.1 灰卡时，诚实点击不认识可安全看助记并洗回牌库">
+          💡 不认识 (安全助记)
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: FEVER QTE VERIFICATION (出牌快速验证弹窗)                    -->
+  <!-- ===================================================================== -->
+  <div id="qte-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#0d0624] border-2 border-cyan-400 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(0,243,255,0.35)]">
+      <div class="flex justify-between items-center pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span id="qte-step-badge" class="font-arcade px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 text-xs font-black">
+            COMBO 1 / 1
+          </span>
+          <span id="qte-tier-badge" class="text-xs font-black text-fuchsia-300">
+            Lv.2 识义考验
+          </span>
+        </div>
+        <div class="flex items-center gap-2 font-mono-num text-xs font-black">
+          <span class="px-2 py-1 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40">CHIPS: <b id="qte-live-chips">0</b></span>
+          <span class="px-2 py-1 rounded bg-rose-950 text-rose-300 border border-rose-500/40">MULT: <b id="qte-live-mult">0</b></span>
+        </div>
+      </div>
+
+      <!-- Speed Timer Bar -->
+      <div class="mt-3">
+        <div class="flex justify-between text-[10px] font-mono-num text-slate-400 mb-1">
+          <span>2.5s 内答对触发 SWIFT CRIT (+1倍率)</span>
+          <span id="qte-timer-text" class="text-amber-300 font-black">5.0s</span>
+        </div>
+        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-white/10">
+          <div id="qte-speed-bar" class="h-full bg-gradient-to-r from-amber-400 via-cyan-400 to-emerald-400 transition-all duration-75" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Prompt Area -->
+      <div class="my-5 text-center bg-black/50 border border-white/10 rounded-2xl p-4">
+        <div id="qte-sub-hint" class="text-xs text-slate-400 mb-1">请选择正确的中文释义</div>
+        <div id="qte-main-prompt" class="text-2xl sm:text-3xl font-black text-white tracking-tight break-words">abandon</div>
+        <div id="qte-phonetic" class="text-xs font-mono-num text-cyan-300 mt-1">/əˈbændən/ · v.</div>
+      </div>
+
+      <!-- Multiple Choice Grid -->
+      <div id="qte-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+      <!-- Lv.5 Spelling Input Area -->
+      <div id="qte-spelling-area" class="hidden flex-col gap-2.5">
+        <div id="qte-spelling-hint" class="text-center font-mono-num text-sm font-black text-amber-300"></div>
+        <div class="flex gap-2">
+          <input id="qte-spelling-input" type="text" autocomplete="off" spellcheck="false" placeholder="在此输入完整英文单词后按回车..."
+            class="flex-1 bg-slate-950 border-2 border-amber-400 rounded-xl px-4 py-3 text-white font-mono-num font-black text-base focus:outline-none" />
+          <button onclick="submitSpellingAnswer()" class="font-arcade px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm cursor-pointer">
+            FIRE ⚡
+          </button>
+        </div>
+      </div>
+
+      <!-- Instant Feedback Banner -->
+      <div id="qte-feedback" class="hidden mt-3 p-3 rounded-xl text-xs font-black text-center"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: SAFE PEEK MNEMONIC (诚实不认识安全助记弹窗)                  -->
+  <!-- ===================================================================== -->
+  <div id="peek-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#0d0624] border-2 border-emerald-400 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-[0_0_50px_rgba(0,255,102,0.25)]">
+      <div class="flex justify-between items-center pb-3 border-b border-white/10">
+        <span class="font-arcade text-sm font-black text-emerald-300">💡 SAFE MEMORY · 诚实助记档案</span>
+        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold">已安全洗回牌库</span>
+      </div>
+      <div class="my-4 text-center">
+        <div id="peek-word" class="text-3xl font-black text-white">abandon</div>
+        <div id="peek-phonetic" class="text-xs font-mono-num text-cyan-300 mt-1">/əˈbændən/ · v.</div>
+        <div id="peek-meaning" class="text-lg font-black text-emerald-300 mt-2">放弃，遗弃</div>
+      </div>
+      <div class="space-y-2 text-xs bg-black/60 border border-white/10 rounded-2xl p-3.5">
+        <div><span class="text-amber-300 font-black">🧬 词根助记：</span><span id="peek-mnemonic" class="text-slate-200"></span></div>
+        <div><span class="text-cyan-300 font-black">📖 语境例句：</span><span id="peek-example" class="text-slate-300 italic"></span></div>
+      </div>
+      <button onclick="closePeekModal()" class="font-arcade mt-4 w-full py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm tracking-wider cursor-pointer">
+        记住了，继续对局 ⚡
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CYBER BLACK-MARKET SHOP (赛博黑市商店弹窗)                   -->
+  <!-- ===================================================================== -->
+  <div id="shop-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#0d0624] border-2 border-amber-400 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(255,215,0,0.28)] my-auto">
+      <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-arcade text-xl sm:text-2xl font-black text-amber-300">🛒 CYBER BLACK-MARKET · 霓虹黑市</h3>
+          <p id="shop-reward-summary" class="text-xs text-emerald-300 mt-0.5">过关赏金已发放！</p>
+        </div>
+        <div class="font-mono-num text-lg font-black px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-300">
+          CREDITS: <span id="shop-money">$10</span>
+        </div>
+      </div>
+
+      <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-4"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-white/10">
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-buy-upgrade" onclick="buyHandUpgrade()" class="px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 disabled:opacity-40 border border-cyan-400 text-cyan-200 font-black text-xs cursor-pointer">
+            ⬆️ 升级全牌型基础分 ($4)
+          </button>
+          <button id="btn-reroll" onclick="rerollShop()" class="px-4 py-2.5 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/35 disabled:opacity-40 border border-fuchsia-400 text-fuchsia-200 font-black text-xs cursor-pointer">
+            🎲 刷新货架 ($2)
+          </button>
+        </div>
+        <button onclick="proceedToNextRound()" class="font-arcade px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-110 text-slate-950 font-black text-sm tracking-wider cursor-pointer">
+          NEXT STAGE · 下一关 ⚡
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: STAGE VICTORY / DEFEAT SUMMARY (结算与分流弹窗)              -->
+  <!-- ===================================================================== -->
+  <div id="end-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#0d0624] border-2 border-fuchsia-400 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-[0_0_70px_rgba(255,0,85,0.35)] text-center my-auto">
+      <div id="end-icon" class="text-5xl mb-2">🏆</div>
+      <h3 id="end-title" class="font-arcade text-2xl sm:text-3xl font-black text-white">JACKPOT · 今日计划达成！</h3>
+      <p id="end-subtitle" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+
+      <!-- Book Progress Summary -->
+      <div id="end-book-progress-box" class="mt-4 p-3.5 rounded-2xl bg-black/60 border border-emerald-500/40 text-left">
+        <div class="flex justify-between text-xs font-black mb-1.5">
+          <span id="end-book-name" class="text-emerald-300">📚 词书进度</span>
+          <span id="end-book-stat" class="font-mono-num text-white">0 / 10 词</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-white/10">
+          <div id="end-book-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Run Stats -->
+      <div class="grid grid-cols-3 gap-2.5 my-4 font-mono-num">
+        <div class="p-3 rounded-2xl bg-black/60 border border-white/10">
+          <div class="text-[10px] text-slate-400">单手最高分</div>
+          <div id="end-best-hand" class="text-lg font-black text-cyan-300 mt-0.5">0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-black/60 border border-white/10">
+          <div class="text-[10px] text-slate-400">词汇升阶次数</div>
+          <div id="end-upgrades" class="text-lg font-black text-amber-300 mt-0.5">0 次</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-black/60 border border-white/10">
+          <div class="text-[10px] text-slate-400">待净化错词</div>
+          <div id="end-gold-cards" class="text-lg font-black text-rose-400 mt-0.5">0 词</div>
+        </div>
+      </div>
+
+      <!-- Victory Branch Actions -->
+      <div id="end-actions-victory" class="space-y-2.5">
+        <button id="btn-continue-new" onclick="continueLearningNewWords()" class="font-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-600 hover:brightness-110 text-slate-950 font-black text-sm tracking-wider cursor-pointer">
+          ⚡ 继续学习下一组新词
+        </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-secondary-victory" onclick="startReviewOnlySession()" class="py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400 text-rose-200 font-black text-xs cursor-pointer">
+            🔥 专攻往期词与错题复习
+          </button>
+          <button onclick="openDeckLobby()" class="py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-200 font-black text-xs cursor-pointer">
+            📚 下载完整词书 (四六级/考研/雅思)
+          </button>
+        </div>
+      </div>
+
+      <!-- Defeat Actions -->
+      <div id="end-actions-defeat" class="hidden space-y-2.5">
+        <button onclick="retryCurrentSession()" class="font-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-110 text-slate-950 font-black text-sm tracking-wider cursor-pointer">
+          🔄 RETRY · 立即重战本组词牌
+        </button>
+        <button onclick="openDeckLobby()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-200 font-black text-xs cursor-pointer">
+          📚 返回词书大厅选择其他词库
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: INTERACTIVE CODEX (牌型与卡牌全图鉴)                         -->
+  <!-- ===================================================================== -->
+  <div id="rules-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#0d0624] border-2 border-cyan-500/70 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-[0_0_50px_rgba(0,243,255,0.25)] my-auto">
+      <div class="flex justify-between items-center pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-arcade text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-400">
+            📖 霓虹词场 · 牌型与卡牌全图鉴
+          </h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">对照下方单词实例凑牌型，数值呈指数级暴涨！</p>
+        </div>
+        <button onclick="toggleRulesModal(false)" class="text-slate-400 hover:text-white text-xl font-bold px-2.5 py-1 rounded-lg bg-white/5">✕</button>
+      </div>
+
+      <!-- Codex Tabs -->
+      <div class="flex gap-2 mt-3.5 mb-3">
+        <button id="codex-tab-hands" onclick="switchCodexTab('hands')" class="flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-cyan-500/25 text-cyan-200 border border-cyan-400 transition">
+          🃏 8 大暴击牌型与单词实例
+        </button>
+        <button id="codex-tab-cards" onclick="switchCodexTab('cards')" class="flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border border-white/10 transition">
+          🧬 五阶进化与红色诅咒卡说明
+        </button>
+      </div>
+
+      <!-- TAB 1: 8 HAND TYPES WITH CONCRETE EXAMPLES -->
+      <div id="codex-panel-hands" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1 text-xs">
+        <div class="p-3 rounded-2xl bg-black/65 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="font-black text-sm text-amber-300">🔥 五阶进阶顺子 (Evolution Straight)</div>
+            <div class="text-slate-300 mt-0.5">同时打出 <b>3~5 张熟练度等级连续递增</b> 的单词卡</div>
+            <div class="text-cyan-300 font-mono-num mt-1">实例：[Lv.1 灰卡] + [Lv.2 绿卡] + [Lv.3 蓝卡]</div>
+          </div>
+          <div class="font-mono-num text-right shrink-0">
+            <span class="px-2 py-1 rounded bg-cyan-950 text-cyan-300 font-black">80 筹码</span>
+            <span class="px-2 py-1 rounded bg-rose-950 text-rose-300 font-black ml-1">×6 倍率</span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-black/65 border border-fuchsia-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="font-black text-sm text-fuchsia-300">💎 首字母三条 (Initial Three of a Kind)</div>
+            <div class="text-slate-300 mt-0.5">打出的牌中包含 <b>3 张首字母相同</b> 的单词</div>
+            <div class="text-cyan-300 font-mono-num mt-1">实例：<b>a</b>bandon + <b>a</b>cquire + <b>a</b>dapt (全 A 开头)</div>
+          </div>
+          <div class="font-mono-num text-right shrink-0">
+            <span class="px-2 py-1 rounded bg-cyan-950 text-cyan-300 font-black">65 筹码</span>
+            <span class="px-2 py-1 rounded bg-rose-950 text-rose-300 font-black ml-1">×5 倍率</span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-black/65 border border-purple-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="font-black text-sm text-purple-300">🧬 词缀同源 (Affix Flush)</div>
+            <div class="text-slate-300 mt-0.5">打出 <b>3 张以上共享相同前缀或后缀</b> 的单词</div>
+            <div class="text-cyan-300 font-mono-num mt-1">实例：<b>ab</b>andon + <b>ab</b>stract 或 delic<b>ate</b> + gener<b>ate</b></div>
+          </div>
+          <div class="font-mono-num text-right shrink-0">
+            <span class="px-2 py-1 rounded bg-cyan-950 text-cyan-300 font-black">60 筹码</span>
+            <span class="px-2 py-1 rounded bg-rose-950 text-rose-300 font-black ml-1">×4.5 倍率</span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-black/65 border border-cyan-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="font-black text-sm text-cyan-300">🎵 音节顺子 (Syllable Straight)</div>
+            <div class="text-slate-300 mt-0.5">打出 <b>3~4 张音节数（看卡片右下角 ◆ 数量）连续递增</b> 的单词</div>
+            <div class="text-cyan-300 font-mono-num mt-1">实例：adapt (2音节◆◆) → abandon (3音节◆◆◆) → inevitable (4音节◆◆◆◆)</div>
+          </div>
+          <div class="font-mono-num text-right shrink-0">
+            <span class="px-2 py-1 rounded bg-cyan-950 text-cyan-300 font-black">50 筹码</span>
+            <span class="px-2 py-1 rounded bg-rose-950 text-rose-300 font-black ml-1">×4 倍率</span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-black/65 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="font-black text-sm text-emerald-300">⚡ 词性同花 (POS Flush)</div>
+            <div class="text-slate-300 mt-0.5">打出 <b>3 张及以上词性完全相同</b>（如全是 v. 或全是 adj.）的单词</div>
+            <div class="text-cyan-300 font-mono-num mt-1">实例：abandon (v.) + acquire (v.) + emerge (v.)</div>
+          </div>
+          <div class="font-mono-num text-right shrink-0">
+            <span class="px-2 py-1 rounded bg-cyan-950 text-cyan-300 font-black">40 筹码</span>
+            <span class="px-2 py-1 rounded bg-rose-950 text-rose-300 font-black ml-1">×3 倍率</span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-black/65 border border-rose-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="font-black text-sm text-rose-300">💥 破咒重击 (Curse Breaker)</div>
+            <div class="text-slate-300 mt-0.5">打出包含 <b>🩸/🔮/🌋 诅咒错题卡</b> 的手牌并成功答对，层数越高倍率越逆天！</div>
+            <div class="text-cyan-300 font-mono-num mt-1">1层错词 ×2倍率 | 2层深渊 ×3.5倍率 | 3层地狱火 ×6倍率！</div>
+          </div>
+          <div class="font-mono-num text-right shrink-0">
+            <span class="px-2 py-1 rounded bg-cyan-950 text-cyan-300 font-black">35+ 筹码</span>
+            <span class="px-2 py-1 rounded bg-rose-950 text-rose-300 font-black ml-1">×2~×6 倍率</span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-black/65 border border-slate-600/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="font-black text-sm text-slate-200">✨ 首字母对子 (Initial Pair) & 🃏 单张词牌</div>
+            <div class="text-slate-300 mt-0.5"><b>对子：</b>2 张首字母相同（如 <b>b</b>enefit + <b>b</b>arrier）| <b>单张：</b>任意 1 张词牌保底出击</div>
+          </div>
+          <div class="font-mono-num text-right shrink-0">
+            <span class="px-2 py-1 rounded bg-cyan-950 text-cyan-300 font-black">25 / 10 筹码</span>
+            <span class="px-2 py-1 rounded bg-rose-950 text-rose-300 font-black ml-1">×2 / ×1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 5 TIERS & CURSE CARD EXPLANATION -->
+      <div id="codex-panel-cards" class="hidden space-y-2.5 max-h-[60vh] overflow-y-auto pr-1 text-xs">
+        <div class="p-3 rounded-2xl bg-rose-950/50 border border-rose-500 space-y-1.5">
+          <div class="font-black text-sm text-rose-300">🌋 错题叠层黑化机制（越错越深、倍率越炸裂！）</div>
+          <p class="text-slate-200 leading-relaxed">
+            答错的词会保留在词书错题档案中，累计错误次数越多，下次抽到时卡面颜色越深、留手扣分越狠，但<b>一旦你记住并打出答对，将触发核弹级倍率回报</b>：
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono-num">
+            <div class="p-2 rounded-xl bg-[#420718] border border-rose-500">
+              <div class="font-black text-rose-300">🩸 1层·猩红诅咒</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">留手 -30分 · 打出 <b>×2.0 倍率</b></div>
+            </div>
+            <div class="p-2 rounded-xl bg-[#2b0642] border border-fuchsia-400">
+              <div class="font-black text-fuchsia-300">🔮 2层·暗紫深渊</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">留手 -50分 · 打出 <b>×3.5 倍率</b></div>
+            </div>
+            <div class="p-2 rounded-xl bg-[#170308] border border-amber-400">
+              <div class="font-black text-amber-300">🌋 3层·黑金地狱火</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">留手 -80分 · 打出 <b>×6.0 核弹倍率</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-500">
+          <div class="font-black text-sm text-slate-200">Lv.1 赛博灰卡 · 初见阶段（+10 筹码）</div>
+          <p class="text-slate-300 mt-1">卡面显示英文单词。直接打出可直接得分，但有 <b>35% 概率触发突击抽查</b>（防瞎蒙）。若真不认识，选中它点击底部 <b>“💡 不认识”</b> 可安全看词根助记并洗回牌库！</p>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-emerald-950/60 border border-emerald-400">
+          <div class="font-black text-sm text-emerald-300">Lv.2 荧光绿卡 · 识义阶段（+25 筹码）</div>
+          <p class="text-slate-300 mt-1">出牌时弹出 <b>英选汉四选一</b>。在 2.5 秒内瞬杀答对可触发 <b>SWIFT CRIT（额外 +1 倍率）</b>，答对后自动进化为 Lv.3 蓝卡。</p>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-cyan-950/60 border border-cyan-400">
+          <div class="font-black text-sm text-cyan-300">Lv.3 电光蓝卡 · 回想阶段（+45 筹码, +2 倍率）</div>
+          <p class="text-slate-300 mt-1">卡面隐藏英文，只显示<b>中文释义</b>！出牌时需从 4 个英文单词中选出正确拼写，考验主动回忆能力。</p>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-purple-950/60 border border-purple-400">
+          <div class="font-black text-sm text-purple-300">Lv.4 霓虹紫卡 · 语境阶段（+75 筹码, +4 倍率）</div>
+          <p class="text-slate-300 mt-1">卡面显示<b>挖空英文例句</b>！出牌时需结合上下文选出正确单词填入空格。</p>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-amber-950/60 border border-amber-400">
+          <div class="font-black text-sm text-amber-300">Lv.5 全息金卡 · 掌控阶段（+130 筹码, +8 倍率）</div>
+          <p class="text-slate-300 mt-1">最高阶烫金闪卡！只给中文与首字母提示，出牌时需<b>键盘敲出完整拼写</b>。拼对即触发核弹级超高倍率！</p>
+        </div>
+      </div>
+
+      <button onclick="toggleRulesModal(false)" class="font-arcade mt-4 w-full py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black tracking-wider transition">
+        GOT IT · 返回霓虹牌桌
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: STAKE / DIFFICULTY SELECTOR (三档下注难度选择)               -->
+  <!-- ===================================================================== -->
+  <div id="stake-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#0d0624] border-2 border-amber-400/80 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(255,215,0,0.25)]">
+      <div class="flex justify-between items-center pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-arcade text-xl font-black text-amber-300">🎚️ CHALLENGE TIER · 选择挑战难度</h3>
+          <p class="text-xs text-slate-400 mt-0.5">高难度隐藏部分词性音节提示，但基础倍率大幅提升</p>
+        </div>
+        <button onclick="toggleStakeModal(false)" class="text-slate-400 hover:text-white text-xl font-bold px-2.5 py-1 rounded-lg bg-white/5">✕</button>
+      </div>
+
+      <div class="space-y-2.5 my-4">
+        <button onclick="selectDifficulty('easy')" class="w-full text-left p-3.5 rounded-2xl bg-emerald-950/50 hover:bg-emerald-900/70 border border-emerald-400/60 transition cursor-pointer">
+          <div class="flex justify-between items-center">
+            <span class="font-black text-sm text-emerald-300">🟢 休闲玩家 · 全提示模式</span>
+            <span class="font-mono-num text-xs text-emerald-200">基础倍率 ×1.0</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-1">所有等级卡牌均完整显示词性与音节数，适合轻松背词。</p>
+        </button>
+
+        <button onclick="selectDifficulty('normal')" class="w-full text-left p-3.5 rounded-2xl bg-amber-950/50 hover:bg-amber-900/70 border border-amber-400/60 transition cursor-pointer">
+          <div class="flex justify-between items-center">
+            <span class="font-black text-sm text-amber-300">🟡 霓虹牌手 · 阶梯隐藏（推荐）</span>
+            <span class="font-mono-num text-xs text-amber-200">暗牌洞察 +2 倍率</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-1">Lv.3 以上卡牌逐步隐藏音节与词性，凑出暗牌连击额外奖励 +2 倍率。</p>
+        </button>
+
+        <button onclick="selectDifficulty('nightmare')" class="w-full text-left p-3.5 rounded-2xl bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/70 transition cursor-pointer">
+          <div class="flex justify-between items-center">
+            <span class="font-black text-sm text-rose-300">🔴 赛博噩梦 · 全盲试炼</span>
+            <span class="font-mono-num text-xs text-rose-200">基础倍率 ×1.5</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-1"><b>全盲试炼：</b>所有等级卡牌<b>全部隐藏词性与音节</b>（显示为 ?），纯凭真实词汇功底判断牌型！目标分数 ×1.5，但每次出牌基础倍率直接 <b>×1.5</b>。</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 7: VOCABULARY DECK LOBBY & CHALLENGE MODE (词书大厅与挑战模式)   -->
+  <!-- ===================================================================== -->
+  <div id="lobby-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#0d0624] border-2 border-fuchsia-500/80 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-[0_0_70px_rgba(184,41,255,0.3)] my-auto">
+      <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-arcade text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-400">
+            📚 WORD BALATRO · 词书与对局大厅
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">聚焦当前攻克词书，点击更换词书，随后直接开启今日词场对局</p>
+        </div>
+        <button id="btn-close-lobby" onclick="closeDeckLobby()" class="hidden text-slate-400 hover:text-white text-sm font-black px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
+          返回当前牌局 ✕
+        </button>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="grid grid-cols-3 gap-2 my-4">
+        <button id="lobby-tab-trial" onclick="switchLobbyMode('trial')" class="py-2.5 px-3 rounded-2xl font-black text-xs bg-emerald-500/25 text-emerald-200 border-2 border-emerald-400 shadow-[0_0_15px_rgba(0,255,102,0.2)] transition cursor-pointer">
+          ⚡ 试玩模式
+        </button>
+        <button id="lobby-tab-plan" onclick="switchLobbyMode('plan')" class="py-2.5 px-3 rounded-2xl font-black text-xs bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-cyan-400/50 transition cursor-pointer">
+          📅 完整词书计划
+        </button>
+        <button id="lobby-tab-challenge" onclick="switchLobbyMode('challenge')" class="py-2.5 px-3 rounded-2xl font-black text-xs bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-amber-400/50 transition cursor-pointer">
+          👑 大佬无尽词汇挑战
+        </button>
+      </div>
+
+      <!-- PANEL T: FREE TRIAL MODE -->
+      <div id="lobby-panel-trial" class="hidden space-y-4">
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-950/60 via-[#0d1f26] to-cyan-950/50 border-2 border-emerald-400/70 space-y-2.5">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">⚡</span>
+            <div>
+              <h4 class="font-arcade text-lg sm:text-xl font-black text-emerald-300">TRIAL MODE · 试玩模式</h4>
+              <p class="text-xs text-slate-300 mt-0.5">即点即玩，体验霓虹词场出牌与连击节奏；如需背诵考纲词汇或导入生词本，可随时切换至【完整词书计划】。</p>
+            </div>
+          </div>
+        </div>
+        <button onclick="launchTrialSession()" class="font-arcade w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg tracking-wider shadow-[0_0_30px_rgba(0,255,102,0.4)] transition cursor-pointer">
+          ⚡ PLAY TRIAL · 开始试玩
+        </button>
+      </div>
+
+      <!-- PANEL T: FREE TRIAL MODE (12 Curated Words, Infinite Replay) -->
+      <div id="lobby-panel-trial" class="hidden space-y-4">
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-950/60 via-[#0d1f26] to-cyan-950/50 border-2 border-emerald-400/70 space-y-2.5">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">⚡</span>
+            <div>
+              <h4 class="font-arcade text-lg sm:text-xl font-black text-emerald-300">TRIAL DECK · 霓虹精选 12 词试玩包</h4>
+              <p class="text-xs text-slate-300 mt-0.5">内置 12 个精选高连击词汇，<b>无需下载、支持无限次重复试玩练手</b>！想背海量考纲词或自建生词本，请切换到【完整词书计划】下载对应词库。</p>
+            </div>
+          </div>
+        </div>
+        <button onclick="launchTrialSession()" class="font-arcade w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg tracking-wider shadow-[0_0_30px_rgba(0,255,102,0.4)] transition cursor-pointer">
+          ⚡ PLAY TRIAL · 立即开始/重玩精选 12 词
+        </button>
+      </div>
+
+      <!-- PANEL A: STRUCTURED VOCABULARY PLAN MODE (Single Focused Book + Inline Drawer) -->
+      <div id="lobby-panel-plan" class="space-y-4">
+        <!-- Focused Active Book Card (Only shows the currently selected book & its progress) -->
+        <div class="bg-gradient-to-br from-cyan-950/60 via-[#120833] to-fuchsia-950/50 border-2 border-cyan-400/70 rounded-2xl p-4 sm:p-5 shadow-[0_0_25px_rgba(0,243,255,0.18)]">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              <div id="active-book-icon" class="w-14 h-14 rounded-2xl bg-black/60 border border-cyan-400/50 flex items-center justify-center text-3xl shadow-inner">
+                🎓
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="active-book-name" class="font-black text-lg sm:text-xl text-white">四级核心词</span>
+                  <span id="active-book-tag" class="font-arcade text-[10px] font-black px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">CET-4</span>
+                  <span id="active-book-cache-badge" class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                    ☁️ 待下载资源包
+                  </span>
+                </div>
+                <p id="active-book-desc" class="text-xs text-slate-300 mt-1">大学英语四级高频真题词，稳过 550+</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-toggle-drawer" onclick="toggleBookDrawer()" class="px-3.5 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400 text-cyan-200 font-black text-xs transition cursor-pointer shadow-[0_0_15px_rgba(0,243,255,0.2)]">
+                📚 更换词书 ▾
+              </button>
+              <button onclick="exportSaveCode()" class="px-2.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/60 text-emerald-200 font-black text-xs transition cursor-pointer" title="导出进度码防止清缓存丢失">
+                📤 存档码
+              </button>
+              <button onclick="openRestoreModal()" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-300 font-black text-xs transition cursor-pointer" title="恢复进度">
+                📥 恢复
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Collapsible Book Switcher Drawer (Hidden by default!) -->
+          <div id="inline-book-drawer" class="hidden mt-4 pt-3.5 border-t border-cyan-500/30 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <span class="text-xs font-black text-cyan-200">选择要切换的词书（未下载的词库点击即按需下载）：</span>
+              <button onclick="openCustomImportModal()" class="px-2.5 py-1 rounded-lg bg-fuchsia-500/25 hover:bg-fuchsia-500/40 border border-fuchsia-400 text-fuchsia-200 font-black text-[11px] transition cursor-pointer">
+                📋 粘贴导入自定义生词本
+              </button>
+            </div>
+
+            <div id="deck-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[220px] overflow-y-auto pr-1"></div>
+
+            <!-- On-Demand Download Progress Overlay Bar -->
+            <div id="download-progress-box" class="hidden p-3 rounded-xl bg-cyan-950/80 border border-cyan-400/70 space-y-1.5">
+              <div class="flex justify-between items-center text-xs font-black">
+                <span id="download-status-text" class="text-cyan-200">📥 正在下载词库资源包...</span>
+                <span id="download-pct-text" class="font-mono-num text-amber-300">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-white/10">
+                <div id="download-bar-fill" class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Book Progress Bar (Only shown for this active book) -->
+          <div class="mt-4 pt-3.5 border-t border-white/10">
+            <div class="flex justify-between items-baseline text-xs font-mono-num mb-1.5">
+              <span class="text-slate-300 font-sans font-bold">当前词书掌握进度</span>
+              <div>
+                <b id="active-book-learned" class="text-emerald-300 text-sm">0</b>
+                <span class="text-slate-500"> / </span>
+                <span id="active-book-total" class="text-white font-bold">10 词</span>
+                <span id="active-book-pct" class="ml-1.5 text-cyan-300">(0%)</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-white/10 p-0.5">
+              <div id="active-book-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Quota & Days Calculator -->
+        <div class="bg-black/65 border border-fuchsia-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex-1 w-full">
+            <div class="flex justify-between items-center text-xs font-black mb-1.5">
+              <span class="text-fuchsia-300">设定每日学习新词量</span>
+              <span class="font-mono-num text-base text-amber-300"><b id="plan-daily-val">6</b> 词 / 天</span>
+            </div>
+            <input id="plan-daily-slider" type="range" min="3" max="15" value="6" oninput="updatePlanCalculator()"
+              class="w-full accent-cyan-400 cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-mono-num">
+              <span>轻松摸鱼 (3词/天)</span>
+              <span>标准节奏 (6词/天)</span>
+              <span>考前冲刺 (15词/天)</span>
+            </div>
+          </div>
+
+          <div class="w-full sm:w-auto bg-[#130933] border border-cyan-500/40 rounded-2xl px-4 py-3 text-center shrink-0">
+            <div class="text-[10px] text-slate-400">预计学完剩余词库需</div>
+            <div class="font-mono-num text-2xl font-black text-cyan-300 mt-0.5"><span id="plan-days-est">2</span> 天</div>
+            <div id="plan-mix-hint" class="text-[10px] text-emerald-300 mt-0.5">今日牌库: 6新词 + 复习/错题</div>
+          </div>
+        </div>
+
+        <button id="btn-launch-plan" onclick="launchPlanSession()" class="font-arcade w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-600 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg tracking-wider shadow-[0_0_30px_rgba(0,243,255,0.45)] transition cursor-pointer">
+          ⚡ START TODAY'S DECK · 开启今日词场对局
+        </button>
+      </div>
+
+      <!-- PANEL B: ENDLESS MASTER CHALLENGE MODE -->
+      <div id="lobby-panel-challenge" class="hidden space-y-4">
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-amber-950/50 via-[#1a072e] to-rose-950/50 border-2 border-amber-400/70 space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">👑</span>
+            <div>
+              <h4 class="font-arcade text-lg sm:text-xl font-black text-amber-300">MASTER GAUNTLET · 大佬词汇大乱斗</h4>
+              <p class="text-xs text-slate-300 mt-0.5">无需制定每日计划！直接从【初中 → 高考 → 四六级 → 考研 → 雅思 → 托福 → GRE】全词库混合抽牌，检验你的真实词汇量上限！</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 text-xs">
+            <div class="p-3 rounded-xl bg-black/60 border border-amber-500/30">
+              <div class="font-black text-amber-300">🌪️ 全阶段混合抽卡</div>
+              <div class="text-slate-400 mt-1">随机出现 Lv.1~Lv.5 各类词库混合词汇，直接考验拼写与反应。</div>
+            </div>
+            <div class="p-3 rounded-xl bg-black/60 border border-rose-500/30">
+              <div class="font-black text-rose-300">🔥 错词实时叠层黑化</div>
+              <div class="text-slate-400 mt-1">答错立即变成高倍率诅咒卡洗回牌库，下一手就能搏命翻盘。</div>
+            </div>
+            <div class="p-3 rounded-xl bg-black/60 border border-cyan-500/30">
+              <div class="font-black text-cyan-300">♾️ 无尽连战爬塔</div>
+              <div class="text-slate-400 mt-1">打赢 Boss 后目标分数指数飙升，不断挑战更高层数与极限分！</div>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="launchChallengeSession()" class="font-arcade w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-600 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg tracking-wider shadow-[0_0_30px_rgba(255,215,0,0.45)] transition cursor-pointer">
+          👑 ENTER CHALLENGE · 立即开启大佬挑战模式
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 10: BOOK PICKER & ON-DEMAND RESOURCE DOWNLOADER (词书选择与下载)  -->
+  <!-- ===================================================================== -->
+  <div id="book-picker-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#0d0624] border-2 border-cyan-400 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(0,243,255,0.3)] my-auto">
+      <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-arcade text-xl font-black text-cyan-300">📚 VOCABULARY STORE · 选择与下载词书</h3>
+          <p class="text-xs text-slate-400 mt-0.5">按需下载单本词库资源包（仅占用极小缓存，下载后支持离线背词）</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openCustomImportModal()" class="px-3 py-1.5 rounded-xl bg-fuchsia-500/25 hover:bg-fuchsia-500/40 border border-fuchsia-400 text-fuchsia-200 font-black text-xs transition cursor-pointer">
+            📋 自定义导入生词本
+          </button>
+          <button onclick="closeBookSelectorModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2.5 py-1 rounded-lg bg-white/5">✕</button>
+        </div>
+      </div>
+
+      <!-- Clean Book Catalog Grid (No cluttered progress bars until selected) -->
+      <div id="deck-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 my-4 max-h-[50vh] overflow-y-auto pr-1"></div>
+
+      <!-- On-Demand Download Progress Overlay Bar -->
+      <div id="download-progress-box" class="hidden p-4 rounded-2xl bg-cyan-950/60 border border-cyan-400/70 space-y-2">
+        <div class="flex justify-between items-center text-xs font-black">
+          <span id="download-status-text" class="text-cyan-200">📥 正在下载词库资源包...</span>
+          <span id="download-pct-text" class="font-mono-num text-amber-300">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-white/10">
+          <div id="download-bar-fill" class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 8: CUSTOM VOCABULARY DECK IMPORTER (粘贴导入自定义生词本)         -->
+  <!-- ===================================================================== -->
+  <div id="custom-import-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#0d0624] border-2 border-fuchsia-400 rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(255,0,85,0.3)] my-auto">
+      <div class="flex justify-between items-center pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-arcade text-xl font-black text-fuchsia-300">📋 CUSTOM DECK · 一键粘贴导入生词本</h3>
+          <p class="text-xs text-slate-400 mt-0.5">支持从 Excel / 笔记 / 考研资料直接复制粘贴，自动生成赛博卡组并永久本地保存</p>
+        </div>
+        <button onclick="closeCustomImportModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2.5 py-1 rounded-lg bg-white/5">✕</button>
+      </div>
+
+      <div class="space-y-3 my-4">
+        <div>
+          <label class="block text-xs font-black text-cyan-300 mb-1">词书名称</label>
+          <input id="custom-deck-name" type="text" placeholder="例如：考研真题阅读生词 / 雅思高频替换词"
+            class="w-full bg-slate-950 border border-cyan-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white font-bold focus:border-cyan-400 focus:outline-none" />
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-black text-cyan-300">粘贴单词列表（每行一个：英文单词 + 空格/制表符/横杠 + 中文释义）</label>
+            <button onclick="fillSampleCustomWords()" class="text-[11px] font-bold text-amber-300 hover:underline cursor-pointer">填入示例文本</button>
+          </div>
+          <textarea id="custom-deck-textarea" rows="7" placeholder="abandon 放弃，遗弃&#10;scrutinize - 仔细检查，审视&#10;resilient	有弹性的，适应力强的&#10;ephemeral 朝生暮死的，短暂的"
+            class="w-full bg-slate-950 border border-fuchsia-500/40 rounded-xl p-3.5 text-xs sm:text-sm text-slate-100 font-mono-num focus:border-fuchsia-400 focus:outline-none leading-relaxed"></textarea>
+        </div>
+
+        <div id="custom-import-error" class="hidden text-xs font-bold text-rose-400 bg-rose-950/70 border border-rose-500/50 rounded-xl p-2.5"></div>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button onclick="closeCustomImportModal()" class="flex-1 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-300 font-black text-xs cursor-pointer">
+          取消
+        </button>
+        <button onclick="submitCustomDeckImport()" class="font-arcade flex-[2] py-3 rounded-xl bg-gradient-to-r from-fuchsia-500 to-cyan-400 hover:brightness-110 text-slate-950 font-black text-sm tracking-wider cursor-pointer">
+          ⚡ 生成专属赛博词书并保存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 9: RESTORE SAVE CODE MODAL (跨设备存档码恢复弹窗)               -->
+  <!-- ===================================================================== -->
+  <div id="restore-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#0d0624] border-2 border-emerald-400 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-[0_0_50px_rgba(0,255,102,0.25)]">
+      <div class="flex justify-between items-center pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-arcade text-lg font-black text-emerald-300">📥 RESTORE PROGRESS · 粘贴存档码恢复</h3>
+          <p class="text-xs text-slate-400 mt-0.5">将之前导出的存档码粘贴在下方，即可跨设备完美恢复词书与错题进度</p>
+        </div>
+        <button onclick="closeRestoreModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2.5 py-1 rounded-lg bg-white/5">✕</button>
+      </div>
+      <div class="my-4 space-y-2.5">
+        <textarea id="restore-code-input" rows="5" placeholder="在此粘贴以 WB_SAVE_ 开头的存档码..."
+          class="w-full bg-slate-950 border border-emerald-500/40 rounded-xl p-3 text-xs text-emerald-100 font-mono-num focus:border-emerald-400 focus:outline-none"></textarea>
+        <div id="restore-error-msg" class="hidden text-xs font-bold text-rose-400 bg-rose-950/70 border border-rose-500/50 rounded-xl p-2"></div>
+      </div>
+      <div class="flex gap-2.5">
+        <button onclick="closeRestoreModal()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-slate-300 font-black text-xs border border-white/10 cursor-pointer">取消</button>
+        <button onclick="applyRestoreCode()" class="font-arcade flex-[2] py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm cursor-pointer">⚡ 立即恢复全部进度</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MULTI-TIER VOCABULARY BOOKS (小学/初中/高考/四级/六级/考研/雅思/托福/GRE/商务)
+    // =========================================================================
+    // Priority 1: Your own self-hosted ./decks/{bookId}.json in GitHub repo
+    // Priority 2: Fallback open-source CDN mirrors for decks not yet generated locally
+    const LOCAL_DECK_BASE = "./decks/";
+    const CLOUD_DECK_MIRRORS = [
+      "https://cdn.jsdelivr.net/gh/KyleBing/english-vocabulary@master/json/",
+      "https://fastly.jsdelivr.net/gh/KyleBing/english-vocabulary@master/json/",
+      "https://raw.githubusercontent.com/KyleBing/english-vocabulary/master/json/"
+    ];
+
+    const CLOUD_DECK_SOURCES = {
+      middle:  { file: "1-初中-顺序.json", sizeLabel: "210 KB" },
+      gaokao:  { file: "2-高中-顺序.json", sizeLabel: "380 KB" },
+      cet4:    { file: "3-CET4-顺序.json", sizeLabel: "420 KB" },
+      cet6:    { file: "4-CET6-顺序.json", sizeLabel: "310 KB" },
+      kaoyan:  { file: "5-考研-顺序.json", sizeLabel: "540 KB" },
+      toefl:   { file: "6-托福-顺序.json", sizeLabel: "680 KB" },
+      ielts:   { file: "7-SAT-顺序.json",  sizeLabel: "510 KB" },
+      gre:     { file: "7-SAT-顺序.json",  sizeLabel: "620 KB" }
+    };
+
+    // Curated 12-word Zero-Wait Trial Deck (Designed for instant combos: A-initials, POS flush, straights)
+    const TRIAL_CURATED_WORDS = [
+      { word: "abandon", phonetic: "/əˈbændən/", pos: "v.", syllables: 3, meaning: "放弃，遗弃", distractors: ["吸收，吸引", "加速，促进", "陪伴，伴随"], mnemonic: "a(加强) + bandon(控制) → 不再控制 → 放弃", cloze: "Never _____ hope even when the odds are against you." },
+      { word: "acquire", phonetic: "/əˈkwaɪər/", pos: "v.", syllables: 2, meaning: "获得，学到", distractors: ["询问，打听", "钦佩，赞赏", "适应，调整"], mnemonic: "ac(加强) + quire(寻求) → 努力寻求并获得", cloze: "Children _____ language skills naturally through daily conversation." },
+      { word: "adapt", phonetic: "/əˈdæpt/", pos: "v.", syllables: 2, meaning: "适应；改编", distractors: ["收养，采纳", "崇拜，爱慕", "前进，推进"], mnemonic: "ad(去) + apt(适合) → 使适合新环境 → 适应", cloze: "Species must _____ to changing environments in order to survive." },
+      { word: "accurate", phonetic: "/ˈækjərət/", pos: "adj.", syllables: 3, meaning: "准确的，精确的", distractors: ["模糊的，笼统的", "激进的，猛烈的", "充足的，丰富的"], mnemonic: "ac(加强) + cur(关心) + ate → 非常上心 → 准确的", cloze: "Please make sure the data in your report is completely _____." },
+      { word: "beneficial", phonetic: "/ˌbenɪˈfɪʃl/", pos: "adj.", syllables: 4, meaning: "有益的，有利的", distractors: ["有害的，危险的", "复杂的，难懂的", "临时的，短暂的"], mnemonic: "bene(好) + fic(做) + ial → 做得好 → 有益的", cloze: "Regular exercise is highly _____ to both physical and mental health." },
+      { word: "barrier", phonetic: "/ˈbæriər/", pos: "n.", syllables: 3, meaning: "障碍，屏障，隔阂", distractors: ["桥梁，纽带", "容器，器皿", "航线，轨迹"], mnemonic: "bar(横木) + rier → 拦路的横木 → 障碍", cloze: "Language is no longer a major _____ to international trade." },
+      { word: "catalyst", phonetic: "/ˈkætəlɪst/", pos: "n.", syllables: 3, meaning: "催化剂；促进因素", distractors: ["大灾难，浩劫", "目录，清单", "类别，范畴"], mnemonic: "cata(向下) + lys(解开) + t → 加速分解的物质 → 催化剂", cloze: "The invention of the printing press acted as a _____ for social change." },
+      { word: "consensus", phonetic: "/kənˈsensəs/", pos: "n.", syllables: 3, meaning: "共识，一致意见", distractors: ["人口普查", "后果，结果", "良心，道德心"], mnemonic: "con(共同) + sens(感觉) + us → 共同的看法 → 共识", cloze: "There is a growing _____ among experts that we must act now." },
+      { word: "emerge", phonetic: "/ɪˈmɜːdʒ/", pos: "v.", syllables: 2, meaning: "出现，浮现，显露", distractors: ["下沉，淹没", "撤退，退缩", "合并，融合"], mnemonic: "e(出) + merge(沉没) → 从水下浮出 → 浮现", cloze: "New technologies continue to _____ in the field of clean energy." },
+      { word: "ephemeral", phonetic: "/ɪˈfemərəl/", pos: "adj.", syllables: 4, meaning: "朝生暮死的，短暂的", distractors: ["永恒不变的", "神秘深奥的", "气势磅礴的"], mnemonic: "epi(在…上) + hemera(一天) → 只活一天的 → 短暂的", cloze: "Fame in the age of social media is often intensely _____." },
+      { word: "inevitable", phonetic: "/ɪnˈevɪtəbl/", pos: "adj.", syllables: 4, meaning: "不可避免的，必然的", distractors: ["偶然的，意外的", "可选择的，自由的", "微不足道的"], mnemonic: "in(不) + evit(躲避) + able → 无法躲避的 → 必然的", cloze: "With rapid urbanization, traffic congestion seemed almost _____." },
+      { word: "transform", phonetic: "/trænsˈfɔːm/", pos: "v.", syllables: 2, meaning: "使改变形态，彻底改造", distractors: ["运输，传递", "翻译，解释", "模仿，抄袭"], mnemonic: "trans(跨过) + form(形状) → 改变形状 → 改造", cloze: "Artificial intelligence will _____ the way we work and learn." }
+    ];
+
+    const VOCAB_BOOKS = [
+      {
+        id: "primary",
+        name: "小学核心词",
+        tag: "PRIMARY",
+        icon: "🌱",
+        desc: "基础高频生活与校园词汇，轻松入门",
+        words: [
+          { word: "apple", phonetic: "/ˈæpl/", pos: "n.", syllables: 2, meaning: "苹果", distractors: ["香蕉", "橘子", "面包"], mnemonic: "a + pple → 红彤彤的苹果", cloze: "An _____ a day keeps the doctor away." },
+          { word: "friend", phonetic: "/frend/", pos: "n.", syllables: 1, meaning: "朋友，友人", distractors: ["老师", "医生", "邻居"], mnemonic: "fri + end → 直到最后(end)都在一起的人", cloze: "A true _____ helps you when you are in trouble." },
+          { word: "happy", phonetic: "/ˈhæpi/", pos: "adj.", syllables: 2, meaning: "快乐的，幸福的", distractors: ["难过的", "生气的", "疲倦的"], mnemonic: "hap(运气) + py → 好运降临很开心", cloze: "The children were very _____ to see the snow." },
+          { word: "school", phonetic: "/skuːl/", pos: "n.", syllables: 1, meaning: "学校", distractors: ["医院", "公园", "商店"], mnemonic: "sch + ool → 读书的地方", cloze: "We walk to _____ together every morning." },
+          { word: "water", phonetic: "/ˈwɔːtər/", pos: "n.", syllables: 2, meaning: "水；浇水", distractors: ["牛奶", "果汁", "咖啡"], mnemonic: "w(波浪) + ater → 流动的水", cloze: "Remember to drink plenty of _____ after running." },
+          { word: "bright", phonetic: "/braɪt/", pos: "adj.", syllables: 1, meaning: "明亮的；聪明的", distractors: ["黑暗的", "沉重的", "寒冷的"], mnemonic: "b + right(对) → 阳光直射很明亮", cloze: "The sun is very _____ in the clear blue sky." },
+          { word: "family", phonetic: "/ˈfæməli/", pos: "n.", syllables: 3, meaning: "家庭，家人", distractors: ["班级", "团队", "国家"], mnemonic: "Father And Mother I Love You 首字母缩写", cloze: "My whole _____ gathers together for dinner on Sunday." },
+          { word: "travel", phonetic: "/ˈtrævl/", pos: "v.", syllables: 2, meaning: "旅行，游历", distractors: ["工作", "休息", "学习"], mnemonic: "tra + vel → 跨越山海去旅行", cloze: "We plan to _____ to Beijing during the summer holiday." },
+          { word: "planet", phonetic: "/ˈplænɪt/", pos: "n.", syllables: 2, meaning: "行星", distractors: ["太阳", "云朵", "森林"], mnemonic: "plane(平面) + t → 宇宙中的星球", cloze: "Earth is the third _____ from the sun." },
+          { word: "clever", phonetic: "/ˈklevər/", pos: "adj.", syllables: 2, meaning: "聪明的，机灵的", distractors: ["愚蠢的", "懒惰的", "粗心的"], mnemonic: "c + lever(杠杆) → 会用杠杆的人很聪明", cloze: "The _____ dog learned how to open the door." }
+        ]
+      },
+      {
+        id: "middle",
+        name: "初中中考词",
+        tag: "JUNIOR HIGH",
+        icon: "📘",
+        desc: "中考核心必备词库，夯实语法与阅读",
+        words: [
+          { word: "achieve", phonetic: "/əˈtʃiːv/", pos: "v.", syllables: 2, meaning: "实现，达到，取得", distractors: ["放弃，丢失", "拒绝，否认", "延迟，推迟"], mnemonic: "a + chieve(首领) → 登上巅峰实现目标", cloze: "Work hard and you will _____ your dream one day." },
+          { word: "believe", phonetic: "/bɪˈliːv/", pos: "v.", syllables: "2", meaning: "相信，认为", distractors: ["怀疑，猜测", "忘记，忽略", "解释，说明"], mnemonic: "be + lieve(爱) → 爱才会无条件相信", cloze: "I _____ that honesty is always the best policy." },
+          { word: "courage", phonetic: "/ˈkʌrɪdʒ/", pos: "n.", syllables: 2, meaning: "勇气，胆量", distractors: ["恐惧，害怕", "耐心，毅力", "骄傲，自豪"], mnemonic: "cour(心) + age → 内心的力量就是勇气", cloze: "It takes great _____ to speak in front of a large crowd." },
+          { word: "develop", phonetic: "/dɪˈveləp/", pos: "v.", syllables: 3, meaning: "发展，培养，开发", distractors: ["破坏，毁灭", "减少，缩短", "模仿，复制"], mnemonic: "de + velop(包裹) → 去掉包裹展开发展", cloze: "Reading good books helps _____ your thinking skills." },
+          { word: "environment", phonetic: "/ɪnˈvaɪrənmənt/", pos: "n.", syllables: 4, meaning: "环境，周围状况", distractors: ["政府，机构", "交通，运输", "传统，习俗"], mnemonic: "en(在…中) + viron(圆圈) + ment → 围绕周围的环境", cloze: "Everyone should play a part in protecting the _____." },
+          { word: "improve", phonetic: "/ɪmˈpruːv/", pos: "v.", syllables: 2, meaning: "改善，提高", distractors: ["恶化，退步", "保持，维持", "检查，测试"], mnemonic: "im(进入) + prove(证明) → 不断证明自己越来越好", cloze: "Practicing every day will quickly _____ your spoken English." },
+          { word: "patient", phonetic: "/ˈpeɪʃnt/", pos: "adj.", syllables: 2, meaning: "有耐心的；n. 病人", distractors: ["急躁的，粗鲁的", "紧张的，焦虑的", "幽默的，风趣的"], mnemonic: "pati(忍受) + ent → 能忍受等待的 → 有耐心的", cloze: "Good teachers are always _____ with their students." },
+          { word: "suddenly", phonetic: "/ˈsʌdənli/", pos: "adv.", syllables: 3, meaning: "突然地，出乎意料地", distractors: ["缓慢地，逐渐地", "幸运地，幸好", "仔细地，认真地"], mnemonic: "sudden(突然) + ly → 突然地", cloze: "The lights went out _____ while we were watching TV." }
+        ]
+      },
+      {
+        id: "gaokao",
+        name: "高考冲刺词",
+        tag: "GAOKAO",
+        icon: "🔥",
+        desc: "高考阅读完形高频核心词汇，冲刺 135+",
+        words: [
+          { word: "abandon", phonetic: "/əˈbændən/", pos: "v.", syllables: 3, meaning: "放弃，遗弃", distractors: ["吸收，吸引", "加速，促进", "陪伴，伴随"], mnemonic: "a(加强) + bandon(控制) → 不再控制 → 放弃", cloze: "Never _____ hope even when the odds are against you." },
+          { word: "beneficial", phonetic: "/ˌbenɪˈfɪʃl/", pos: "adj.", syllables: 4, meaning: "有益的，有利的", distractors: ["有害的，危险的", "复杂的，难懂的", "临时的，短暂的"], mnemonic: "bene(好) + fic(做) + ial → 做得好 → 有益的", cloze: "Regular exercise is highly _____ to both physical and mental health." },
+          { word: "concentrate", phonetic: "/ˈkɒnsntreɪt/", pos: "v.", syllables: 3, meaning: "全神贯注，集中", distractors: ["分散，打扰", "犹豫，徘徊", "抱怨，指责"], mnemonic: "con(共同) + centr(中心) + ate → 集中到中心", cloze: "Turn off your phone so you can _____ on your studies." },
+          { word: "determine", phonetic: "/dɪˈtɜːmɪn/", pos: "v.", syllables: 3, meaning: "决定，确定，决心", distractors: ["怀疑，动摇", "推迟，延误", "逃避，躲开"], mnemonic: "de + termin(边界) + e → 划定边界 → 确定", cloze: "Your attitude will largely _____ how far you can go." },
+          { word: "efficient", phonetic: "/ɪˈfɪʃnt/", pos: "adj.", syllables: 3, meaning: "效率高的，有能力的", distractors: ["浪费的，低效的", "昂贵的，奢华的", "被动的，消极的"], mnemonic: "ef(出) + fic(做) + ient → 做得出成果的 → 高效的", cloze: "Using flashcards is a very _____ way to review vocabulary." },
+          { word: "phenomenon", phonetic: "/fəˈnɒmɪnən/", pos: "n.", syllables: 4, meaning: "现象，奇迹", distractors: ["理论，假设", "灾难，事故", "策略，计划"], mnemonic: "phen(显示) + omenon → 显示出来的事物 → 现象", cloze: "Global warming is a serious _____ affecting the whole planet." },
+          { word: "reluctant", phonetic: "/rɪˈlʌktənt/", pos: "adj.", syllables: 3, meaning: "不情愿的，勉强的", distractors: ["热情的，主动的", "自信的，乐观的", "感激的，欣慰的"], mnemonic: "re(反) + luct(挣扎) + ant → 向后挣扎 → 不情愿的", cloze: "She was _____ to admit that she had made a mistake." },
+          { word: "transform", phonetic: "/trænsˈfɔːm/", pos: "v.", syllables: 2, meaning: "使改变形态，彻底改造", distractors: ["运输，传递", "翻译，解释", "模仿，抄袭"], mnemonic: "trans(跨过) + form(形状) → 改变形状 → 改造", cloze: "Artificial intelligence will _____ the way we work and learn." }
+        ]
+      },
+      {
+        id: "cet4",
+        name: "四级核心词",
+        tag: "CET-4",
+        icon: "🎓",
+        desc: "大学英语四级高频真题词，稳过 550+",
+        words: [
+          { word: "accurate", phonetic: "/ˈækjərət/", pos: "adj.", syllables: 3, meaning: "准确的，精确的", distractors: ["模糊的，笼统的", "激进的，猛烈的", "充足的，丰富的"], mnemonic: "ac(加强) + cur(关心) + ate → 非常上心 → 准确的", cloze: "Please make sure the data in your report is completely _____." },
+          { word: "barrier", phonetic: "/ˈbæriər/", pos: "n.", syllables: 3, meaning: "障碍，屏障，隔阂", distractors: ["桥梁，纽带", "容器，器皿", "航线，轨迹"], mnemonic: "bar(横木) + rier → 拦路的横木 → 障碍", cloze: "Language is no longer a major _____ to international trade." },
+          { word: "candidate", phonetic: "/ˈkændɪdət/", pos: "n.", syllables: 3, meaning: "候选人，应试者", distractors: ["裁判员，教练", "投资人，股东", "设计师，建筑师"], mnemonic: "candid(白袍) + ate → 古罗马穿白袍竞选的候选人", cloze: "Each _____ will be given ten minutes to present their plan." },
+          { word: "domestic", phonetic: "/dəˈmestɪk/", pos: "adj.", syllables: 3, meaning: "国内的；家庭的；驯养的", distractors: ["海外的，国际的", "野生的，荒凉的", "工业的，制造的"], mnemonic: "dom(屋/家) + estic → 家里的/国内的", cloze: "The airline operates both _____ and international flights." },
+          { word: "emerge", phonetic: "/ɪˈmɜːdʒ/", pos: "v.", syllables: 2, meaning: "出现，浮现，显露", distractors: ["下沉，淹没", "撤退，退缩", "合并，融合"], mnemonic: "e(出) + merge(沉没) → 从水下浮出 → 浮现", cloze: "New technologies continue to _____ in the field of clean energy." },
+          { word: "generate", phonetic: "/ˈdʒenəreɪt/", pos: "v.", syllables: 3, meaning: "产生，引起，发电", distractors: ["消耗，耗尽", "阻止，抑制", "评估，测量"], mnemonic: "gener(产生) + ate → 产生，生成", cloze: "Wind turbines _____ electricity without polluting the air." },
+          { word: "inevitable", phonetic: "/ɪnˈevɪtəbl/", pos: "adj.", syllables: 4, meaning: "不可避免的，必然的", distractors: ["偶然的，意外的", "可选择的，自由的", "微不足道的"], mnemonic: "in(不) + evit(躲避) + able → 无法躲避的 → 必然的", cloze: "With rapid urbanization, traffic congestion seemed almost _____." },
+          { word: "neglect", phonetic: "/nɪˈɡlekt/", pos: "v.", syllables: 2, meaning: "忽视，疏忽，漏做", distractors: ["重视，珍惜", "收集，整理", "谈判，协商"], mnemonic: "neg(否定) + lect(选择) → 不去挑选 → 忽视", cloze: "Never _____ your health while pursuing career success." }
+        ]
+      },
+      {
+        id: "cet6",
+        name: "六级进阶词",
+        tag: "CET-6",
+        icon: "🚀",
+        desc: "六级阅读听力核心拔高词汇，冲刺高分",
+        words: [
+          { word: "ambiguous", phonetic: "/æmˈbɪɡjuəs/", pos: "adj.", syllables: 4, meaning: "模棱两可的，含糊不清的", distractors: ["极其明确的", "雄心勃勃的", "荒谬可笑的"], mnemonic: "ambi(两边) + igu(走) + ous → 两边都能走 → 模棱两可的", cloze: "His reply was deliberately _____ so that he wouldn't offend anyone." },
+          { word: "coherent", phonetic: "/kəʊˈhɪərənt/", pos: "adj.", syllables: 3, meaning: "连贯的，条理清晰的", distractors: ["支离破碎的", "固执己见的", "继承下来的"], mnemonic: "co(共同) + her(粘附) + ent → 粘在一起的 → 连贯的", cloze: "She presented a clear and _____ argument during the debate." },
+          { word: "deteriorate", phonetic: "/dɪˈtɪəriəreɪt/", pos: "v.", syllables: 5, meaning: "恶化，变坏，退化", distractors: ["好转，康复", "装饰，美化", "决定，裁决"], mnemonic: "deterior(更坏) + ate → 变得更坏 → 恶化", cloze: "Air quality in the region began to _____ due to heavy industry." },
+          { word: "fluctuate", phonetic: "/ˈflʌktʃueɪt/", pos: "v.", syllables: 3, meaning: "波动，起伏，涨落", distractors: ["保持稳定", "直线上升", "彻底崩溃"], mnemonic: "fluctu(波浪) + ate → 像波浪一样起伏 → 波动", cloze: "Oil prices tend to _____ wildly depending on global demand." },
+          { word: "integral", phonetic: "/ˈɪntɪɡrəl/", pos: "adj.", syllables: 3, meaning: "不可或缺的，完整的", distractors: ["多余的，次要的", "内部的，隐秘的", "聪明的，敏锐的"], mnemonic: "integr(完整) + al → 构成整体不可或缺的", cloze: "Teamwork is an _____ part of modern software engineering." },
+          { word: "paradox", phonetic: "/ˈpærədɒks/", pos: "n.", syllables: 3, meaning: "悖论，自相矛盾的情况", distractors: ["范例，榜样", "天堂，乐园", "平行线，类比"], mnemonic: "para(超越) + dox(观点) → 超出常理的观点 → 悖论", cloze: "It is a strange _____ that people feel lonelier in a crowded city." },
+          { word: "skeptical", phonetic: "/ˈskeptɪkl/", pos: "adj.", syllables: 3, meaning: "怀疑的，持怀疑态度的", distractors: ["盲从的，轻信的", "狂热的，激动的", "悲观的，绝望的"], mnemonic: "skept(观察) + ical → 反复观察审视 → 怀疑的", cloze: "Many scientists remain _____ about the claims made in the paper." },
+          { word: "vulnerable", phonetic: "/ˈvʌlnərəbl/", pos: "adj.", syllables: 4, meaning: "脆弱的，易受伤害的", distractors: ["坚不可摧的", "宝贵的，稀有的", "自愿的，主动的"], mnemonic: "vulner(伤) + able → 容易受伤的 → 脆弱的", cloze: "Young seedlings are especially _____ to sudden frost." }
+        ]
+      },
+      {
+        id: "kaoyan",
+        name: "考研核心词",
+        tag: "KAOYAN",
+        icon: "🏛️",
+        desc: "考研英语一/二高频熟词僻义与阅读核心词",
+        words: [
+          { word: "accommodate", phonetic: "/əˈkɒmədeɪt/", pos: "v.", syllables: 4, meaning: "容纳；提供住宿；适应", distractors: ["陪同，伴随", "积累，积聚", "指控，谴责"], mnemonic: "ac + com(共同) + mod(模式) + ate → 调整模式去适应/容纳", cloze: "The new stadium can _____ up to eighty thousand spectators." },
+          { word: "compromise", phonetic: "/ˈkɒmprəmaɪz/", pos: "v.", syllables: 3, meaning: "妥协，折中；危害", distractors: ["承诺，保证", "组成，构成", "压缩，精简"], mnemonic: "com(共同) + promise(承诺) → 双方互相承诺 → 妥协", cloze: "Both sides had to _____ in order to reach a peace agreement." },
+          { word: "discrepancy", phonetic: "/dɪsˈkrepənsi/", pos: "n.", syllables: 4, meaning: "差异，不一致，出入", distractors: ["机密，隐私", "歧视，偏见", "纪律，规范"], mnemonic: "dis(分开) + crep(爆裂) + ancy → 裂开产生分歧 → 差异", cloze: "There is a wide _____ between the two financial reports." },
+          { word: "exaggerate", phonetic: "/ɪɡˈzædʒəreɪt/", pos: "v.", syllables: 4, meaning: "夸大，夸张", distractors: ["低估，轻视", "耗尽，使精疲力竭", "执行，实施"], mnemonic: "ex(出) + agger(堆积) + ate → 堆得高出原样 → 夸大", cloze: "Tabloid newspapers often _____ the facts to attract readers." },
+          { word: "legitimate", phonetic: "/lɪˈdʒɪtɪmət/", pos: "adj.", syllables: 4, meaning: "合法的，正当的，合情合理的", distractors: ["非法的，违禁的", "文学的，书面的", "立法机关的"], mnemonic: "leg(法律) + itimate → 符合法律的 → 合法的", cloze: "The workers raised several _____ concerns about workplace safety." },
+          { word: "manipulate", phonetic: "/məˈnɪpjuleɪt/", pos: "v.", syllables: 4, meaning: "操纵，控制；熟练操作", distractors: ["制造，生产", "维持，保养", "声明，宣称"], mnemonic: "mani(手) + pul + ate → 用手摆弄 → 操纵", cloze: "Advertisers know how to _____ consumer emotions." },
+          { word: "precedent", phonetic: "/ˈpresɪdənt/", pos: "n.", syllables: 3, meaning: "先例，惯例", distractors: ["总统，校长", "居民，住户", "事故，事件"], mnemonic: "pre(前) + ced(走) + ent → 走在前面的事例 → 先例", cloze: "The court's ruling set a legal _____ for future cases." },
+          { word: "trivial", phonetic: "/ˈtrɪviəl/", pos: "adj.", syllables: 3, meaning: "琐碎的，微不足道的", distractors: ["至关重要的", "艰巨的，困难的", "部落的，原始的"], mnemonic: "tri(三) + via(路) + al → 三岔路口闲聊的琐事", cloze: "Do not waste your energy arguing over _____ details." }
+        ]
+      },
+      {
+        id: "ielts",
+        name: "雅思核心词",
+        tag: "IELTS",
+        icon: "🌍",
+        desc: "雅思听说读写场景高频同义替换词库",
+        words: [
+          { word: "alleviate", phonetic: "/əˈliːvieɪt/", pos: "v.", syllables: 4, meaning: "减轻，缓解，缓和", distractors: ["加剧，恶化", "分配，分派", "疏远，离间"], mnemonic: "al(加强) + levi(轻) + ate → 使变轻 → 缓解", cloze: "New subway lines were built to _____ traffic congestion downtown." },
+          { word: "biodiversity", phonetic: "/ˌbaɪəʊdaɪˈvɜːsəti/", pos: "n.", syllables: 6, meaning: "生物多样性", distractors: ["生物燃料", "生态平衡", "基因突变"], mnemonic: "bio(生命) + diversity(多样性) → 生物多样性", cloze: "Tropical rainforests are home to the richest _____ on Earth." },
+          { word: "consensus", phonetic: "/kənˈsensəs/", pos: "n.", syllables: 3, meaning: "共识，一致意见", distractors: ["人口普查", "后果，结果", "良心，道德心"], mnemonic: "con(共同) + sens(感觉) + us → 共同的看法 → 共识", cloze: "There is a growing _____ among experts that we must act now." },
+          { word: "dwindle", phonetic: "/ˈdwɪndl/", pos: "v.", syllables: 2, meaning: "逐渐减少，缩小，衰落", distractors: ["急剧膨胀", "闪烁，摇曳", "欺骗，诈取"], mnemonic: "dwind(消瘦) + le → 越来越瘦 → 逐渐减少", cloze: "Natural oil reserves are expected to _____ over the next century." },
+          { word: "feasibility", phonetic: "/ˌfiːzəˈbɪləti/", pos: "n.", syllables: 5, meaning: "可行性，可能性", distractors: ["灵活性，弹性", "可靠性，信度", "可见度，能见度"], mnemonic: "feas(做) + ibility → 能做到的性质 → 可行性", cloze: "Engineers are conducting a _____ study for the underwater tunnel." },
+          { word: "incentive", phonetic: "/ɪnˈsentɪv/", pos: "n.", syllables: 3, meaning: "激励，刺激，动机", distractors: ["事件，插曲", "发明，创造", "本能，直觉"], mnemonic: "in(进入) + cent(唱) + ive → 唱战歌鼓舞士气 → 激励", cloze: "Tax breaks provide a strong _____ for companies to go green." },
+          { word: "mitigate", phonetic: "/ˈmɪtɪɡeɪt/", pos: "v.", syllables: 3, meaning: "缓和，减轻，使平息", distractors: ["迁徙，移居", "模仿，模拟", "激怒，挑衅"], mnemonic: "miti(温和) + gate → 使变温和 → 减轻", cloze: "Planting trees along the coast helps _____ the impact of storms." },
+          { word: "ubiquitous", phonetic: "/juːˈbɪkwɪtəs/", pos: "adj.", syllables: 4, meaning: "无所不在的，普遍存在的", distractors: ["独一无二的", "模棱两可的", "神秘莫测的"], mnemonic: "ubique(到处) + itous → 到处都有的 → 无所不在的", cloze: "Smartphones have become _____ in modern daily life." }
+        ]
+      },
+      {
+        id: "toefl",
+        name: "托福核心词",
+        tag: "TOEFL",
+        icon: "🗽",
+        desc: "托福学术讲座与学科阅读高频核心词汇",
+        words: [
+          { word: "abundant", phonetic: "/əˈbʌndənt/", pos: "adj.", syllables: 3, meaning: "丰富的，充裕的", distractors: ["稀缺的，贫乏的", "荒凉的，被遗弃的", "多余的，冗余的"], mnemonic: "ab(加强) + und(波浪) + ant → 如波浪般涌出 → 丰富的", cloze: "The region has _____ natural resources, including coal and timber." },
+          { word: "catalyst", phonetic: "/ˈkætəlɪst/", pos: "n.", syllables: 3, meaning: "催化剂；促进因素", distractors: ["大灾难，浩劫", "目录，清单", "类别，范畴"], mnemonic: "cata(向下) + lys(解开) + t → 加速分解的物质 → 催化剂", cloze: "The invention of the printing press acted as a _____ for social change." },
+          { word: "dormant", phonetic: "/ˈdɔːmənt/", pos: "adj.", syllables: 2, meaning: "休眠的，静止的，蛰伏的", distractors: ["活跃的，喷发的", "占主导地位的", "家养的，驯服的"], mnemonic: "dorm(睡眠) + ant → 正在睡觉的 → 休眠的", cloze: "The volcano has remained _____ for more than three hundred years." },
+          { word: "erosion", phonetic: "/ɪˈrəʊʒn/", pos: "n.", syllables: 3, meaning: "侵蚀，腐蚀，削弱", distractors: ["爆发，喷发", "进化，演变", "爆炸，激增"], mnemonic: "e(出) + ros(咬) + ion → 一点点咬掉 → 侵蚀", cloze: "Deforestation accelerates soil _____ during heavy rainstorms." },
+          { word: "hypothesis", phonetic: "/haɪˈpɒθəsɪs/", pos: "n.", syllables: 4, meaning: "假说，假设", distractors: ["合成，综合", "伪善，虚伪", "歇斯底里"], mnemonic: "hypo(在下面) + thesis(论点) → 放在底下的预设论点 → 假说", cloze: "Scientists designed an experiment to test their initial _____." },
+          { word: "plausible", phonetic: "/ˈplɔːzəbl/", pos: "adj.", syllables: 3, meaning: "貌似合理的，可信的", distractors: ["荒谬的，不可能的", "可塑的，柔韧的", "令人愉悦的"], mnemonic: "plaus(鼓掌) + ible → 听起来值得鼓掌的 → 貌似合理的", cloze: "Her explanation sounded quite _____, though we lacked hard proof." },
+          { word: "sediment", phonetic: "/ˈsedɪmənt/", pos: "n.", syllables: 3, meaning: "沉积物，沉淀物", distractors: ["情感，情绪", "定居点，殖民地", "片段，部分"], mnemonic: "sed(坐) + i + ment → 坐落到水底的东西 → 沉积物", cloze: "Over millions of years, layers of _____ hardened into rock." },
+          { word: "tangible", phonetic: "/ˈtændʒəbl/", pos: "adj.", syllables: 3, meaning: "有形的，可触摸的，切实的", distractors: ["无形的，抽象的", "易碎的，脆弱的", "纠缠的，复杂的"], mnemonic: "tang(触摸) + ible → 可以摸得到的 → 有形的", cloze: "We need _____ evidence rather than mere speculation." }
+        ]
+      },
+      {
+        id: "gre",
+        name: "GRE巅峰词",
+        tag: "GRE MASTER",
+        icon: "⚡",
+        desc: "高阶学术与文学殿堂词汇，专治英语大佬",
+        words: [
+          { word: "ephemeral", phonetic: "/ɪˈfemərəl/", pos: "adj.", syllables: 4, meaning: "朝生暮死的，短暂的", distractors: ["永恒不变的", "神秘深奥的", "气势磅礴的"], mnemonic: "epi(在…上) + hemera(一天) → 只活一天的 → 短暂的", cloze: "Fame in the age of social media is often intensely _____." },
+          { word: "equanimity", phonetic: "/ˌekwəˈnɪməti/", pos: "n.", syllables: 5, meaning: "镇定，沉着，泰然自若", distractors: ["敌意，仇恨", "模棱两可", "公平，公正"], mnemonic: "equ(平等) + anim(心神) + ity → 心神平稳 → 镇定", cloze: "She accepted both praise and criticism with remarkable _____." },
+          { word: "fastidious", phonetic: "/fæˈstɪdiəs/", pos: "adj.", syllables: 4, meaning: "挑剔的，一丝不苟的", distractors: ["粗心大意的", "狂热盲从的", "疲惫不堪的"], mnemonic: "fastid(厌恶) + ious → 容易厌恶瑕疵的 → 挑剔的", cloze: "He is so _____ about cleanliness that not a speck of dust remains." },
+          { word: "iconoclast", phonetic: "/aɪˈkɒnəklæst/", pos: "n.", syllables: 4, meaning: "打破传统观念者，偶像破坏者", distractors: ["传统守护者", "宗教狂热者", "肖像画家"], mnemonic: "icono(偶像) + clast(打破) → 打破旧偶像的人", cloze: "As a true _____, the artist rejected every rule of academic painting." },
+          { word: "magnanimous", phonetic: "/mæɡˈnænɪməs/", pos: "adj.", syllables: 4, meaning: "宽宏大量的，慷慨的", distractors: ["心胸狭窄的", "宏伟壮观的", "一致同意的"], mnemonic: "magn(大) + anim(心) + ous → 心胸宽广的 → 宽宏大量的", cloze: "The champion was _____ in victory and praised his opponent." },
+          { word: "obfuscate", phonetic: "/ˈɒbfʌskeɪt/", pos: "v.", syllables: 3, meaning: "使模糊，使晦涩，混淆", distractors: ["阐明，解释清楚", "观察，遵守", "服从，顺从"], mnemonic: "ob(加强) + fusc(黑) + ate → 涂黑使看不清 → 混淆", cloze: "Politicians sometimes use jargon to _____ the real issue." },
+          { word: "pernicious", phonetic: "/pəˈnɪʃəs/", pos: "adj.", syllables: 3, meaning: "有害的，恶性的，致命的", distractors: ["有益健康的", "坚持不懈的", "珍贵稀有的"], mnemonic: "per(完全) + nic(毒害) + ious → 彻底毒害的 → 恶性的", cloze: "Fake news has a _____ effect on public trust." },
+          { word: "sycophant", phonetic: "/ˈsɪkəfænt/", pos: "n.", syllables: 3, meaning: "马屁精，阿谀奉承者", distractors: ["交响乐团", "心理学家", "批评家，评论员"], mnemonic: "syco(无花果) + phant(揭发) → 古希腊靠告密讨好权贵的人", cloze: "Surrounded by _____, the CEO rarely heard the honest truth." }
+        ]
+      },
+      {
+        id: "business",
+        name: "商务与外贸词",
+        tag: "BUSINESS",
+        icon: "💼",
+        desc: "跨境电商、外贸谈判与独立出海高频实用词",
+        words: [
+          { word: "leverage", phonetic: "/ˈliːvərɪdʒ/", pos: "v.", syllables: 3, meaning: "充分利用，杠杆作用", distractors: ["平均分配", "大幅削减", "完全放弃"], mnemonic: "lever(杠杆) + age → 用杠杆四两拨千斤 → 充分利用", cloze: "Startups can _____ AI tools to compete with much larger companies." },
+          { word: "merchandise", phonetic: "/ˈmɜːtʃəndaɪs/", pos: "n.", syllables: 3, meaning: "商品，货物", distractors: ["发票，收据", "仓库，码头", "关税，汇率"], mnemonic: "merchand(商人) + ise → 商人买卖的货物", cloze: "All damaged _____ can be returned within thirty days for a refund." },
+          { word: "negotiate", phonetic: "/nɪˈɡəʊʃieɪt/", pos: "v.", syllables: 4, meaning: "谈判，协商，洽谈", distractors: ["忽视，忽略", "航行，驾驶", "提名，任命"], mnemonic: "neg(不) + oti(闲暇) + ate → 不闲着忙于交易 → 谈判", cloze: "We are meeting tomorrow to _____ the terms of the partnership." },
+          { word: "procurement", phonetic: "/prəˈkjʊəmənt/", pos: "n.", syllables: 3, meaning: "采购，获得", distractors: ["生产，制造", "促销，推广", "程序，步骤"], mnemonic: "pro(向前) + cure(关心/办理) + ment → 采办物资 → 采购", cloze: "She works in the global _____ department sourcing raw materials." },
+          { word: "retention", phonetic: "/rɪˈtenʃn/", pos: "n.", syllables: 3, meaning: "留存率，保留，记忆力", distractors: ["流失率，离职", "意图，目的", "注意，关注"], mnemonic: "re(回) + tent(拿住) + ion → 把用户留住 → 留存", cloze: "Improving user _____ is the key to sustainable app growth." },
+          { word: "scalable", phonetic: "/ˈskeɪləbl/", pos: "adj.", syllables: 3, meaning: "可扩展的，可规模化的", distractors: ["易碎的，脆弱的", "稀缺的，有限的", "固定的，僵化的"], mnemonic: "scale(规模) + able → 能够放大规模的", cloze: "Investors love software businesses with highly _____ models." },
+          { word: "tariff", phonetic: "/ˈtærɪf/", pos: "n.", syllables: 2, meaning: "关税，价目表", distractors: ["利润，收益", "商标，专利", "物流，运输"], mnemonic: "tar + iff → 进出口货物征收的关税", cloze: "The new import _____ raised the cost of foreign electronics." },
+          { word: "wholesale", phonetic: "/ˈhəʊlseɪl/", pos: "n.", syllables: 2, meaning: "批发；adj. 大规模的", distractors: ["零售，散卖", "拍卖，竞价", "清仓，折扣"], mnemonic: "whole(整个) + sale(卖) → 整批卖出 → 批发", cloze: "Buying directly from the factory gives us a much lower _____ price." }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. CORE CONSTANTS, SOUND ENGINE & PERSISTENT STORAGE
+    // =========================================================================
+    const SAVE_STORAGE_KEY = "WB_ARCADE_SAVE_V2";
+
+    const TIER_META = {
+      1: { name: "Lv.1 初见", chips: 10, mult: 0, badgeClass: "bg-slate-800 text-slate-300 border-slate-500" },
+      2: { name: "Lv.2 识义", chips: 25, mult: 0, badgeClass: "bg-emerald-950 text-emerald-300 border-emerald-400" },
+      3: { name: "Lv.3 回想", chips: 45, mult: 2, badgeClass: "bg-cyan-950 text-cyan-300 border-cyan-400" },
+      4: { name: "Lv.4 语境", chips: 75, mult: 4, badgeClass: "bg-purple-950 text-purple-300 border-purple-400" },
+      5: { name: "Lv.5 掌控", chips: 130, mult: 8, badgeClass: "bg-amber-950 text-amber-300 border-amber-400" }
+    };
+
+    const CURSE_META = {
+      1: { label: "🩸 1层·猩红诅咒", mult: 2.0, bonusChips: 30, penalty: 30 },
+      2: { label: "🔮 2层·暗紫深渊", mult: 3.5, bonusChips: 70, penalty: 50 },
+      3: { label: "🌋 3层·地狱火MAX", mult: 6.0, bonusChips: 150, penalty: 80 }
+    };
+
+    const JOKER_CATALOG = [
+      { id: "vowel_hunter", name: "元音共振器", icon: "🎰", cost: 5, desc: "打出的每张计分牌，其单词中每含 1 个元音字母 (A/E/I/O/U)，额外 +8 筹码。" },
+      { id: "poly_scholar", name: "多音节增幅器", icon: "📡", cost: 6, desc: "打出 3 音节及以上的长难词时，每张长词直接提供 +3 倍率。" },
+      { id: "swift_blade", name: "超频快刀手", icon: "⚡", cost: 6, desc: "答题速度在 2.5 秒内完成时，SWIFT CRIT 奖励从 +1 倍率暴涨至 +4 倍率！" },
+      { id: "curse_eater", name: "深渊吞噬者", icon: "😈", cost: 7, desc: "成功净化诅咒错词卡时，额外再获得 +60 筹码与 +2 倍率。" },
+      { id: "pos_alchemist", name: "词性炼金术", icon: "🧪", cost: 5, desc: "打出任意【词性同花】或【对子】牌型时，基础倍率额外翻 ×1.5 倍。" },
+      { id: "gold_printer", name: "霓虹印钞机", icon: "💸", cost: 5, desc: "每次出牌若包含 Lv.4 紫卡或 Lv.5 金卡，立即额外获得 +$2 霓虹币。" }
+    ];
+
+    const CONSUMABLE_CATALOG = [
+      { id: "highlighter", name: "荧光升阶笔", icon: "🖍️", cost: 3, desc: "立即将手牌中所有 Lv.1 灰卡直接升阶为 Lv.2 绿卡。" },
+      { id: "purifier", name: "错题净化液", icon: "🧴", cost: 3, desc: "消除手牌中所有诅咒卡的 1 层黑化诅咒并恢复状态。" },
+      { id: "reroll_hand", name: "量子洗牌器", icon: "🔄", cost: 2, desc: "免费将当前未选中的手牌全部重新抽取一遍（不消耗弃牌次数）。" },
+      { id: "overclock", name: "超频脉冲电池", icon: "🔋", cost: 4, desc: "本回合立即恢复 +1 次出牌机会 (HANDS) 与 +1 次弃牌机会。" }
+    ];
+
+    const BOSS_MODIFIERS = [
+      { id: "no_verb", text: "BOSS限制：动词 (v.) 计分时基础筹码减半" },
+      { id: "short_only", text: "BOSS限制：1~2音节短词无法提供额外倍率" },
+      { id: "blind_pos", text: "BOSS限制：本关所有手牌隐藏词性提示" }
+    ];
+
+    const DIFFICULTY_CONFIG = {
+      easy: { label: "🟢 休闲玩家·全提示 ▾", badgeClass: "px-2.5 py-0.5 text-xs font-black rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/60 hover:brightness-125 transition cursor-pointer", targetMult: 0.85, baseMultFactor: 1.0 },
+      normal: { label: "🟡 霓虹牌手·阶梯隐藏 ▾", badgeClass: "px-2.5 py-0.5 text-xs font-black rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/60 hover:brightness-125 transition cursor-pointer", targetMult: 1.0, baseMultFactor: 1.0 },
+      nightmare: { label: "🔴 赛博噩梦·全盲试炼 ▾", badgeClass: "px-2.5 py-0.5 text-xs font-black rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/70 hover:brightness-125 transition cursor-pointer", targetMult: 1.5, baseMultFactor: 1.5 }
+    };
+
+    // Web Audio Arcade Synthesizer
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function playTone(freq, type = "sine", duration = 0.12, vol = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playSfx(kind) {
+      if (kind === "select") playTone(520, "triangle", 0.07, 0.08);
+      else if (kind === "deselect") playTone(360, "triangle", 0.06, 0.06);
+      else if (kind === "correct") {
+        playTone(587.33, "sine", 0.12, 0.14, 0);
+        playTone(880, "sine", 0.18, 0.16, 0.08);
+      } else if (kind === "wrong") {
+        playTone(180, "sawtooth", 0.22, 0.16, 0);
+        playTone(130, "sawtooth", 0.26, 0.16, 0.12);
+      } else if (kind === "jackpot") {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => playTone(f, "triangle", 0.22, 0.15, idx * 0.08));
+      } else if (kind === "buy") {
+        playTone(660, "sine", 0.1, 0.12, 0);
+        playTone(990, "sine", 0.15, 0.12, 0.07);
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("btn-sound");
+      if (btn) btn.textContent = soundEnabled ? "🔊" : "🔇";
+    }
+
+    // Particle FX Canvas Engine
+    let particles = [];
+    function initFxCanvas() {
+      const canvas = document.getElementById("fx-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.alpha -= 0.022;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function spawnBurst(color = "#00f3ff", count = 26) {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 6.5;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          size: 2.5 + Math.random() * 3.5,
+          color,
+          alpha: 1
+        });
+      }
+    }
+
+    function showFloatBanner(text, color = "#00f3ff") {
+      const el = document.createElement("div");
+      el.className = "damage-float font-arcade text-xl sm:text-3xl font-black";
+      el.style.top = "44%";
+      el.style.color = color;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1180);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 3. GAME STATE & PERSISTENCE (localStorage + Save Codes + Custom Decks)
+    // =========================================================================
+    const gameState = {
+      difficulty: "normal",
+      mode: "trial", // "trial" | "plan" | "challenge"
+      activeBookId: "cet4",
+      hasUnlockedFullMode: false,
+      dailyQuota: 6,
+      downloadedBooks: {}, // { [bookId]: true }
+      bookProgress: {},    // { [bookId]: { [wordLower]: { tier: 1..5, curse: 0..3, learned: bool } } }
+      customBooks: [],     // User imported custom decks
+      round: 1,
+      score: 0,
+      targetScore: 300,
+      handsLeft: 4,
+      discardsLeft: 3,
+      money: 6,
+      handUpgradeBonus: 0,
+      bossRule: null,
+      deck: [],
+      hand: [],
+      selectedIds: [],
+      jokers: [],
+      consumables: [],
+      bestHandScore: 0,
+      totalUpgrades: 0,
+      sessionWords: [],
+      isGameActive: false
+    };
+
+    function getAllBooks() {
+      return [...gameState.customBooks, ...VOCAB_BOOKS];
+    }
+
+    function getActiveBook() {
+      return getAllBooks().find(b => b.id === gameState.activeBookId) || VOCAB_BOOKS[3];
+    }
+
+    function getWordRecord(bookId, wordStr) {
+      const key = wordStr.toLowerCase();
+      if (!gameState.bookProgress[bookId]) gameState.bookProgress[bookId] = {};
+      if (!gameState.bookProgress[bookId][key]) {
+        gameState.bookProgress[bookId][key] = { tier: 1, curse: 0, learned: false };
+      }
+      return gameState.bookProgress[bookId][key];
+    }
+
+    function getBookStats(book) {
+      const prog = gameState.bookProgress[book.id] || {};
+      let learnedCount = 0;
+      let curseCount = 0;
+      book.words.forEach(w => {
+        const rec = prog[w.word.toLowerCase()];
+        if (rec && rec.learned) learnedCount++;
+        if (rec && rec.curse > 0) curseCount++;
+      });
+      return {
+        total: book.words.length,
+        learned: learnedCount,
+        remaining: Math.max(0, book.words.length - learnedCount),
+        curses: curseCount,
+        pct: book.words.length > 0 ? Math.round((learnedCount / book.words.length) * 100) : 0
+      };
+    }
+
+    function saveAllToLocalStorage() {
+      try {
+        const payload = {
+          difficulty: gameState.difficulty,
+          activeBookId: gameState.activeBookId,
+          hasUnlockedFullMode: gameState.hasUnlockedFullMode,
+          dailyQuota: gameState.dailyQuota,
+          downloadedBooks: gameState.downloadedBooks,
+          bookProgress: gameState.bookProgress,
+          customBooks: gameState.customBooks,
+          cachedDeckWords: {}
+        };
+        VOCAB_BOOKS.forEach(b => {
+          if (gameState.downloadedBooks[b.id]) {
+            payload.cachedDeckWords[b.id] = b.words;
+          }
+        });
+        localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function loadAllFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.difficulty && DIFFICULTY_CONFIG[data.difficulty]) gameState.difficulty = data.difficulty;
+        if (data.activeBookId) gameState.activeBookId = data.activeBookId;
+        if (data.hasUnlockedFullMode) gameState.hasUnlockedFullMode = true;
+        if (data.dailyQuota) gameState.dailyQuota = data.dailyQuota;
+        if (data.downloadedBooks) gameState.downloadedBooks = data.downloadedBooks;
+        if (data.bookProgress) gameState.bookProgress = data.bookProgress;
+        if (Array.isArray(data.customBooks)) gameState.customBooks = data.customBooks;
+        if (data.cachedDeckWords) {
+          VOCAB_BOOKS.forEach(b => {
+            if (Array.isArray(data.cachedDeckWords[b.id]) && data.cachedDeckWords[b.id].length > 0) {
+              b.words = data.cachedDeckWords[b.id];
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    // Cross-Device Save Code Export / Restore
+    function exportSaveCode() {
+      saveAllToLocalStorage();
+      const raw = localStorage.getItem(SAVE_STORAGE_KEY) || "{}";
+      const code = "WB_SAVE_" + btoa(unescape(encodeURIComponent(raw)));
+      const tempInput = document.createElement("textarea");
+      tempInput.value = code;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      tempInput.remove();
+      showFloatBanner("✅ 存档码已复制到剪贴板！", "#00ff66");
+      playSfx("buy");
+    }
+
+    function openRestoreModal() {
+      document.getElementById("restore-error-msg").classList.add("hidden");
+      document.getElementById("restore-code-input").value = "";
+      document.getElementById("restore-modal").classList.remove("hidden");
+    }
+
+    function closeRestoreModal() {
+      document.getElementById("restore-modal").classList.add("hidden");
+    }
+
+    function applyRestoreCode() {
+      const val = document.getElementById("restore-code-input").value.trim();
+      const errEl = document.getElementById("restore-error-msg");
+      if (!val.startsWith("WB_SAVE_")) {
+        errEl.textContent = "存档码格式错误，必须以 WB_SAVE_ 开头";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(val.replace("WB_SAVE_", ""))));
+        const parsed = JSON.parse(jsonStr);
+        localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(parsed));
+        loadAllFromLocalStorage();
+        closeRestoreModal();
+        renderLobbyState();
+        showFloatBanner("🎉 进度已成功恢复！", "#00ff66");
+      } catch (e) {
+        errEl.textContent = "存档码解析失败，请检查是否复制完整";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 4. ON-DEMAND CLOUD / SELF-HOSTED DECK LOADER & CUSTOM IMPORTER
+    // =========================================================================
+    function estimateSyllables(word) {
+      const clean = word.toLowerCase().replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "");
+      const m = clean.match(/[aeiouy]{1,2}/g);
+      return m ? Math.max(1, m.length) : 1;
+    }
+
+    function estimatePos(word, meaning) {
+      if (meaning.includes("的") && !meaning.includes("地")) return "adj.";
+      if (meaning.includes("地")) return "adv.";
+      if (word.endsWith("tion") || word.endsWith("ment") || word.endsWith("ness") || word.endsWith("ity")) return "n.";
+      if (word.endsWith("ate") || word.endsWith("ize") || word.endsWith("ify")) return "v.";
+      return "v.";
+    }
+
+    async function fetchLocalRepoDeck(bookId) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(`${LOCAL_DECK_BASE}${bookId}.json`, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) return data;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function fetchDeckFromMirrors(fileName) {
+      for (const base of CLOUD_DECK_MIRRORS) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 5500);
+          const res = await fetch(base + encodeURIComponent(fileName), { signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) return data;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function downloadBookOnDemand(bookId) {
+      const book = getAllBooks().find(b => b.id === bookId);
+      if (!book) return;
+
+      const deckMeta = CLOUD_DECK_SOURCES[bookId];
+      if (!deckMeta || gameState.downloadedBooks[bookId]) {
+        gameState.downloadedBooks[bookId] = true;
+        saveAllToLocalStorage();
+        return;
+      }
+
+      const progBox = document.getElementById("download-progress-box");
+      const statusText = document.getElementById("download-status-text");
+      const pctText = document.getElementById("download-pct-text");
+      const barFill = document.getElementById("download-bar-fill");
+
+      progBox.classList.remove("hidden");
+      statusText.textContent = `📥 正在下载《${book.name}》词库资源包...`;
+      pctText.textContent = "15%";
+      barFill.style.width = "15%";
+
+      let fakePct = 15;
+      const timer = setInterval(() => {
+        if (fakePct < 85) {
+          fakePct += 7;
+          pctText.textContent = `${fakePct}%`;
+          barFill.style.width = `${fakePct}%`;
+        }
+      }, 180);
+
+      try {
+        const localCustomJson = await fetchLocalRepoDeck(bookId);
+        const rawList = localCustomJson || await fetchDeckFromMirrors(deckMeta.file);
+        clearInterval(timer);
+
+        if (rawList) {
+          const existingSet = new Set(book.words.map(w => w.word.toLowerCase()));
+          const fallbackMeanings = VOCAB_BOOKS.flatMap(b => b.words.map(w => w.meaning));
+          const parsedBatch = [];
+
+          for (let i = 0; i < rawList.length; i++) {
+            const entry = rawList[i];
+            const w = (entry.word || "").trim();
+            if (!w || !/^[a-zA-Z\-']+$/.test(w) || existingSet.has(w.toLowerCase())) continue;
+
+            const transArr = Array.isArray(entry.translations) ? entry.translations : [];
+            const firstTrans = transArr[0] || {};
+            const meaning = (entry.meaning || firstTrans.translation || "").trim();
+            if (!meaning) continue;
+
+            const rawPos = (entry.pos || firstTrans.type || "").trim();
+            const pos = rawPos ? (rawPos.endsWith(".") ? rawPos : `${rawPos}.`) : estimatePos(w.toLowerCase(), meaning);
+            const syllables = Number(entry.syllables) || estimateSyllables(w);
+            const mnemonic = entry.mnemonic || ((Array.isArray(entry.phrases) && entry.phrases[0])
+              ? `${entry.phrases[0].phrase} (${entry.phrases[0].translation})`
+              : `${book.name}核心词汇 · ${syllables} 音节`);
+            const distractors = (Array.isArray(entry.distractors) && entry.distractors.length >= 3)
+              ? entry.distractors.slice(0, 3)
+              : shuffleArray(fallbackMeanings).filter(m => m !== meaning).slice(0, 3);
+            const cloze = entry.cloze || `To master this ${book.tag} topic, you need to understand _____ (${pos}).`;
+
+            existingSet.add(w.toLowerCase());
+            parsedBatch.push({
+              word: w,
+              phonetic: entry.phonetic || (entry.us ? `/${entry.us}/` : `/${w.toLowerCase()}/`),
+              pos,
+              syllables,
+              meaning,
+              distractors,
+              mnemonic,
+              cloze
+            });
+          }
+
+          if (parsedBatch.length > 0) {
+            book.words = book.words.concat(parsedBatch);
+          }
+        }
+
+        gameState.downloadedBooks[bookId] = true;
+        saveAllToLocalStorage();
+        pctText.textContent = "100%";
+        barFill.style.width = "100%";
+        statusText.textContent = `✅ 《${book.name}》加载完成（共 ${book.words.length} 词）`;
+        playSfx("buy");
+        setTimeout(() => progBox.classList.add("hidden"), 700);
+      } catch (e) {
+        clearInterval(timer);
+        gameState.downloadedBooks[bookId] = true;
+        saveAllToLocalStorage();
+        progBox.classList.add("hidden");
+      }
+    }
+
+    // Custom Deck Importer
+    function openCustomImportModal() {
+      document.getElementById("custom-import-error").classList.add("hidden");
+      document.getElementById("custom-import-modal").classList.remove("hidden");
+    }
+
+    function closeCustomImportModal() {
+      document.getElementById("custom-import-modal").classList.add("hidden");
+    }
+
+    function fillSampleCustomWords() {
+      document.getElementById("custom-deck-name").value = "我的专属核心生词本";
+      document.getElementById("custom-deck-textarea").value =
+        "scrutinize 仔细检查，审视\n" +
+        "resilient 有弹性的，适应力强的\n" +
+        "pragmatic 务实的，实用主义的\n" +
+        "ambivalent 矛盾的，犹豫不决的\n" +
+        "lucrative 有利可图的，赚钱的\n" +
+        "meticulous 一丝不苟的，极仔细的";
+    }
+
+    function submitCustomDeckImport() {
+      const name = document.getElementById("custom-deck-name").value.trim() || "自定义词书";
+      const rawText = document.getElementById("custom-deck-textarea").value.trim();
+      const errEl = document.getElementById("custom-import-error");
+
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const fallbackMeanings = VOCAB_BOOKS.flatMap(b => b.words.map(w => w.meaning));
+      const parsedWords = [];
+
+      lines.forEach(line => {
+        const match = line.match(/^([a-zA-Z\-']+)[\s\-:：\t]+(.+)$/);
+        if (match) {
+          const w = match[1].trim();
+          const m = match[2].trim();
+          const pos = estimatePos(w.toLowerCase(), m);
+          const syllables = estimateSyllables(w);
+          parsedWords.push({
+            word: w,
+            phonetic: `/${w.toLowerCase()}/`,
+            pos,
+            syllables,
+            meaning: m,
+            distractors: shuffleArray(fallbackMeanings).filter(x => x !== m).slice(0, 3),
+            mnemonic: `自定义词条 · ${syllables} 音节`,
+            cloze: `Please pay attention to the usage of _____ (${pos}) in this context.`
+          });
+        }
+      });
+
+      if (parsedWords.length < 3) {
+        errEl.textContent = "请至少输入 3 个有效格式单词（每行：英文单词 + 空格/横杠 + 中文释义）";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const newId = "custom_" + Date.now();
+      const newBook = {
+        id: newId,
+        name,
+        tag: "CUSTOM",
+        icon: "📓",
+        desc: `玩家自建词书 · 共 ${parsedWords.length} 词`,
+        words: parsedWords
+      };
+
+      gameState.customBooks.unshift(newBook);
+      gameState.activeBookId = newId;
+      gameState.downloadedBooks[newId] = true;
+      saveAllToLocalStorage();
+      closeCustomImportModal();
+      document.getElementById("inline-book-drawer").classList.add("hidden");
+      renderLobbyState();
+      showFloatBanner(`🎉 已创建《${name}》(${parsedWords.length}词)`, "#00ff66");
+    }
+
+    // =========================================================================
+    // 5. LOBBY UI & BOOK SWITCHING (Single Focused Card + Inline Drawer)
+    // =========================================================================
+    function openDeckLobby() {
+      const closeBtn = document.getElementById("btn-close-lobby");
+      if (gameState.isGameActive) closeBtn.classList.remove("hidden");
+      else closeBtn.classList.add("hidden");
+      switchLobbyMode(gameState.mode === "trial" ? "plan" : gameState.mode);
+      renderLobbyState();
+      document.getElementById("lobby-modal").classList.remove("hidden");
+    }
+
+    function closeDeckLobby() {
+      document.getElementById("lobby-modal").classList.add("hidden");
+    }
+
+    function switchLobbyMode(mode) {
+      const tabTrial = document.getElementById("lobby-tab-trial");
+      const tabPlan = document.getElementById("lobby-tab-plan");
+      const tabChal = document.getElementById("lobby-tab-challenge");
+      const panelTrial = document.getElementById("lobby-panel-trial");
+      const panelPlan = document.getElementById("lobby-panel-plan");
+      const panelChal = document.getElementById("lobby-panel-challenge");
+
+      const inactiveClass = "py-2.5 px-3 rounded-2xl font-black text-xs bg-slate-900 text-slate-400 border-2 border-white/10 transition cursor-pointer";
+      tabTrial.className = inactiveClass;
+      tabPlan.className = inactiveClass;
+      tabChal.className = inactiveClass;
+      panelTrial.classList.add("hidden");
+      panelPlan.classList.add("hidden");
+      panelChal.classList.add("hidden");
+
+      if (mode === "trial") {
+        tabTrial.className = "py-2.5 px-3 rounded-2xl font-black text-xs bg-emerald-500/25 text-emerald-200 border-2 border-emerald-400 shadow-[0_0_15px_rgba(0,255,102,0.2)] transition cursor-pointer";
+        panelTrial.classList.remove("hidden");
+      } else if (mode === "plan") {
+        tabPlan.className = "py-2.5 px-3 rounded-2xl font-black text-xs bg-cyan-500/25 text-cyan-200 border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,243,255,0.2)] transition cursor-pointer";
+        panelPlan.classList.remove("hidden");
+      } else {
+        tabChal.className = "py-2.5 px-3 rounded-2xl font-black text-xs bg-amber-500/25 text-amber-200 border-2 border-amber-400 shadow-[0_0_20px_rgba(255,215,0,0.2)] transition cursor-pointer";
+        panelChal.classList.remove("hidden");
+      }
+    }
+
+    function toggleBookDrawer() {
+      const drawer = document.getElementById("inline-book-drawer");
+      drawer.classList.toggle("hidden");
+      if (!drawer.classList.contains("hidden")) {
+        renderDeckGrid();
+      }
+    }
+
+    function renderDeckGrid() {
+      const grid = document.getElementById("deck-grid");
+      grid.innerHTML = "";
+      getAllBooks().forEach(book => {
+        const isSelected = book.id === gameState.activeBookId;
+        const isCached = !CLOUD_DECK_SOURCES[book.id] || !!gameState.downloadedBooks[book.id];
+        const btn = document.createElement("button");
+        btn.className = `p-2.5 rounded-xl text-left border transition cursor-pointer flex items-center justify-between gap-2 ${
+          isSelected
+            ? "bg-cyan-500/25 border-cyan-400 text-white"
+            : "bg-slate-950/90 hover:bg-slate-900 border-white/10 text-slate-300"
+        }`;
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-black text-xs truncate">${book.icon} ${book.name}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${isCached ? `✅ 已就绪 (${book.words.length}词)` : `☁️ 点击下载 (${CLOUD_DECK_SOURCES[book.id].sizeLabel})`}</div>
+          </div>
+          ${isSelected ? '<span class="text-cyan-300 font-black text-xs">✓</span>' : ""}
+        `;
+        btn.onclick = async () => {
+          gameState.activeBookId = book.id;
+          saveAllToLocalStorage();
+          renderLobbyState();
+          await downloadBookOnDemand(book.id);
+          renderLobbyState();
+          document.getElementById("inline-book-drawer").classList.add("hidden");
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderLobbyState() {
+      const book = getActiveBook();
+      const stats = getBookStats(book);
+      const isCached = !CLOUD_DECK_SOURCES[book.id] || !!gameState.downloadedBooks[book.id];
+
+      document.getElementById("active-book-icon").textContent = book.icon;
+      document.getElementById("active-book-name").textContent = book.name;
+      document.getElementById("active-book-tag").textContent = book.tag;
+      document.getElementById("active-book-desc").textContent = book.desc;
+
+      const cacheBadge = document.getElementById("active-book-cache-badge");
+      if (isCached) {
+        cacheBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+        cacheBadge.textContent = "✅ 词库已就绪";
+      } else {
+        cacheBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40";
+        cacheBadge.textContent = `☁️ 首次开局自动下载 (${CLOUD_DECK_SOURCES[book.id].sizeLabel})`;
+      }
+
+      document.getElementById("active-book-learned").textContent = stats.learned;
+      document.getElementById("active-book-total").textContent = `${stats.total} 词`;
+      document.getElementById("active-book-pct").textContent = `(${stats.pct}%)`;
+      document.getElementById("active-book-bar").style.width = `${stats.pct}%`;
+
+      document.getElementById("plan-daily-slider").value = gameState.dailyQuota;
+      updatePlanCalculator();
+      renderDeckGrid();
+    }
+
+    function updatePlanCalculator() {
+      const val = Number(document.getElementById("plan-daily-slider").value);
+      gameState.dailyQuota = val;
+      document.getElementById("plan-daily-val").textContent = val;
+
+      const book = getActiveBook();
+      const stats = getBookStats(book);
+      const rem = stats.remaining > 0 ? stats.remaining : stats.total;
+      const days = Math.max(1, Math.ceil(rem / val));
+      document.getElementById("plan-days-est").textContent = days;
+      document.getElementById("plan-mix-hint").textContent = `今日牌库: ${val}新词 + 复习/错题`;
+      saveAllToLocalStorage();
+    }
+
+    // =========================================================================
+    // 6. SESSION LAUNCHERS (Trial Mode, Plan Mode, Review Mode, Challenge)
+    // =========================================================================
+    function launchTrialSession() {
+      gameState.mode = "trial";
+      gameState.sessionWords = TRIAL_CURATED_WORDS.map(w => ({ ...w, sourceBookId: "__trial__" }));
+      startFreshRun();
+      closeDeckLobby();
+    }
+
+    async function launchPlanSession(reviewOnly = false) {
+      const book = getActiveBook();
+      await downloadBookOnDemand(book.id);
+
+      gameState.hasUnlockedFullMode = true;
+      saveAllToLocalStorage();
+
+      const quota = gameState.dailyQuota;
+      const unlearned = [];
+      const learnedPool = [];
+      const cursedPool = [];
+
+      book.words.forEach(w => {
+        const rec = getWordRecord(book.id, w.word);
+        if (rec.curse > 0) cursedPool.push(w);
+        else if (rec.learned) learnedPool.push(w);
+        else unlearned.push(w);
+      });
+
+      let chosen = [];
+      if (reviewOnly) {
+        chosen = [...shuffleArray(cursedPool), ...shuffleArray(learnedPool)].slice(0, Math.max(quota + 4, 8));
+        if (chosen.length < 6) {
+          chosen = chosen.concat(shuffleArray(book.words).slice(0, 8 - chosen.length));
+        }
+      } else {
+        const newBatch = shuffleArray(unlearned).slice(0, quota);
+        const curseBatch = shuffleArray(cursedPool).slice(0, 4);
+        const reviewBatch = shuffleArray(learnedPool).slice(0, Math.max(2, Math.floor(quota / 2)));
+        chosen = [...newBatch, ...curseBatch, ...reviewBatch];
+        if (chosen.length < 7) {
+          const extra = shuffleArray(book.words).filter(w => !chosen.some(c => c.word === w.word));
+          chosen = chosen.concat(extra.slice(0, 8 - chosen.length));
+        }
+      }
+
+      gameState.mode = "plan";
+      gameState.sessionWords = chosen;
+      startFreshRun();
+      closeDeckLobby();
+    }
+
+    function continueLearningNewWords() {
+      document.getElementById("end-modal").classList.add("hidden");
+      if (gameState.mode === "trial") {
+        launchTrialSession();
+        return;
+      }
+      launchPlanSession(false);
+    }
+
+    function startReviewOnlySession() {
+      document.getElementById("end-modal").classList.add("hidden");
+      if (gameState.mode === "trial") {
+        openDeckLobby();
+        return;
+      }
+      launchPlanSession(true);
+    }
+
+    function retryCurrentSession() {
+      document.getElementById("end-modal").classList.add("hidden");
+      startFreshRun();
+    }
+
+    function launchChallengeSession() {
+      gameState.hasUnlockedFullMode = true;
+      saveAllToLocalStorage();
+      const allPool = VOCAB_BOOKS.flatMap(b => b.words.map(w => ({ ...w, sourceBookId: b.id })));
+      gameState.mode = "challenge";
+      gameState.sessionWords = shuffleArray(allPool).slice(0, 24);
+      startFreshRun();
+      closeDeckLobby();
+    }
+
+    function startFreshRun() {
+      gameState.round = 1;
+      gameState.score = 0;
+      gameState.money = 6;
+      gameState.handUpgradeBonus = 0;
+      gameState.jokers = [];
+      gameState.consumables = [{ ...CONSUMABLE_CATALOG[0] }];
+      gameState.bestHandScore = 0;
+      gameState.totalUpgrades = 0;
+      gameState.isGameActive = true;
+      setupRound(1);
+    }
+
+    function setupRound(roundNum) {
+      gameState.round = roundNum;
+      gameState.score = 0;
+      gameState.handsLeft = 4;
+      gameState.discardsLeft = 3;
+      gameState.selectedIds = [];
+
+      const baseTargets = [300, 680, 1350];
+      const base = roundNum <= 3 ? baseTargets[roundNum - 1] : Math.round(1350 * Math.pow(1.65, roundNum - 3));
+      const diffMult = DIFFICULTY_CONFIG[gameState.difficulty].targetMult;
+      gameState.targetScore = Math.round(base * diffMult);
+
+      if (roundNum % 3 === 0) {
+        gameState.bossRule = BOSS_MODIFIERS[Math.floor(Math.random() * BOSS_MODIFIERS.length)];
+      } else {
+        gameState.bossRule = null;
+      }
+
+      // Build Draw Deck from sessionWords
+      const bookId = gameState.activeBookId;
+      gameState.deck = shuffleArray(gameState.sessionWords).map((w, idx) => {
+        const bId = w.sourceBookId || bookId;
+        const rec = getWordRecord(bId, w.word);
+        return {
+          ...w,
+          uid: `card_${roundNum}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          sourceBookId: bId,
+          tier: gameState.mode === "challenge" ? Math.min(5, Math.max(2, Math.ceil(Math.random() * 4))) : rec.tier,
+          curse: rec.curse
+        };
+      });
+
+      gameState.hand = [];
+      drawCardsToHand(7);
+      updateAllUI();
+    }
+
+    function drawCardsToHand(targetCount = 7) {
+      while (gameState.hand.length < targetCount && gameState.deck.length > 0) {
+        gameState.hand.push(gameState.deck.pop());
+      }
+    }
+
+    // =========================================================================
+    // 7. HAND PATTERN EVALUATION & CARD RENDERING
+    // =========================================================================
+    function evaluateSelectedHand(cards) {
+      if (!cards || cards.length === 0) {
+        return { name: "选择 1~5 张词牌出击", desc: "凑齐首字母、词性、音节、词缀或五阶顺子", chips: 0, mult: 0, patternId: "none" };
+      }
+
+      let baseChips = 10 + gameState.handUpgradeBonus;
+      let baseMult = 1;
+      let name = "🃏 单张词牌 (High Word)";
+      let desc = "基础单牌出击";
+      let patternId = "high";
+
+      const initials = {};
+      const posCounts = {};
+      cards.forEach(c => {
+        const ch = c.word[0].toLowerCase();
+        initials[ch] = (initials[ch] || 0) + 1;
+        posCounts[c.pos] = (posCounts[c.pos] || 0) + 1;
+      });
+
+      const maxInitial = Math.max(...Object.values(initials));
+      const maxPos = Math.max(...Object.values(posCounts));
+
+      // Check Tier Evolution Straight (3+ consecutive tiers)
+      const uniqueTiers = [...new Set(cards.map(c => c.tier))].sort((a, b) => a - b);
+      let maxTierRun = 1, curTierRun = 1;
+      for (let i = 1; i < uniqueTiers.length; i++) {
+        if (uniqueTiers[i] === uniqueTiers[i - 1] + 1) {
+          curTierRun++;
+          maxTierRun = Math.max(maxTierRun, curTierRun);
+        } else curTierRun = 1;
+      }
+
+      // Check Syllable Straight (3+ consecutive syllable counts)
+      const uniqueSyls = [...new Set(cards.map(c => c.syllables))].sort((a, b) => a - b);
+      let maxSylRun = 1, curSylRun = 1;
+      for (let i = 1; i < uniqueSyls.length; i++) {
+        if (uniqueSyls[i] === uniqueSyls[i - 1] + 1) {
+          curSylRun++;
+          maxSylRun = Math.max(maxSylRun, curSylRun);
+        } else curSylRun = 1;
+      }
+
+      // Check Affix Flush (3+ sharing 2-letter prefix or suffix)
+      const affixes = {};
+      cards.forEach(c => {
+        const w = c.word.toLowerCase();
+        if (w.length >= 4) {
+          const pre = "pre_" + w.slice(0, 2);
+          const suf = "suf_" + w.slice(-2);
+          affixes[pre] = (affixes[pre] || 0) + 1;
+          affixes[suf] = (affixes[suf] || 0) + 1;
+        }
+      });
+      const maxAffix = Object.values(affixes).length ? Math.max(...Object.values(affixes)) : 0;
+      const hasCurse = cards.some(c => c.curse > 0);
+
+      if (maxTierRun >= 3) {
+        name = "🔥 五阶进阶顺子 (Evolution Straight)";
+        desc = "熟练度等级连续递增！";
+        baseChips = 80 + gameState.handUpgradeBonus;
+        baseMult = 6;
+        patternId = "evo_straight";
+      } else if (maxInitial >= 3) {
+        name = "💎 首字母三条 (Initial Three)";
+        desc = "3张以上首字母相同！";
+        baseChips = 65 + gameState.handUpgradeBonus;
+        baseMult = 5;
+        patternId = "three_kind";
+      } else if (maxAffix >= 3) {
+        name = "🧬 词缀同源 (Affix Flush)";
+        desc = "3张以上共享相同词缀！";
+        baseChips = 60 + gameState.handUpgradeBonus;
+        baseMult = 4.5;
+        patternId = "affix_flush";
+      } else if (maxSylRun >= 3) {
+        name = "🎵 音节顺子 (Syllable Straight)";
+        desc = "音节长度连续递增！";
+        baseChips = 50 + gameState.handUpgradeBonus;
+        baseMult = 4;
+        patternId = "syl_straight";
+      } else if (maxPos >= 3) {
+        name = "⚡ 词性同花 (POS Flush)";
+        desc = "3张以上相同词性！";
+        baseChips = 40 + gameState.handUpgradeBonus;
+        baseMult = 3;
+        patternId = "pos_flush";
+      } else if (maxInitial >= 2) {
+        name = "✨ 首字母对子 (Initial Pair)";
+        desc = "2张首字母相同的单词";
+        baseChips = 25 + gameState.handUpgradeBonus;
+        baseMult = 2;
+        patternId = "pair";
+      } else if (hasCurse) {
+        name = "💥 破咒重击 (Curse Breaker)";
+        desc = "挑战诅咒错词卡，答对触发暴击倍率！";
+        baseChips = 35 + gameState.handUpgradeBonus;
+        baseMult = 2;
+        patternId = "curse";
+      }
+
+      // Add Card Base Stats & Curse Multipliers
+      let blindCardsBonus = 0;
+      cards.forEach(c => {
+        const tm = TIER_META[c.tier] || TIER_META[1];
+        let cChips = tm.chips;
+        if (gameState.bossRule && gameState.bossRule.id === "no_verb" && c.pos.includes("v.")) {
+          cChips = Math.floor(cChips / 2);
+        }
+        baseChips += cChips;
+
+        if (!(gameState.bossRule && gameState.bossRule.id === "short_only" && c.syllables <= 2)) {
+          baseMult += tm.mult;
+        }
+
+        if (c.curse > 0) {
+          const cm = CURSE_META[c.curse] || CURSE_META[1];
+          baseChips += cm.bonusChips;
+          baseMult = Number((baseMult * cm.mult).toFixed(1));
+        }
+
+        if (gameState.difficulty === "normal" && c.tier >= 3) {
+          blindCardsBonus += 2;
+        }
+
+        // Joker passive previews
+        if (hasJoker("vowel_hunter")) {
+          const vowels = (c.word.match(/[aeiou]/gi) || []).length;
+          baseChips += vowels * 8;
+        }
+        if (hasJoker("poly_scholar") && c.syllables >= 3) {
+          baseMult += 3;
+        }
+      });
+
+      baseMult += blindCardsBonus;
+
+      if (hasJoker("pos_alchemist") && (patternId === "pos_flush" || patternId === "pair")) {
+        baseMult = Number((baseMult * 1.5).toFixed(1));
+      }
+
+      baseMult = Number((baseMult * DIFFICULTY_CONFIG[gameState.difficulty].baseMultFactor).toFixed(1));
+
+      return { name, desc, chips: baseChips, mult: baseMult, patternId };
+    }
+
+    function hasJoker(id) {
+      return gameState.jokers.some(j => j.id === id);
+    }
+
+    function shouldHideHint(card) {
+      if (gameState.bossRule && gameState.bossRule.id === "blind_pos") return true;
+      if (gameState.difficulty === "nightmare") return true;
+      if (gameState.difficulty === "normal" && card.tier >= 4) return true;
+      return false;
+    }
+
+    function renderHandCards() {
+      const container = document.getElementById("hand-container");
+      container.innerHTML = "";
+
+      gameState.hand.forEach(card => {
+        const isSelected = gameState.selectedIds.includes(card.uid);
+        const tm = TIER_META[card.tier] || TIER_META[1];
+        const hideHint = shouldHideHint(card);
+
+        let cardClass = `tier-${card.tier}`;
+        if (card.curse === 1) cardClass = "tier-curse-1";
+        else if (card.curse === 2) cardClass = "tier-curse-2";
+        else if (card.curse >= 3) cardClass = "tier-curse-3";
+
+        let faceMain = card.word;
+        let faceSub = card.phonetic;
+        if (card.tier === 3) {
+          faceMain = card.meaning;
+          faceSub = "回想英文拼写";
+        } else if (card.tier === 4) {
+          faceMain = card.cloze;
+          faceSub = "语境完形填空";
+        } else if (card.tier === 5) {
+          faceMain = card.meaning;
+          faceSub = `首字母: ${card.word[0].toUpperCase()}___`;
+        }
+
+        const diamonds = hideHint ? "?" : "◆".repeat(Math.min(6, card.syllables));
+        const posLabel = hideHint ? "?" : card.pos;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "card-wrapper";
+        wrapper.innerHTML = `
+          <div onclick="toggleCardSelect('${card.uid}')"
+            class="word-card ${cardClass} ${isSelected ? "selected" : ""} rounded-2xl p-3 h-[192px] flex flex-col justify-between cursor-pointer select-none">
+            <div class="flex justify-between items-center gap-1">
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded border ${tm.badgeClass}">
+                ${card.curse > 0 ? CURSE_META[card.curse].label : tm.name}
+              </span>
+              <span class="font-mono-num text-[11px] font-black text-cyan-300">+${tm.chips}</span>
+            </div>
+
+            <div class="my-auto text-center px-1">
+              <div class="${card.tier === 4 ? "text-xs leading-snug text-purple-100" : "text-base sm:text-lg text-white"} font-black break-words">
+                ${faceMain}
+              </div>
+              <div class="text-[11px] font-mono-num text-slate-300/80 mt-1 truncate">${faceSub}</div>
+            </div>
+
+            <div class="flex justify-between items-center pt-1.5 border-t border-white/10 text-[10px] font-mono-num">
+              <span class="px-1.5 py-0.5 rounded bg-black/50 text-amber-300 font-bold">${posLabel}</span>
+              <span class="text-cyan-300 tracking-tighter" title="音节数">${diamonds}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(wrapper);
+      });
+
+      document.getElementById("hand-count").textContent = gameState.hand.length;
+    }
+
+    function toggleCardSelect(uid) {
+      const idx = gameState.selectedIds.indexOf(uid);
+      if (idx >= 0) {
+        gameState.selectedIds.splice(idx, 1);
+        playSfx("deselect");
+      } else {
+        if (gameState.selectedIds.length >= 5) {
+          showFloatBanner("最多同时选择 5 张词牌！", "#ff0055");
+          return;
+        }
+        gameState.selectedIds.push(uid);
+        playSfx("select");
+      }
+      updateAllUI();
+    }
+
+    function sortHand(by) {
+      if (by === "tier") {
+        gameState.hand.sort((a, b) => (b.curse - a.curse) || (b.tier - a.tier));
+      } else {
+        gameState.hand.sort((a, b) => a.word.localeCompare(b.word));
+      }
+      playSfx("select");
+      renderHandCards();
+    }
+
+    function updateAllUI() {
+      // HUD Top
+      const isTrial = gameState.mode === "trial";
+      const book = getActiveBook();
+      const stats = getBookStats(book);
+      const bookBadge = document.getElementById("hud-book-badge");
+
+      if (isTrial) {
+        bookBadge.textContent = "⚡ 试玩模式 · 切换词书 ▾";
+        bookBadge.className = "px-2.5 py-0.5 text-xs font-black rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/70 hover:brightness-125 transition cursor-pointer";
+      } else if (gameState.mode === "challenge") {
+        bookBadge.textContent = "👑 大佬无尽挑战 ▾";
+        bookBadge.className = "px-2.5 py-0.5 text-xs font-black rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/60 hover:brightness-125 transition cursor-pointer";
+      } else {
+        bookBadge.textContent = `${book.icon} ${book.name} ▾`;
+        bookBadge.className = "px-2.5 py-0.5 text-xs font-black rounded-md bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/60 hover:brightness-125 transition cursor-pointer";
+      }
+
+      const stakeBadge = document.getElementById("hud-stake-badge");
+      stakeBadge.textContent = DIFFICULTY_CONFIG[gameState.difficulty].label;
+      stakeBadge.className = DIFFICULTY_CONFIG[gameState.difficulty].badgeClass;
+
+      const stageNames = ["小盲注", "大盲注", "BOSS 决战"];
+      const stageLabel = stageNames[(gameState.round - 1) % 3];
+      document.getElementById("hud-blind-badge").textContent = `STAGE ${gameState.round} · ${stageLabel}`;
+
+      const bossEl = document.getElementById("hud-boss-rule");
+      if (gameState.bossRule) {
+        bossEl.textContent = gameState.bossRule.text;
+        bossEl.classList.remove("hidden");
+      } else {
+        bossEl.classList.add("hidden");
+      }
+
+      if (isTrial) {
+        document.getElementById("hud-book-progress").innerHTML = `当前模式: <b class="text-emerald-300">试玩模式</b>`;
+        document.getElementById("hud-curse-count").textContent = gameState.hand.filter(c => c.curse > 0).length + gameState.deck.filter(c => c.curse > 0).length;
+      } else {
+        document.getElementById("hud-book-progress").innerHTML = `词书进度: <b class="text-emerald-300 font-mono-num">${stats.learned}/${stats.total}</b> (剩余 ${stats.remaining})`;
+        document.getElementById("hud-curse-count").textContent = stats.curses;
+      }
+      document.getElementById("hud-deck-count").textContent = gameState.deck.length;
+      document.getElementById("hud-curse-count").textContent = stats.curses;
+
+      document.getElementById("hud-score").textContent = gameState.score;
+      document.getElementById("hud-target").textContent = gameState.targetScore;
+      const pct = Math.min(100, Math.round((gameState.score / Math.max(1, gameState.targetScore)) * 100));
+      document.getElementById("hud-score-bar").style.width = `${pct}%`;
+
+      document.getElementById("hud-hands").textContent = gameState.handsLeft;
+      document.getElementById("hud-discards").textContent = gameState.discardsLeft;
+      document.getElementById("hud-money").textContent = `$${gameState.money}`;
+
+      // Jokers & Consumables
+      renderJokersAndItems();
+
+      // Hand & Preview
+      renderHandCards();
+      const selectedCards = gameState.hand.filter(c => gameState.selectedIds.includes(c.uid));
+      const evalRes = evaluateSelectedHand(selectedCards);
+
+      document.getElementById("preview-hand-name").textContent = evalRes.name;
+      document.getElementById("preview-hand-desc").textContent = evalRes.desc;
+      document.getElementById("preview-chips").textContent = evalRes.chips;
+      document.getElementById("preview-mult").textContent = evalRes.mult;
+
+      document.getElementById("selected-count").textContent = selectedCards.length;
+      document.getElementById("btn-play-hand").disabled = selectedCards.length === 0 || gameState.handsLeft <= 0;
+      document.getElementById("btn-discard").disabled = selectedCards.length === 0 || gameState.discardsLeft <= 0;
+      document.getElementById("btn-peek-unknown").disabled = !(selectedCards.length === 1 && selectedCards[0].tier === 1 && selectedCards[0].curse === 0);
+    }
+
+    function renderJokersAndItems() {
+      const jContainer = document.getElementById("joker-slots");
+      jContainer.innerHTML = "";
+      document.getElementById("joker-slot-count").textContent = `(${gameState.jokers.length}/4)`;
+
+      for (let i = 0; i < 4; i++) {
+        const j = gameState.jokers[i];
+        if (j) {
+          jContainer.innerHTML += `
+            <div class="joker-card rounded-xl p-2.5 flex flex-col justify-between">
+              <div class="flex items-center gap-1.5 font-black text-xs text-amber-300">
+                <span class="text-base">${j.icon}</span>
+                <span class="truncate">${j.name}</span>
+              </div>
+              <p class="text-[10px] text-slate-300 leading-tight mt-1 line-clamp-2">${j.desc}</p>
+            </div>
+          `;
+        } else {
+          jContainer.innerHTML += `
+            <div class="rounded-xl border border-dashed border-amber-500/25 bg-black/30 flex items-center justify-center text-[11px] text-slate-600 font-bold">
+              空小丑槽
+            </div>
+          `;
+        }
+      }
+
+      const cContainer = document.getElementById("consumable-slots");
+      cContainer.innerHTML = "";
+      document.getElementById("item-slot-count").textContent = `(${gameState.consumables.length}/2)`;
+
+      for (let i = 0; i < 2; i++) {
+        const item = gameState.consumables[i];
+        if (item) {
+          cContainer.innerHTML += `
+            <button onclick="useConsumable(${i})" class="rounded-xl p-2.5 bg-purple-950/60 hover:bg-purple-900/80 border border-purple-400/60 text-left flex flex-col justify-between cursor-pointer transition">
+              <div class="flex items-center gap-1.5 font-black text-xs text-purple-200">
+                <span>${item.icon}</span>
+                <span class="truncate">${item.name}</span>
+              </div>
+              <p class="text-[10px] text-purple-200/75 leading-tight mt-1 line-clamp-2">${item.desc}</p>
+            </button>
+          `;
+        } else {
+          cContainer.innerHTML += `
+            <div class="rounded-xl border border-dashed border-purple-500/25 bg-black/30 flex items-center justify-center text-[11px] text-slate-600 font-bold">
+              空文具槽
+            </div>
+          `;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. CONSUMABLES, SAFE PEEK & DISCARD
+    // =========================================================================
+    function useConsumable(slotIdx) {
+      const item = gameState.consumables[slotIdx];
+      if (!item) return;
+
+      if (item.id === "highlighter") {
+        gameState.hand.forEach(c => {
+          if (c.tier === 1) c.tier = 2;
+        });
+        showFloatBanner("🖍️ 全手牌 Lv.1 升阶为 Lv.2！", "#00ff66");
+      } else if (item.id === "purifier") {
+        gameState.hand.forEach(c => {
+          if (c.curse > 0) c.curse = Math.max(0, c.curse - 1);
+        });
+        showFloatBanner("🧴 手牌诅咒层数已净化！", "#00f3ff");
+      } else if (item.id === "reroll_hand") {
+        const keep = gameState.hand.filter(c => gameState.selectedIds.includes(c.uid));
+        const dump = gameState.hand.filter(c => !gameState.selectedIds.includes(c.uid));
+        gameState.deck = shuffleArray([...gameState.deck, ...dump]);
+        gameState.hand = keep;
+        drawCardsToHand(7);
+        showFloatBanner("🔄 量子重抽完成！", "#b829ff");
+      } else if (item.id === "overclock") {
+        gameState.handsLeft += 1;
+        gameState.discardsLeft += 1;
+        showFloatBanner("🔋 出牌与弃牌次数 +1！", "#ffd700");
+      }
+
+      gameState.consumables.splice(slotIdx, 1);
+      playSfx("buy");
+      updateAllUI();
+    }
+
+    function peekSelectedUnknown() {
+      if (gameState.selectedIds.length !== 1) return;
+      const uid = gameState.selectedIds[0];
+      const idx = gameState.hand.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const card = gameState.hand[idx];
+
+      document.getElementById("peek-word").textContent = card.word;
+      document.getElementById("peek-phonetic").textContent = `${card.phonetic} · ${card.pos}`;
+      document.getElementById("peek-meaning").textContent = card.meaning;
+      document.getElementById("peek-mnemonic").textContent = card.mnemonic;
+      document.getElementById("peek-example").textContent = card.cloze.replace("_____", card.word);
+
+      // Shuffle card safely back to draw deck and draw a replacement
+      gameState.hand.splice(idx, 1);
+      gameState.selectedIds = [];
+      gameState.deck.unshift(card);
+      gameState.deck = shuffleArray(gameState.deck);
+      drawCardsToHand(7);
+
+      playSfx("select");
+      updateAllUI();
+      document.getElementById("peek-modal").classList.remove("hidden");
+    }
+
+    function closePeekModal() {
+      document.getElementById("peek-modal").classList.add("hidden");
+    }
+
+    function discardSelectedCards() {
+      if (gameState.selectedIds.length === 0 || gameState.discardsLeft <= 0) return;
+      gameState.discardsLeft--;
+      gameState.hand = gameState.hand.filter(c => !gameState.selectedIds.includes(c.uid));
+      gameState.selectedIds = [];
+      drawCardsToHand(7);
+      playSfx("deselect");
+      updateAllUI();
+    }
+
+    // =========================================================================
+    // 9. FEVER QTE COMBAT SEQUENCE & SCORING
+    // =========================================================================
+    let qteContext = null;
+    let qteTimerInterval = null;
+
+    function startPlayHandSequence() {
+      const selectedCards = gameState.hand.filter(c => gameState.selectedIds.includes(c.uid));
+      if (selectedCards.length === 0 || gameState.handsLeft <= 0) return;
+
+      gameState.handsLeft--;
+      const evalRes = evaluateSelectedHand(selectedCards);
+
+      // Determine which cards require QTE check
+      const queue = selectedCards.filter(c => {
+        if (c.curse > 0) return true;
+        if (c.tier >= 2) return true;
+        return Math.random() < 0.35; // Lv.1 surprise check
+      });
+
+      qteContext = {
+        playedCards: selectedCards,
+        queue,
+        stepIndex: 0,
+        liveChips: evalRes.chips,
+        liveMult: evalRes.mult,
+        wrongCount: 0,
+        startTime: 0
+      };
+
+      if (queue.length === 0) {
+        finalizePlayedHand();
+      } else {
+        openNextQteStep();
+      }
+    }
+
+    function openNextQteStep() {
+      if (!qteContext || qteContext.stepIndex >= qteContext.queue.length) {
+        document.getElementById("qte-modal").classList.add("hidden");
+        finalizePlayedHand();
+        return;
+      }
+
+      const card = qteContext.queue[qteContext.stepIndex];
+      const modal = document.getElementById("qte-modal");
+      const optionsGrid = document.getElementById("qte-options-grid");
+      const spellArea = document.getElementById("qte-spelling-area");
+      const feedbackEl = document.getElementById("qte-feedback");
+
+      feedbackEl.classList.add("hidden");
+      optionsGrid.innerHTML = "";
+      optionsGrid.classList.remove("hidden");
+      spellArea.classList.add("hidden");
+      spellArea.classList.remove("flex");
+
+      document.getElementById("qte-step-badge").textContent = `COMBO ${qteContext.stepIndex + 1} / ${qteContext.queue.length}`;
+      document.getElementById("qte-tier-badge").textContent = card.curse > 0 ? CURSE_META[card.curse].label : TIER_META[card.tier].name;
+      document.getElementById("qte-live-chips").textContent = qteContext.liveChips;
+      document.getElementById("qte-live-mult").textContent = qteContext.liveMult;
+
+      // Start 5.0s speed timer
+      clearInterval(qteTimerInterval);
+      qteContext.startTime = performance.now();
+      const speedBar = document.getElementById("qte-speed-bar");
+      const timerText = document.getElementById("qte-timer-text");
+      speedBar.style.width = "100%";
+
+      qteTimerInterval = setInterval(() => {
+        const elapsed = (performance.now() - qteContext.startTime) / 1000;
+        const left = Math.max(0, 5.0 - elapsed);
+        timerText.textContent = `${left.toFixed(1)}s`;
+        speedBar.style.width = `${(left / 5.0) * 100}%`;
+        if (left <= 0) clearInterval(qteTimerInterval);
+      }, 60);
+
+      // Build Question by Tier
+      const otherWords = VOCAB_BOOKS.flatMap(b => b.words).filter(w => w.word.toLowerCase() !== card.word.toLowerCase());
+
+      if (card.tier === 5 && card.curse === 0) {
+        // Lv.5 Spelling Challenge
+        optionsGrid.classList.add("hidden");
+        spellArea.classList.remove("hidden");
+        spellArea.classList.add("flex");
+
+        document.getElementById("qte-sub-hint").textContent = "Lv.5 掌控终极试炼 · 键盘拼写出完整英文单词";
+        document.getElementById("qte-main-prompt").textContent = card.meaning;
+        document.getElementById("qte-phonetic").textContent = `${card.phonetic} · ${card.pos}`;
+        document.getElementById("qte-spelling-hint").textContent = `提示：${card.word[0].toUpperCase()} ${"_ ".repeat(card.word.length - 1)} (${card.word.length} 字母)`;
+
+        const inputEl = document.getElementById("qte-spelling-input");
+        inputEl.value = "";
+        modal.classList.remove("hidden");
+        setTimeout(() => inputEl.focus(), 60);
+      } else if (card.tier === 3) {
+        // Lv.3 Chinese -> Choose English Word
+        document.getElementById("qte-sub-hint").textContent = "Lv.3 主动回想 · 根据中文释义选出正确单词";
+        document.getElementById("qte-main-prompt").textContent = card.meaning;
+        document.getElementById("qte-phonetic").textContent = `${card.pos} · ${card.syllables} 音节`;
+
+        const choices = shuffleArray([
+          card.word,
+          ...shuffleArray(otherWords).slice(0, 3).map(w => w.word)
+        ]);
+        renderQteChoiceButtons(choices, card.word, card);
+        modal.classList.remove("hidden");
+      } else if (card.tier === 4) {
+        // Lv.4 Cloze Context -> Choose English Word (NO Chinese meaning leak!)
+        document.getElementById("qte-sub-hint").textContent = "Lv.4 语境完形 · 结合英文上下文选出最贴切的词";
+        document.getElementById("qte-main-prompt").textContent = card.cloze;
+        document.getElementById("qte-phonetic").textContent = `词性提示：${card.pos}`;
+
+        const choices = shuffleArray([
+          card.word,
+          ...shuffleArray(otherWords).slice(0, 3).map(w => w.word)
+        ]);
+        renderQteChoiceButtons(choices, card.word, card);
+        modal.classList.remove("hidden");
+      } else {
+        // Lv.1 / Lv.2 / Curse -> English -> Choose Chinese Meaning
+        document.getElementById("qte-sub-hint").textContent = "快速识别 · 请选择正确的中文释义";
+        document.getElementById("qte-main-prompt").textContent = card.word;
+        document.getElementById("qte-phonetic").textContent = `${card.phonetic} · ${card.pos}`;
+
+        const distractors = (card.distractors && card.distractors.length >= 3)
+          ? card.distractors.slice(0, 3)
+          : shuffleArray(otherWords).slice(0, 3).map(w => w.meaning);
+        const choices = shuffleArray([card.meaning, ...distractors]);
+        renderQteChoiceButtons(choices, card.meaning, card);
+        modal.classList.remove("hidden");
+      }
+    }
+
+    function renderQteChoiceButtons(choices, correctAnswer, card) {
+      const grid = document.getElementById("qte-options-grid");
+      choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.className = "p-3.5 rounded-2xl bg-slate-900 hover:bg-cyan-950 border-2 border-white/15 hover:border-cyan-400 text-left font-bold text-sm text-white transition cursor-pointer";
+        btn.textContent = choice;
+        btn.onclick = () => resolveQteStep(choice.toLowerCase() === correctAnswer.toLowerCase(), card);
+        grid.appendChild(btn);
+      });
+    }
+
+    function submitSpellingAnswer() {
+      if (!qteContext) return;
+      const card = qteContext.queue[qteContext.stepIndex];
+      const val = document.getElementById("qte-spelling-input").value.trim();
+      if (!val) return;
+      resolveQteStep(val.toLowerCase() === card.word.toLowerCase(), card);
+    }
+
+    function resolveQteStep(isCorrect, card) {
+      clearInterval(qteTimerInterval);
+      const elapsed = (performance.now() - qteContext.startTime) / 1000;
+      const feedbackEl = document.getElementById("qte-feedback");
+      feedbackEl.classList.remove("hidden");
+
+      const rec = getWordRecord(card.sourceBookId || gameState.activeBookId, card.word);
+
+      if (isCorrect) {
+        playSfx("correct");
+        let bonusMsg = "✅ 回答正确！";
+        if (elapsed <= 2.5) {
+          const swiftAdd = hasJoker("swift_blade") ? 4 : 1;
+          qteContext.liveMult = Number((qteContext.liveMult + swiftAdd).toFixed(1));
+          bonusMsg = `⚡ SWIFT CRIT (${elapsed.toFixed(1)}s)！倍率 +${swiftAdd}`;
+        }
+
+        if (card.curse > 0) {
+          card.curse = Math.max(0, card.curse - 1);
+          rec.curse = card.curse;
+          if (hasJoker("curse_eater")) {
+            qteContext.liveChips += 60;
+            qteContext.liveMult = Number((qteContext.liveMult + 2).toFixed(1));
+          }
+          bonusMsg += card.curse === 0 ? " · 诅咒彻底净化！" : ` · 剩余 ${card.curse} 层诅咒`;
+        } else {
+          if (card.tier < 5) {
+            card.tier++;
+            rec.tier = card.tier;
+            gameState.totalUpgrades++;
+          }
+          if (rec.tier >= 2) rec.learned = true;
+        }
+
+        feedbackEl.className = "mt-3 p-3 rounded-xl text-xs font-black text-center bg-emerald-950/90 border border-emerald-400 text-emerald-200";
+        feedbackEl.textContent = bonusMsg;
+      } else {
+        playSfx("wrong");
+        qteContext.wrongCount++;
+        qteContext.liveMult = Math.max(1, Number((qteContext.liveMult * 0.5).toFixed(1)));
+
+        card.curse = Math.min(3, (card.curse || 0) + 1);
+        rec.curse = card.curse;
+
+        feedbackEl.className = "mt-3 p-3 rounded-xl text-xs font-black text-center bg-rose-950/90 border border-rose-500 text-rose-200";
+        feedbackEl.textContent = `❌ 答错了！正确释义：${card.word} (${card.meaning}) · 已黑化为 ${CURSE_META[card.curse].label}`;
+
+        document.body.classList.add("shake-hard");
+        setTimeout(() => document.body.classList.remove("shake-hard"), 450);
+      }
+
+      saveAllToLocalStorage();
+      document.getElementById("qte-live-chips").textContent = qteContext.liveChips;
+      document.getElementById("qte-live-mult").textContent = qteContext.liveMult;
+
+      setTimeout(() => {
+        qteContext.stepIndex++;
+        openNextQteStep();
+      }, isCorrect ? 520 : 1250);
+    }
+
+    function finalizePlayedHand() {
+      const handScore = Math.round(qteContext.liveChips * qteContext.liveMult);
+      gameState.score += handScore;
+      if (handScore > gameState.bestHandScore) gameState.bestHandScore = handScore;
+
+      if (hasJoker("gold_printer") && qteContext.playedCards.some(c => c.tier >= 4)) {
+        gameState.money += 2;
+      }
+
+      // Remove played cards from hand; cursed cards recycle back into draw deck!
+      const playedIds = new Set(qteContext.playedCards.map(c => c.uid));
+      gameState.hand = gameState.hand.filter(c => !playedIds.has(c.uid));
+
+      qteContext.playedCards.forEach(c => {
+        if (c.curse > 0) {
+          gameState.deck.push({ ...c, uid: `curse_re_${Date.now()}_${Math.random().toString(36).slice(2, 5)}` });
+        }
+      });
+      gameState.deck = shuffleArray(gameState.deck);
+      gameState.selectedIds = [];
+
+      // Check Cursed Cards left in hand penalty at turn end
+      let penaltyTotal = 0;
+      gameState.hand.forEach(c => {
+        if (c.curse > 0) penaltyTotal += CURSE_META[c.curse].penalty;
+      });
+      if (penaltyTotal > 0) {
+        gameState.score = Math.max(0, gameState.score - penaltyTotal);
+      }
+
+      drawCardsToHand(7);
+      updateAllUI();
+
+      spawnBurst(handScore >= 400 ? "#ffd700" : "#00f3ff", handScore >= 400 ? 45 : 22);
+      showFloatBanner(`+${handScore} 分！${penaltyTotal > 0 ? ` (手牌诅咒 -${penaltyTotal})` : ""}`, handScore >= 400 ? "#ffd700" : "#00f3ff");
+
+      // Check Win / Loss
+      setTimeout(() => {
+        if (gameState.score >= gameState.targetScore) {
+          handleStageWin();
+        } else if (gameState.handsLeft <= 0) {
+          handleStageDefeat();
+        }
+      }, 650);
+    }
+
+    // =========================================================================
+    // 10. SHOP & STAGE VICTORY / DEFEAT
+    // =========================================================================
+    function handleStageWin() {
+      playSfx("jackpot");
+      spawnBurst("#ffd700", 60);
+
+      // Trial mode finishes after Round 1 (quick 30s hook) or Plan mode after every 3 rounds
+      if (gameState.mode === "trial" || (gameState.mode === "plan" && gameState.round % 3 === 0)) {
+        showEndModal(true);
+        return;
+      }
+
+      const reward = 4 + gameState.handsLeft;
+      gameState.money += reward;
+      document.getElementById("shop-reward-summary").textContent = `过关基础赏金 $4 + 剩余出牌奖励 $${gameState.handsLeft} = +$${reward}`;
+      openShopModal();
+    }
+
+    function openShopModal() {
+      document.getElementById("shop-money").textContent = `$${gameState.money}`;
+      const grid = document.getElementById("shop-items-grid");
+      grid.innerHTML = "";
+
+      const availableJokers = shuffleArray(JOKER_CATALOG.filter(j => !hasJoker(j.id))).slice(0, 2);
+      const availableItems = shuffleArray(CONSUMABLE_CATALOG).slice(0, 1);
+
+      availableJokers.forEach(j => {
+        const canBuy = gameState.money >= j.cost && gameState.jokers.length < 4;
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-black/70 border border-amber-500/50 flex flex-col justify-between gap-3";
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="text-2xl">${j.icon}</span>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">小丑牌</span>
+            </div>
+            <div class="font-black text-sm text-white mt-2">${j.name}</div>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">${j.desc}</p>
+          </div>
+          <button ${canBuy ? "" : "disabled"} onclick="buyJoker('${j.id}')"
+            class="font-arcade w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-xs cursor-pointer">
+            购买 ($${j.cost})
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      availableItems.forEach(item => {
+        const canBuy = gameState.money >= item.cost && gameState.consumables.length < 2;
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-black/70 border border-purple-500/50 flex flex-col justify-between gap-3";
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="text-2xl">${item.icon}</span>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">骇客文具</span>
+            </div>
+            <div class="font-black text-sm text-white mt-2">${item.name}</div>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">${item.desc}</p>
+          </div>
+          <button ${canBuy ? "" : "disabled"} onclick="buyConsumable('${item.id}')"
+            class="font-arcade w-full py-2.5 rounded-xl bg-purple-400 hover:bg-purple-300 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-xs cursor-pointer">
+            购买 ($${item.cost})
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById("btn-buy-upgrade").disabled = gameState.money < 4;
+      document.getElementById("btn-reroll").disabled = gameState.money < 2;
+      document.getElementById("shop-modal").classList.remove("hidden");
+    }
+
+    function buyJoker(id) {
+      const j = JOKER_CATALOG.find(x => x.id === id);
+      if (!j || gameState.money < j.cost || gameState.jokers.length >= 4) return;
+      gameState.money -= j.cost;
+      gameState.jokers.push({ ...j });
+      playSfx("buy");
+      updateAllUI();
+      openShopModal();
+    }
+
+    function buyConsumable(id) {
+      const item = CONSUMABLE_CATALOG.find(x => x.id === id);
+      if (!item || gameState.money < item.cost || gameState.consumables.length >= 2) return;
+      gameState.money -= item.cost;
+      gameState.consumables.push({ ...item });
+      playSfx("buy");
+      updateAllUI();
+      openShopModal();
+    }
+
+    function buyHandUpgrade() {
+      if (gameState.money < 4) return;
+      gameState.money -= 4;
+      gameState.handUpgradeBonus += 15;
+      playSfx("buy");
+      showFloatBanner("⬆️ 全牌型基础筹码 +15！", "#00f3ff");
+      updateAllUI();
+      openShopModal();
+    }
+
+    function rerollShop() {
+      if (gameState.money < 2) return;
+      gameState.money -= 2;
+      playSfx("select");
+      updateAllUI();
+      openShopModal();
+    }
+
+    function proceedToNextRound() {
+      document.getElementById("shop-modal").classList.add("hidden");
+      setupRound(gameState.round + 1);
+    }
+
+    function handleStageDefeat() {
+      playSfx("wrong");
+      showEndModal(false);
+    }
+
+    function showEndModal(isVictory) {
+      const isTrial = gameState.mode === "trial";
+      const book = getActiveBook();
+      const stats = getBookStats(book);
+
+      document.getElementById("end-icon").textContent = isVictory ? (isTrial ? "⚡" : "🏆") : "💀";
+      document.getElementById("end-title").textContent = isVictory
+        ? (isTrial ? "TRIAL CLEAR · 试玩通关！" : "JACKPOT · 今日学习计划达成！")
+        : "OUT OF HANDS · 本轮算力耗尽";
+      document.getElementById("end-subtitle").textContent = isVictory
+        ? (isTrial
+            ? "试玩挑战成功！你可以继续再玩一局，或切换至四六级/考研/雅思完整词书正式开背。"
+            : `恭喜击破第 ${gameState.round} 关 Boss！所有答对的词已自动升级并计入词书进度。`)
+        : `距离目标 ${gameState.targetScore} 分仅差一步！错题已自动加深黑化层数，下次答对可触发双倍暴击！`;
+
+      if (isTrial) {
+        document.getElementById("end-book-name").textContent = "⚡ 试玩模式";
+        document.getElementById("end-book-stat").textContent = "已通关";
+        document.getElementById("end-book-bar").style.width = "100%";
+      } else {
+        document.getElementById("end-book-name").textContent = `${book.icon} ${book.name} · 累计掌握进度`;
+        document.getElementById("end-book-stat").textContent = `${stats.learned} / ${stats.total} 词 (${stats.pct}%)`;
+        document.getElementById("end-book-bar").style.width = `${stats.pct}%`;
+      }
+
+      document.getElementById("end-best-hand").textContent = gameState.bestHandScore;
+      document.getElementById("end-upgrades").textContent = `${gameState.totalUpgrades} 次`;
+      document.getElementById("end-gold-cards").textContent = isTrial ? "-" : `${stats.curses} 词`;
+
+      const btnContinue = document.getElementById("btn-continue-new");
+      const btnSecondary = document.getElementById("btn-secondary-victory");
+      if (isTrial) {
+        btnContinue.textContent = "📚 选择正式词书开始背词";
+        btnContinue.onclick = () => {
+          document.getElementById("end-modal").classList.add("hidden");
+          openDeckLobby();
+        };
+        btnSecondary.textContent = "🔄 再试玩一局";
+        btnSecondary.onclick = () => {
+          document.getElementById("end-modal").classList.add("hidden");
+          launchTrialSession();
+        };
+      } else {
+        btnContinue.textContent = "⚡ 继续学习下一组新词";
+        btnContinue.onclick = () => continueLearningNewWords();
+        btnSecondary.textContent = "🔥 专攻往期词与错题复习";
+        btnSecondary.onclick = () => startReviewOnlySession();
+      }
+
+      if (isVictory) {
+        document.getElementById("end-actions-victory").classList.remove("hidden");
+        document.getElementById("end-actions-defeat").classList.add("hidden");
+      } else {
+        document.getElementById("end-actions-victory").classList.add("hidden");
+        document.getElementById("end-actions-defeat").classList.remove("hidden");
+      }
+
+      document.getElementById("end-modal").classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 11. CODEX & DIFFICULTY MODALS + WINDOW BOOTSTRAP
+    // =========================================================================
+    function openCodexModal(tab = "hands") {
+      switchCodexTab(tab);
+      document.getElementById("rules-modal").classList.remove("hidden");
+    }
+
+    function toggleRulesModal(show) {
+      document.getElementById("rules-modal").classList.toggle("hidden", !show);
+    }
+
+    function switchCodexTab(tab) {
+      const tHands = document.getElementById("codex-tab-hands");
+      const tCards = document.getElementById("codex-tab-cards");
+      const pHands = document.getElementById("codex-panel-hands");
+      const pCards = document.getElementById("codex-panel-cards");
+
+      if (tab === "hands") {
+        tHands.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-cyan-500/25 text-cyan-200 border border-cyan-400 transition";
+        tCards.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border border-white/10 transition";
+        pHands.classList.remove("hidden");
+        pCards.classList.add("hidden");
+      } else {
+        tCards.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400 transition";
+        tHands.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border border-white/10 transition";
+        pCards.classList.remove("hidden");
+        pHands.classList.add("hidden");
+      }
+    }
+
+    function toggleStakeModal(show) {
+      document.getElementById("stake-modal").classList.toggle("hidden", !show);
+    }
+
+    function selectDifficulty(diff) {
+      if (!DIFFICULTY_CONFIG[diff]) return;
+      gameState.difficulty = diff;
+      saveAllToLocalStorage();
+      toggleStakeModal(false);
+      if (gameState.isGameActive) updateAllUI();
+      showFloatBanner(`难度切换为：${DIFFICULTY_CONFIG[diff].label.replace(" ▾", "")}`, "#ffd700");
+    }
+
+    window.onload = function () {
+      initFxCanvas();
+      loadAllFromLocalStorage();
+
+      const spellInput = document.getElementById("qte-spelling-input");
+      if (spellInput) {
+        spellInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            submitSpellingAnswer();
+          }
+        });
+      }
+
+      // First-time players launch straight into the 12-word Zero-Wait Trial Deck!
+      // Returning players who already unlocked a full vocabulary book go to the lobby.
+      if (!gameState.hasUnlockedFullMode) {
+        launchTrialSession();
+      } else {
+        openDeckLobby();
+      }
+    };
+  </script>
+</body>
+</html>
