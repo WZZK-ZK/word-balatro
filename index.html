@@ -262,6 +262,30 @@
       box-shadow: inset 0 0 45px rgba(255, 0, 85, 0.35), inset 0 0 90px rgba(0, 243, 255, 0.2);
     }
 
+    /* Screen Flash & Card Fire Pop for Juicy Balatro Feel */
+    @keyframes screenFlash {
+      0% { opacity: 0.55; }
+      100% { opacity: 0; }
+    }
+    .crit-flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 57;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(255, 215, 0, 0.45) 0%, rgba(0, 243, 255, 0.25) 45%, transparent 80%);
+      animation: screenFlash 0.45s ease-out forwards;
+    }
+
+    @keyframes cardFireKick {
+      0% { transform: translateY(-10px) scale(1.04); }
+      40% { transform: translateY(-28px) scale(1.16) rotate(-2deg); box-shadow: 0 0 36px #ffd700, 0 0 18px #ff0055; }
+      100% { transform: translateY(-14px) scale(1.06) rotate(0deg); }
+    }
+    .card-scoring-kick {
+      animation: cardFireKick 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      border-color: #ffd700 !important;
+    }
+
     /* Prevent iOS long-press callout on interactive cards */
     .no-callout {
       -webkit-touch-callout: none;
@@ -498,8 +522,8 @@
       <!-- Speed Timer Bar -->
       <div class="mt-3">
         <div class="flex justify-between text-[10px] font-mono-num text-slate-400 mb-1">
-          <span>2.5s 内答对触发 SWIFT CRIT (+1倍率)</span>
-          <span id="qte-timer-text" class="text-amber-300 font-black">5.0s</span>
+          <span id="qte-crit-hint">3.0s 内答对触发 SWIFT CRIT (+1倍率)</span>
+          <span id="qte-timer-text" class="text-amber-300 font-black">6.0s</span>
         </div>
         <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-white/10">
           <div id="qte-speed-bar" class="h-full bg-gradient-to-r from-amber-400 via-cyan-400 to-emerald-400 transition-all duration-75" style="width: 100%"></div>
@@ -507,10 +531,10 @@
       </div>
 
       <!-- Prompt Area -->
-      <div class="my-5 text-center bg-black/50 border border-white/10 rounded-2xl p-4">
-        <div id="qte-sub-hint" class="text-xs text-slate-400 mb-1">请选择正确的中文释义</div>
-        <div id="qte-main-prompt" class="text-2xl sm:text-3xl font-black text-white tracking-tight break-words">abandon</div>
-        <div id="qte-phonetic" class="text-xs font-mono-num text-cyan-300 mt-1">/əˈbændən/ · v.</div>
+      <div class="my-4 text-center bg-black/55 border border-white/10 rounded-2xl p-4 sm:p-5">
+        <div id="qte-sub-hint" class="text-xs text-slate-400 mb-1.5">请选择正确的中文释义</div>
+        <div id="qte-main-prompt" class="text-xl sm:text-3xl font-black text-white tracking-tight break-words leading-snug">abandon</div>
+        <div id="qte-phonetic" class="text-xs font-mono-num text-cyan-300 mt-1.5">/əˈbændən/ · v.</div>
       </div>
 
       <!-- Multiple Choice Grid -->
@@ -890,19 +914,19 @@
         </button>
       </div>
 
-      <!-- PANEL T: FREE TRIAL MODE (12 Curated Words, Infinite Replay) -->
+      <!-- PANEL T: FREE TRIAL MODE -->
       <div id="lobby-panel-trial" class="hidden space-y-4">
         <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-950/60 via-[#0d1f26] to-cyan-950/50 border-2 border-emerald-400/70 space-y-2.5">
           <div class="flex items-center gap-3">
             <span class="text-4xl">⚡</span>
             <div>
-              <h4 class="font-arcade text-lg sm:text-xl font-black text-emerald-300">TRIAL DECK · 霓虹精选 12 词试玩包</h4>
-              <p class="text-xs text-slate-300 mt-0.5">内置 12 个精选高连击词汇，<b>无需下载、支持无限次重复试玩练手</b>！想背海量考纲词或自建生词本，请切换到【完整词书计划】下载对应词库。</p>
+              <h4 class="font-arcade text-lg sm:text-xl font-black text-emerald-300">TRIAL MODE · 试玩模式</h4>
+              <p class="text-xs text-slate-300 mt-0.5">即点即玩，体验霓虹词场出牌与连击节奏；如需背诵考纲词汇或导入生词本，可随时切换至【完整词书计划】。</p>
             </div>
           </div>
         </div>
         <button onclick="launchTrialSession()" class="font-arcade w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg tracking-wider shadow-[0_0_30px_rgba(0,255,102,0.4)] transition cursor-pointer">
-          ⚡ PLAY TRIAL · 立即开始/重玩精选 12 词
+          ⚡ PLAY TRIAL · 开始试玩
         </button>
       </div>
 
@@ -1879,34 +1903,33 @@
         return;
       }
 
-      const newId = "custom_" + Date.now();
-      const newBook = {
-        id: newId,
+      const newBookId = "custom_" + Date.now();
+      gameState.customBooks.unshift({
+        id: newBookId,
         name,
         tag: "CUSTOM",
-        icon: "📓",
-        desc: `玩家自建词书 · 共 ${parsedWords.length} 词`,
+        icon: "✨",
+        desc: `用户自定义导入词书（共 ${parsedWords.length} 词）`,
         words: parsedWords
-      };
-
-      gameState.customBooks.unshift(newBook);
-      gameState.activeBookId = newId;
-      gameState.downloadedBooks[newId] = true;
+      });
+      gameState.activeBookId = newBookId;
+      gameState.downloadedBooks[newBookId] = true;
       saveAllToLocalStorage();
       closeCustomImportModal();
-      document.getElementById("inline-book-drawer").classList.add("hidden");
       renderLobbyState();
-      showFloatBanner(`🎉 已创建《${name}》(${parsedWords.length}词)`, "#00ff66");
+      showFloatBanner(`✨ 已生成专属词书《${name}》！`, "#00ff66");
     }
 
     // =========================================================================
-    // 5. LOBBY UI & BOOK SWITCHING (Single Focused Card + Inline Drawer)
+    // 5. LOBBY & INLINE BOOK DRAWER CONTROLS
     // =========================================================================
     function openDeckLobby() {
       const closeBtn = document.getElementById("btn-close-lobby");
       if (gameState.isGameActive) closeBtn.classList.remove("hidden");
       else closeBtn.classList.add("hidden");
-      switchLobbyMode(gameState.mode === "trial" ? "plan" : gameState.mode);
+
+      const defaultTab = gameState.mode === "challenge" ? "challenge" : (gameState.mode === "plan" ? "plan" : "trial");
+      switchLobbyMode(defaultTab);
       renderLobbyState();
       document.getElementById("lobby-modal").classList.remove("hidden");
     }
@@ -1915,32 +1938,26 @@
       document.getElementById("lobby-modal").classList.add("hidden");
     }
 
-    function switchLobbyMode(mode) {
-      const tabTrial = document.getElementById("lobby-tab-trial");
-      const tabPlan = document.getElementById("lobby-tab-plan");
-      const tabChal = document.getElementById("lobby-tab-challenge");
-      const panelTrial = document.getElementById("lobby-panel-trial");
-      const panelPlan = document.getElementById("lobby-panel-plan");
-      const panelChal = document.getElementById("lobby-panel-challenge");
+    function switchLobbyMode(tab) {
+      const tabs = ["trial", "plan", "challenge"];
+      const activeStyles = {
+        trial: "py-2.5 px-3 rounded-2xl font-black text-xs bg-emerald-500/25 text-emerald-200 border-2 border-emerald-400 shadow-[0_0_15px_rgba(0,255,102,0.2)] transition cursor-pointer",
+        plan: "py-2.5 px-3 rounded-2xl font-black text-xs bg-cyan-500/25 text-cyan-200 border-2 border-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.2)] transition cursor-pointer",
+        challenge: "py-2.5 px-3 rounded-2xl font-black text-xs bg-amber-500/25 text-amber-200 border-2 border-amber-400 shadow-[0_0_15px_rgba(255,215,0,0.2)] transition cursor-pointer"
+      };
+      const inactiveStyle = "py-2.5 px-3 rounded-2xl font-black text-xs bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-cyan-400/50 transition cursor-pointer";
 
-      const inactiveClass = "py-2.5 px-3 rounded-2xl font-black text-xs bg-slate-900 text-slate-400 border-2 border-white/10 transition cursor-pointer";
-      tabTrial.className = inactiveClass;
-      tabPlan.className = inactiveClass;
-      tabChal.className = inactiveClass;
-      panelTrial.classList.add("hidden");
-      panelPlan.classList.add("hidden");
-      panelChal.classList.add("hidden");
-
-      if (mode === "trial") {
-        tabTrial.className = "py-2.5 px-3 rounded-2xl font-black text-xs bg-emerald-500/25 text-emerald-200 border-2 border-emerald-400 shadow-[0_0_15px_rgba(0,255,102,0.2)] transition cursor-pointer";
-        panelTrial.classList.remove("hidden");
-      } else if (mode === "plan") {
-        tabPlan.className = "py-2.5 px-3 rounded-2xl font-black text-xs bg-cyan-500/25 text-cyan-200 border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,243,255,0.2)] transition cursor-pointer";
-        panelPlan.classList.remove("hidden");
-      } else {
-        tabChal.className = "py-2.5 px-3 rounded-2xl font-black text-xs bg-amber-500/25 text-amber-200 border-2 border-amber-400 shadow-[0_0_20px_rgba(255,215,0,0.2)] transition cursor-pointer";
-        panelChal.classList.remove("hidden");
-      }
+      tabs.forEach(t => {
+        const btn = document.getElementById(`lobby-tab-${t}`);
+        const panel = document.getElementById(`lobby-panel-${t}`);
+        if (t === tab) {
+          btn.className = activeStyles[t];
+          panel.classList.remove("hidden");
+        } else {
+          btn.className = inactiveStyle;
+          panel.classList.add("hidden");
+        }
+      });
     }
 
     function toggleBookDrawer() {
@@ -1953,27 +1970,31 @@
 
     function renderDeckGrid() {
       const grid = document.getElementById("deck-grid");
+      if (!grid) return;
       grid.innerHTML = "";
+
       getAllBooks().forEach(book => {
         const isSelected = book.id === gameState.activeBookId;
         const isCached = !CLOUD_DECK_SOURCES[book.id] || !!gameState.downloadedBooks[book.id];
         const btn = document.createElement("button");
-        btn.className = `p-2.5 rounded-xl text-left border transition cursor-pointer flex items-center justify-between gap-2 ${
+        btn.className = `p-2.5 rounded-xl border text-left transition cursor-pointer ${
           isSelected
-            ? "bg-cyan-500/25 border-cyan-400 text-white"
+            ? "bg-cyan-500/25 border-cyan-400 text-white shadow-[0_0_12px_rgba(0,243,255,0.25)]"
             : "bg-slate-950/90 hover:bg-slate-900 border-white/10 text-slate-300"
         }`;
         btn.innerHTML = `
-          <div class="min-w-0">
-            <div class="font-black text-xs truncate">${book.icon} ${book.name}</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">${isCached ? `✅ 已就绪 (${book.words.length}词)` : `☁️ 点击下载 (${CLOUD_DECK_SOURCES[book.id].sizeLabel})`}</div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-base">${book.icon}</span>
+            <span class="text-[9px] font-mono-num px-1.5 py-0.5 rounded ${isCached ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}">
+              ${isCached ? "已就绪" : "按需下载"}
+            </span>
           </div>
-          ${isSelected ? '<span class="text-cyan-300 font-black text-xs">✓</span>' : ""}
+          <div class="font-black text-xs mt-1 truncate">${book.name}</div>
+          <div class="text-[10px] text-slate-400 font-mono-num mt-0.5">${book.tag}</div>
         `;
         btn.onclick = async () => {
           gameState.activeBookId = book.id;
           saveAllToLocalStorage();
-          renderLobbyState();
           await downloadBookOnDemand(book.id);
           renderLobbyState();
           document.getElementById("inline-book-drawer").classList.add("hidden");
@@ -2665,27 +2686,27 @@
 
       feedbackEl.classList.add("hidden");
       optionsGrid.innerHTML = "";
-      optionsGrid.classList.remove("hidden");
-      spellArea.classList.add("hidden");
-      spellArea.classList.remove("flex");
-
-      document.getElementById("qte-step-badge").textContent = `COMBO ${qteContext.stepIndex + 1} / ${qteContext.queue.length}`;
-      document.getElementById("qte-tier-badge").textContent = card.curse > 0 ? CURSE_META[card.curse].label : TIER_META[card.tier].name;
-      document.getElementById("qte-live-chips").textContent = qteContext.liveChips;
-      document.getElementById("qte-live-mult").textContent = qteContext.liveMult;
-
-      // Start 5.0s speed timer
+      // Start dynamic speed timer (Longer reading window for Lv.4 sentences & Lv.5 spelling!)
       clearInterval(qteTimerInterval);
+      const isLongSentence = (card.tier === 4 || card.tier === 5) && card.curse === 0;
+      const totalWindow = isLongSentence ? 10.0 : 6.0;
+      const critWindow = isLongSentence ? 5.5 : 3.0;
+      qteContext.critWindow = critWindow;
       qteContext.startTime = performance.now();
+
+      const swiftAddPreview = hasJoker("swift_blade") ? 4 : 1;
+      document.getElementById("qte-crit-hint").textContent = `${critWindow.toFixed(1)}s 内答对触发 SWIFT CRIT (+${swiftAddPreview}倍率)`;
+
       const speedBar = document.getElementById("qte-speed-bar");
       const timerText = document.getElementById("qte-timer-text");
       speedBar.style.width = "100%";
+      timerText.textContent = `${totalWindow.toFixed(1)}s`;
 
       qteTimerInterval = setInterval(() => {
         const elapsed = (performance.now() - qteContext.startTime) / 1000;
-        const left = Math.max(0, 5.0 - elapsed);
+        const left = Math.max(0, totalWindow - elapsed);
         timerText.textContent = `${left.toFixed(1)}s`;
-        speedBar.style.width = `${(left / 5.0) * 100}%`;
+        speedBar.style.width = `${(left / totalWindow) * 100}%`;
         if (left <= 0) clearInterval(qteTimerInterval);
       }, 60);
 
@@ -2776,10 +2797,15 @@
       if (isCorrect) {
         playSfx("correct");
         let bonusMsg = "✅ 回答正确！";
-        if (elapsed <= 2.5) {
+        const critLimit = qteContext.critWindow || 3.0;
+        if (elapsed <= critLimit) {
           const swiftAdd = hasJoker("swift_blade") ? 4 : 1;
           qteContext.liveMult = Number((qteContext.liveMult + swiftAdd).toFixed(1));
           bonusMsg = `⚡ SWIFT CRIT (${elapsed.toFixed(1)}s)！倍率 +${swiftAdd}`;
+          spawnBurst("#ffd700", 28, true);
+          triggerScreenFlash();
+        } else {
+          spawnBurst("#00ff66", 16, false);
         }
 
         if (card.curse > 0) {
@@ -2797,6 +2823,10 @@
             gameState.totalUpgrades++;
           }
           if (rec.tier >= 2) rec.learned = true;
+        }
+
+        if (card.tier >= 4 || card.cloze) {
+          bonusMsg += ` ｜ ${card.word}: ${card.meaning}`;
         }
 
         feedbackEl.className = "mt-3 p-3 rounded-xl text-xs font-black text-center bg-emerald-950/90 border border-emerald-400 text-emerald-200";
@@ -2820,10 +2850,13 @@
       document.getElementById("qte-live-chips").textContent = qteContext.liveChips;
       document.getElementById("qte-live-mult").textContent = qteContext.liveMult;
 
+      const isSentenceStep = card.tier >= 4;
+      const pauseDuration = isCorrect ? (isSentenceStep ? 1350 : 850) : 2200;
+
       setTimeout(() => {
         qteContext.stepIndex++;
         openNextQteStep();
-      }, isCorrect ? 520 : 1250);
+      }, pauseDuration);
     }
 
     function finalizePlayedHand() {
@@ -2835,41 +2868,60 @@
         gameState.money += 2;
       }
 
-      // Remove played cards from hand; cursed cards recycle back into draw deck!
-      const playedIds = new Set(qteContext.playedCards.map(c => c.uid));
-      gameState.hand = gameState.hand.filter(c => !playedIds.has(c.uid));
-
-      qteContext.playedCards.forEach(c => {
-        if (c.curse > 0) {
-          gameState.deck.push({ ...c, uid: `curse_re_${Date.now()}_${Math.random().toString(36).slice(2, 5)}` });
-        }
+      // Juicy Balatro Card-by-Card Kick & Score Box Explosion before clearing
+      const selectedEls = document.querySelectorAll(".word-card.selected");
+      selectedEls.forEach((el, idx) => {
+        setTimeout(() => {
+          el.classList.add("card-scoring-kick");
+          playTone(440 + idx * 110, "triangle", 0.1, 0.12);
+        }, idx * 75);
       });
-      gameState.deck = shuffleArray(gameState.deck);
-      gameState.selectedIds = [];
 
-      // Check Cursed Cards left in hand penalty at turn end
-      let penaltyTotal = 0;
-      gameState.hand.forEach(c => {
-        if (c.curse > 0) penaltyTotal += CURSE_META[c.curse].penalty;
-      });
-      if (penaltyTotal > 0) {
-        gameState.score = Math.max(0, gameState.score - penaltyTotal);
+      const isMegaHit = handScore >= 280;
+      spawnBurst(isMegaHit ? "#ffd700" : "#00f3ff", isMegaHit ? 58 : 34, true);
+      if (isMegaHit) {
+        triggerScreenFlash();
+        document.body.classList.add("shake-hard");
+        setTimeout(() => document.body.classList.remove("shake-hard"), 420);
       }
 
-      drawCardsToHand(7);
-      updateAllUI();
-
-      spawnBurst(handScore >= 400 ? "#ffd700" : "#00f3ff", handScore >= 400 ? 45 : 22);
-      showFloatBanner(`+${handScore} 分！${penaltyTotal > 0 ? ` (手牌诅咒 -${penaltyTotal})` : ""}`, handScore >= 400 ? "#ffd700" : "#00f3ff");
-
-      // Check Win / Loss
       setTimeout(() => {
-        if (gameState.score >= gameState.targetScore) {
-          handleStageWin();
-        } else if (gameState.handsLeft <= 0) {
-          handleStageDefeat();
+        // Remove played cards from hand; cursed cards recycle back into draw deck!
+        const playedIds = new Set(qteContext.playedCards.map(c => c.uid));
+        gameState.hand = gameState.hand.filter(c => !playedIds.has(c.uid));
+
+        qteContext.playedCards.forEach(c => {
+          if (c.curse > 0) {
+            gameState.deck.push({ ...c, uid: `curse_re_${Date.now()}_${Math.random().toString(36).slice(2, 5)}` });
+          }
+        });
+        gameState.deck = shuffleArray(gameState.deck);
+        gameState.selectedIds = [];
+
+        // Check Cursed Cards left in hand penalty at turn end
+        let penaltyTotal = 0;
+        gameState.hand.forEach(c => {
+          if (c.curse > 0) penaltyTotal += CURSE_META[c.curse].penalty;
+        });
+        if (penaltyTotal > 0) {
+          gameState.score = Math.max(0, gameState.score - penaltyTotal);
         }
-      }, 650);
+
+        drawCardsToHand(7);
+        updateAllUI();
+        popScoreBoxes();
+
+        showFloatBanner(`💥 +${handScore} 分！${penaltyTotal > 0 ? ` (手牌诅咒 -${penaltyTotal})` : ""}`, isMegaHit ? "#ffd700" : "#00f3ff");
+
+        // Check Win / Loss
+        setTimeout(() => {
+          if (gameState.score >= gameState.targetScore) {
+            handleStageWin();
+          } else if (gameState.handsLeft <= 0) {
+            handleStageDefeat();
+          }
+        }, 650);
+      }, Math.min(380, selectedEls.length * 75 + 140));
     }
 
     // =========================================================================
