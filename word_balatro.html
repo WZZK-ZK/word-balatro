@@ -273,8 +273,8 @@
             <span class="font-arcade text-sm sm:text-base font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-400">
               WORD BALATRO
             </span>
-            <button id="hud-book-badge" onclick="openDeckLobby()" class="px-2.5 py-0.5 text-xs font-black rounded-md bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/60 hover:brightness-125 transition cursor-pointer" title="点击切换词书或挑战模式">
-              📚 四级核心词 ▾
+            <button id="hud-book-badge" onclick="openDeckLobby()" class="px-2.5 py-0.5 text-xs font-black rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/70 hover:brightness-125 transition cursor-pointer" title="点击切换正式词书">
+              ⚡ 试玩模式 · 切换词书 ▾
             </button>
             <button id="hud-stake-badge" onclick="toggleStakeModal(true)" class="px-2.5 py-0.5 text-xs font-black rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/60 hover:brightness-125 transition cursor-pointer" title="点击切换难度档位">
               🟡 普通·阶梯隐藏 ▾
@@ -604,11 +604,11 @@
           ⚡ 继续学习下一组新词
         </button>
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="startReviewOnlySession()" class="py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400 text-rose-200 font-black text-xs cursor-pointer">
+          <button id="btn-secondary-victory" onclick="startReviewOnlySession()" class="py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400 text-rose-200 font-black text-xs cursor-pointer">
             🔥 专攻往期词与错题复习
           </button>
           <button onclick="openDeckLobby()" class="py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-200 font-black text-xs cursor-pointer">
-            📚 返回词书大厅
+            📚 下载完整词书 (四六级/考研/雅思)
           </button>
         </div>
       </div>
@@ -619,7 +619,7 @@
           🔄 RETRY · 立即重战本组词牌
         </button>
         <button onclick="openDeckLobby()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-200 font-black text-xs cursor-pointer">
-          📚 返回词书大厅调整计划
+          📚 返回词书大厅选择其他词库
         </button>
       </div>
     </div>
@@ -850,12 +850,47 @@
       </div>
 
       <!-- Mode Switcher Tabs -->
-      <div class="grid grid-cols-2 gap-2.5 my-4">
-        <button id="lobby-tab-plan" onclick="switchLobbyMode('plan')" class="py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-cyan-500/25 text-cyan-200 border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,243,255,0.2)] transition cursor-pointer">
-          📅 词库计划学习 (新词 + 复习 + 错词追击)
+      <div class="grid grid-cols-3 gap-2 my-4">
+        <button id="lobby-tab-trial" onclick="switchLobbyMode('trial')" class="py-2.5 px-3 rounded-2xl font-black text-xs bg-emerald-500/25 text-emerald-200 border-2 border-emerald-400 shadow-[0_0_15px_rgba(0,255,102,0.2)] transition cursor-pointer">
+          ⚡ 试玩模式
         </button>
-        <button id="lobby-tab-challenge" onclick="switchLobbyMode('challenge')" class="py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-amber-400/50 transition cursor-pointer">
-          👑 大佬无尽词汇挑战 (全词库混合测试)
+        <button id="lobby-tab-plan" onclick="switchLobbyMode('plan')" class="py-2.5 px-3 rounded-2xl font-black text-xs bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-cyan-400/50 transition cursor-pointer">
+          📅 完整词书计划
+        </button>
+        <button id="lobby-tab-challenge" onclick="switchLobbyMode('challenge')" class="py-2.5 px-3 rounded-2xl font-black text-xs bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-amber-400/50 transition cursor-pointer">
+          👑 大佬无尽词汇挑战
+        </button>
+      </div>
+
+      <!-- PANEL T: FREE TRIAL MODE -->
+      <div id="lobby-panel-trial" class="hidden space-y-4">
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-950/60 via-[#0d1f26] to-cyan-950/50 border-2 border-emerald-400/70 space-y-2.5">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">⚡</span>
+            <div>
+              <h4 class="font-arcade text-lg sm:text-xl font-black text-emerald-300">TRIAL MODE · 试玩模式</h4>
+              <p class="text-xs text-slate-300 mt-0.5">即点即玩，体验霓虹词场出牌与连击节奏；如需背诵考纲词汇或导入生词本，可随时切换至【完整词书计划】。</p>
+            </div>
+          </div>
+        </div>
+        <button onclick="launchTrialSession()" class="font-arcade w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg tracking-wider shadow-[0_0_30px_rgba(0,255,102,0.4)] transition cursor-pointer">
+          ⚡ PLAY TRIAL · 开始试玩
+        </button>
+      </div>
+
+      <!-- PANEL T: FREE TRIAL MODE (12 Curated Words, Infinite Replay) -->
+      <div id="lobby-panel-trial" class="hidden space-y-4">
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-950/60 via-[#0d1f26] to-cyan-950/50 border-2 border-emerald-400/70 space-y-2.5">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">⚡</span>
+            <div>
+              <h4 class="font-arcade text-lg sm:text-xl font-black text-emerald-300">TRIAL DECK · 霓虹精选 12 词试玩包</h4>
+              <p class="text-xs text-slate-300 mt-0.5">内置 12 个精选高连击词汇，<b>无需下载、支持无限次重复试玩练手</b>！想背海量考纲词或自建生词本，请切换到【完整词书计划】下载对应词库。</p>
+            </div>
+          </div>
+        </div>
+        <button onclick="launchTrialSession()" class="font-arcade w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg tracking-wider shadow-[0_0_30px_rgba(0,255,102,0.4)] transition cursor-pointer">
+          ⚡ PLAY TRIAL · 立即开始/重玩精选 12 词
         </button>
       </div>
 
@@ -1119,6 +1154,22 @@
       ielts:   { file: "7-SAT-顺序.json",  sizeLabel: "510 KB" },
       gre:     { file: "7-SAT-顺序.json",  sizeLabel: "620 KB" }
     };
+
+    // Curated 12-word Zero-Wait Trial Deck (Designed for instant combos: A-initials, POS flush, straights)
+    const TRIAL_CURATED_WORDS = [
+      { word: "abandon", phonetic: "/əˈbændən/", pos: "v.", syllables: 3, meaning: "放弃，遗弃", distractors: ["吸收，吸引", "加速，促进", "陪伴，伴随"], mnemonic: "a(加强) + bandon(控制) → 不再控制 → 放弃", cloze: "Never _____ hope even when the odds are against you." },
+      { word: "acquire", phonetic: "/əˈkwaɪər/", pos: "v.", syllables: 2, meaning: "获得，学到", distractors: ["询问，打听", "钦佩，赞赏", "适应，调整"], mnemonic: "ac(加强) + quire(寻求) → 努力寻求并获得", cloze: "Children _____ language skills naturally through daily conversation." },
+      { word: "adapt", phonetic: "/əˈdæpt/", pos: "v.", syllables: 2, meaning: "适应；改编", distractors: ["收养，采纳", "崇拜，爱慕", "前进，推进"], mnemonic: "ad(去) + apt(适合) → 使适合新环境 → 适应", cloze: "Species must _____ to changing environments in order to survive." },
+      { word: "accurate", phonetic: "/ˈækjərət/", pos: "adj.", syllables: 3, meaning: "准确的，精确的", distractors: ["模糊的，笼统的", "激进的，猛烈的", "充足的，丰富的"], mnemonic: "ac(加强) + cur(关心) + ate → 非常上心 → 准确的", cloze: "Please make sure the data in your report is completely _____." },
+      { word: "beneficial", phonetic: "/ˌbenɪˈfɪʃl/", pos: "adj.", syllables: 4, meaning: "有益的，有利的", distractors: ["有害的，危险的", "复杂的，难懂的", "临时的，短暂的"], mnemonic: "bene(好) + fic(做) + ial → 做得好 → 有益的", cloze: "Regular exercise is highly _____ to both physical and mental health." },
+      { word: "barrier", phonetic: "/ˈbæriər/", pos: "n.", syllables: 3, meaning: "障碍，屏障，隔阂", distractors: ["桥梁，纽带", "容器，器皿", "航线，轨迹"], mnemonic: "bar(横木) + rier → 拦路的横木 → 障碍", cloze: "Language is no longer a major _____ to international trade." },
+      { word: "catalyst", phonetic: "/ˈkætəlɪst/", pos: "n.", syllables: 3, meaning: "催化剂；促进因素", distractors: ["大灾难，浩劫", "目录，清单", "类别，范畴"], mnemonic: "cata(向下) + lys(解开) + t → 加速分解的物质 → 催化剂", cloze: "The invention of the printing press acted as a _____ for social change." },
+      { word: "consensus", phonetic: "/kənˈsensəs/", pos: "n.", syllables: 3, meaning: "共识，一致意见", distractors: ["人口普查", "后果，结果", "良心，道德心"], mnemonic: "con(共同) + sens(感觉) + us → 共同的看法 → 共识", cloze: "There is a growing _____ among experts that we must act now." },
+      { word: "emerge", phonetic: "/ɪˈmɜːdʒ/", pos: "v.", syllables: 2, meaning: "出现，浮现，显露", distractors: ["下沉，淹没", "撤退，退缩", "合并，融合"], mnemonic: "e(出) + merge(沉没) → 从水下浮出 → 浮现", cloze: "New technologies continue to _____ in the field of clean energy." },
+      { word: "ephemeral", phonetic: "/ɪˈfemərəl/", pos: "adj.", syllables: 4, meaning: "朝生暮死的，短暂的", distractors: ["永恒不变的", "神秘深奥的", "气势磅礴的"], mnemonic: "epi(在…上) + hemera(一天) → 只活一天的 → 短暂的", cloze: "Fame in the age of social media is often intensely _____." },
+      { word: "inevitable", phonetic: "/ɪnˈevɪtəbl/", pos: "adj.", syllables: 4, meaning: "不可避免的，必然的", distractors: ["偶然的，意外的", "可选择的，自由的", "微不足道的"], mnemonic: "in(不) + evit(躲避) + able → 无法躲避的 → 必然的", cloze: "With rapid urbanization, traffic congestion seemed almost _____." },
+      { word: "transform", phonetic: "/trænsˈfɔːm/", pos: "v.", syllables: 2, meaning: "使改变形态，彻底改造", distractors: ["运输，传递", "翻译，解释", "模仿，抄袭"], mnemonic: "trans(跨过) + form(形状) → 改变形状 → 改造", cloze: "Artificial intelligence will _____ the way we work and learn." }
+    ];
 
     const VOCAB_BOOKS = [
       {
@@ -1466,8 +1517,9 @@
     // =========================================================================
     const gameState = {
       difficulty: "normal",
-      mode: "plan", // "plan" | "challenge"
+      mode: "trial", // "trial" | "plan" | "challenge"
       activeBookId: "cet4",
+      hasUnlockedFullMode: false,
       dailyQuota: 6,
       downloadedBooks: {}, // { [bookId]: true }
       bookProgress: {},    // { [bookId]: { [wordLower]: { tier: 1..5, curse: 0..3, learned: bool } } }
@@ -1531,6 +1583,7 @@
         const payload = {
           difficulty: gameState.difficulty,
           activeBookId: gameState.activeBookId,
+          hasUnlockedFullMode: gameState.hasUnlockedFullMode,
           dailyQuota: gameState.dailyQuota,
           downloadedBooks: gameState.downloadedBooks,
           bookProgress: gameState.bookProgress,
@@ -1553,6 +1606,7 @@
         const data = JSON.parse(raw);
         if (data.difficulty && DIFFICULTY_CONFIG[data.difficulty]) gameState.difficulty = data.difficulty;
         if (data.activeBookId) gameState.activeBookId = data.activeBookId;
+        if (data.hasUnlockedFullMode) gameState.hasUnlockedFullMode = true;
         if (data.dailyQuota) gameState.dailyQuota = data.dailyQuota;
         if (data.downloadedBooks) gameState.downloadedBooks = data.downloadedBooks;
         if (data.bookProgress) gameState.bookProgress = data.bookProgress;
@@ -1838,6 +1892,7 @@
       const closeBtn = document.getElementById("btn-close-lobby");
       if (gameState.isGameActive) closeBtn.classList.remove("hidden");
       else closeBtn.classList.add("hidden");
+      switchLobbyMode(gameState.mode === "trial" ? "plan" : gameState.mode);
       renderLobbyState();
       document.getElementById("lobby-modal").classList.remove("hidden");
     }
@@ -1847,22 +1902,30 @@
     }
 
     function switchLobbyMode(mode) {
-      gameState.mode = mode;
+      const tabTrial = document.getElementById("lobby-tab-trial");
       const tabPlan = document.getElementById("lobby-tab-plan");
       const tabChal = document.getElementById("lobby-tab-challenge");
+      const panelTrial = document.getElementById("lobby-panel-trial");
       const panelPlan = document.getElementById("lobby-panel-plan");
       const panelChal = document.getElementById("lobby-panel-challenge");
 
-      if (mode === "plan") {
-        tabPlan.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-cyan-500/25 text-cyan-200 border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,243,255,0.2)] transition cursor-pointer";
-        tabChal.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-amber-400/50 transition cursor-pointer";
+      const inactiveClass = "py-2.5 px-3 rounded-2xl font-black text-xs bg-slate-900 text-slate-400 border-2 border-white/10 transition cursor-pointer";
+      tabTrial.className = inactiveClass;
+      tabPlan.className = inactiveClass;
+      tabChal.className = inactiveClass;
+      panelTrial.classList.add("hidden");
+      panelPlan.classList.add("hidden");
+      panelChal.classList.add("hidden");
+
+      if (mode === "trial") {
+        tabTrial.className = "py-2.5 px-3 rounded-2xl font-black text-xs bg-emerald-500/25 text-emerald-200 border-2 border-emerald-400 shadow-[0_0_15px_rgba(0,255,102,0.2)] transition cursor-pointer";
+        panelTrial.classList.remove("hidden");
+      } else if (mode === "plan") {
+        tabPlan.className = "py-2.5 px-3 rounded-2xl font-black text-xs bg-cyan-500/25 text-cyan-200 border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,243,255,0.2)] transition cursor-pointer";
         panelPlan.classList.remove("hidden");
-        panelChal.classList.add("hidden");
       } else {
-        tabChal.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-amber-500/25 text-amber-200 border-2 border-amber-400 shadow-[0_0_20px_rgba(255,215,0,0.2)] transition cursor-pointer";
-        tabPlan.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-cyan-400/50 transition cursor-pointer";
+        tabChal.className = "py-2.5 px-3 rounded-2xl font-black text-xs bg-amber-500/25 text-amber-200 border-2 border-amber-400 shadow-[0_0_20px_rgba(255,215,0,0.2)] transition cursor-pointer";
         panelChal.classList.remove("hidden");
-        panelPlan.classList.add("hidden");
       }
     }
 
@@ -1949,11 +2012,21 @@
     }
 
     // =========================================================================
-    // 6. SESSION LAUNCHERS (Plan Mode, Review Mode, Master Challenge)
+    // 6. SESSION LAUNCHERS (Trial Mode, Plan Mode, Review Mode, Challenge)
     // =========================================================================
+    function launchTrialSession() {
+      gameState.mode = "trial";
+      gameState.sessionWords = TRIAL_CURATED_WORDS.map(w => ({ ...w, sourceBookId: "__trial__" }));
+      startFreshRun();
+      closeDeckLobby();
+    }
+
     async function launchPlanSession(reviewOnly = false) {
       const book = getActiveBook();
       await downloadBookOnDemand(book.id);
+
+      gameState.hasUnlockedFullMode = true;
+      saveAllToLocalStorage();
 
       const quota = gameState.dailyQuota;
       const unlearned = [];
@@ -1992,11 +2065,19 @@
 
     function continueLearningNewWords() {
       document.getElementById("end-modal").classList.add("hidden");
+      if (gameState.mode === "trial") {
+        launchTrialSession();
+        return;
+      }
       launchPlanSession(false);
     }
 
     function startReviewOnlySession() {
       document.getElementById("end-modal").classList.add("hidden");
+      if (gameState.mode === "trial") {
+        openDeckLobby();
+        return;
+      }
       launchPlanSession(true);
     }
 
@@ -2006,6 +2087,8 @@
     }
 
     function launchChallengeSession() {
+      gameState.hasUnlockedFullMode = true;
+      saveAllToLocalStorage();
       const allPool = VOCAB_BOOKS.flatMap(b => b.words.map(w => ({ ...w, sourceBookId: b.id })));
       gameState.mode = "challenge";
       gameState.sessionWords = shuffleArray(allPool).slice(0, 24);
@@ -2317,11 +2400,21 @@
 
     function updateAllUI() {
       // HUD Top
+      const isTrial = gameState.mode === "trial";
       const book = getActiveBook();
       const stats = getBookStats(book);
-      document.getElementById("hud-book-badge").textContent = gameState.mode === "challenge"
-        ? "👑 大佬无尽挑战 ▾"
-        : `${book.icon} ${book.name} ▾`;
+      const bookBadge = document.getElementById("hud-book-badge");
+
+      if (isTrial) {
+        bookBadge.textContent = "⚡ 试玩模式 · 切换词书 ▾";
+        bookBadge.className = "px-2.5 py-0.5 text-xs font-black rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/70 hover:brightness-125 transition cursor-pointer";
+      } else if (gameState.mode === "challenge") {
+        bookBadge.textContent = "👑 大佬无尽挑战 ▾";
+        bookBadge.className = "px-2.5 py-0.5 text-xs font-black rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/60 hover:brightness-125 transition cursor-pointer";
+      } else {
+        bookBadge.textContent = `${book.icon} ${book.name} ▾`;
+        bookBadge.className = "px-2.5 py-0.5 text-xs font-black rounded-md bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/60 hover:brightness-125 transition cursor-pointer";
+      }
 
       const stakeBadge = document.getElementById("hud-stake-badge");
       stakeBadge.textContent = DIFFICULTY_CONFIG[gameState.difficulty].label;
@@ -2339,7 +2432,13 @@
         bossEl.classList.add("hidden");
       }
 
-      document.getElementById("hud-book-progress").innerHTML = `词书进度: <b class="text-emerald-300 font-mono-num">${stats.learned}/${stats.total}</b> (剩余 ${stats.remaining})`;
+      if (isTrial) {
+        document.getElementById("hud-book-progress").innerHTML = `当前模式: <b class="text-emerald-300">试玩模式</b>`;
+        document.getElementById("hud-curse-count").textContent = gameState.hand.filter(c => c.curse > 0).length + gameState.deck.filter(c => c.curse > 0).length;
+      } else {
+        document.getElementById("hud-book-progress").innerHTML = `词书进度: <b class="text-emerald-300 font-mono-num">${stats.learned}/${stats.total}</b> (剩余 ${stats.remaining})`;
+        document.getElementById("hud-curse-count").textContent = stats.curses;
+      }
       document.getElementById("hud-deck-count").textContent = gameState.deck.length;
       document.getElementById("hud-curse-count").textContent = stats.curses;
 
@@ -2763,8 +2862,8 @@
       playSfx("jackpot");
       spawnBurst("#ffd700", 60);
 
-      // Every 3 rounds completes a daily plan cycle (or endless milestone in challenge mode)
-      if (gameState.mode === "plan" && gameState.round % 3 === 0) {
+      // Trial mode finishes after Round 1 (quick 30s hook) or Plan mode after every 3 rounds
+      if (gameState.mode === "trial" || (gameState.mode === "plan" && gameState.round % 3 === 0)) {
         showEndModal(true);
         return;
       }
@@ -2879,24 +2978,53 @@
     }
 
     function showEndModal(isVictory) {
+      const isTrial = gameState.mode === "trial";
       const book = getActiveBook();
       const stats = getBookStats(book);
 
-      document.getElementById("end-icon").textContent = isVictory ? "🏆" : "💀";
+      document.getElementById("end-icon").textContent = isVictory ? (isTrial ? "⚡" : "🏆") : "💀";
       document.getElementById("end-title").textContent = isVictory
-        ? "JACKPOT · 今日学习计划达成！"
+        ? (isTrial ? "TRIAL CLEAR · 试玩通关！" : "JACKPOT · 今日学习计划达成！")
         : "OUT OF HANDS · 本轮算力耗尽";
       document.getElementById("end-subtitle").textContent = isVictory
-        ? `恭喜击破第 ${gameState.round} 关 Boss！所有答对的词已自动升级并计入词书进度。`
+        ? (isTrial
+            ? "试玩挑战成功！你可以继续再玩一局，或切换至四六级/考研/雅思完整词书正式开背。"
+            : `恭喜击破第 ${gameState.round} 关 Boss！所有答对的词已自动升级并计入词书进度。`)
         : `距离目标 ${gameState.targetScore} 分仅差一步！错题已自动加深黑化层数，下次答对可触发双倍暴击！`;
 
-      document.getElementById("end-book-name").textContent = `${book.icon} ${book.name} · 累计掌握进度`;
-      document.getElementById("end-book-stat").textContent = `${stats.learned} / ${stats.total} 词 (${stats.pct}%)`;
-      document.getElementById("end-book-bar").style.width = `${stats.pct}%`;
+      if (isTrial) {
+        document.getElementById("end-book-name").textContent = "⚡ 试玩模式";
+        document.getElementById("end-book-stat").textContent = "已通关";
+        document.getElementById("end-book-bar").style.width = "100%";
+      } else {
+        document.getElementById("end-book-name").textContent = `${book.icon} ${book.name} · 累计掌握进度`;
+        document.getElementById("end-book-stat").textContent = `${stats.learned} / ${stats.total} 词 (${stats.pct}%)`;
+        document.getElementById("end-book-bar").style.width = `${stats.pct}%`;
+      }
 
       document.getElementById("end-best-hand").textContent = gameState.bestHandScore;
       document.getElementById("end-upgrades").textContent = `${gameState.totalUpgrades} 次`;
-      document.getElementById("end-gold-cards").textContent = `${stats.curses} 词`;
+      document.getElementById("end-gold-cards").textContent = isTrial ? "-" : `${stats.curses} 词`;
+
+      const btnContinue = document.getElementById("btn-continue-new");
+      const btnSecondary = document.getElementById("btn-secondary-victory");
+      if (isTrial) {
+        btnContinue.textContent = "📚 选择正式词书开始背词";
+        btnContinue.onclick = () => {
+          document.getElementById("end-modal").classList.add("hidden");
+          openDeckLobby();
+        };
+        btnSecondary.textContent = "🔄 再试玩一局";
+        btnSecondary.onclick = () => {
+          document.getElementById("end-modal").classList.add("hidden");
+          launchTrialSession();
+        };
+      } else {
+        btnContinue.textContent = "⚡ 继续学习下一组新词";
+        btnContinue.onclick = () => continueLearningNewWords();
+        btnSecondary.textContent = "🔥 专攻往期词与错题复习";
+        btnSecondary.onclick = () => startReviewOnlySession();
+      }
 
       if (isVictory) {
         document.getElementById("end-actions-victory").classList.remove("hidden");
@@ -2967,8 +3095,13 @@
         });
       }
 
-      // Open the focused single-card Vocabulary Lobby on launch
-      openDeckLobby();
+      // First-time players launch straight into the 12-word Zero-Wait Trial Deck!
+      // Returning players who already unlocked a full vocabulary book go to the lobby.
+      if (!gameState.hasUnlockedFullMode) {
+        launchTrialSession();
+      } else {
+        openDeckLobby();
+      }
     };
   </script>
 </body>
