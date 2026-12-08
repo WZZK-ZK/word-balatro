@@ -111,9 +111,15 @@
     }
 
     .word-card.selected {
-      transform: translateY(-24px) scale(1.07) !important;
-      box-shadow: 0 0 28px rgba(0, 243, 255, 0.75), 0 0 0 3px var(--neon-cyan) !important;
+      transform: translateY(-10px) scale(1.04) !important;
+      box-shadow: 0 0 22px rgba(0, 243, 255, 0.8), 0 0 0 2.5px var(--neon-cyan) !important;
       z-index: 30;
+    }
+
+    @media (min-width: 640px) {
+      .word-card.selected {
+        transform: translateY(-22px) scale(1.07) !important;
+      }
     }
 
     /* Tier Cyber Visual Styles */
@@ -264,7 +270,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between relative">
+<body class="min-h-[100dvh] h-[100dvh] sm:h-auto sm:min-h-screen flex flex-col justify-between relative overflow-hidden sm:overflow-x-hidden">
   <!-- Cyber Grid & CRT Overlays -->
   <div class="cyber-bg">
     <div class="cyber-grid-floor"></div>
@@ -272,188 +278,198 @@
   <div class="crt-scanlines"></div>
   <canvas id="fx-canvas"></canvas>
 
-  <!-- TOP ARCADE HUD -->
-  <header class="w-full bg-[#090418]/90 border-b-2 border-cyan-500/30 px-3 py-2.5 sm:px-6 backdrop-blur-md sticky top-0 z-40 shadow-[0_4px_30px_rgba(0,243,255,0.12)]">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand & Stage -->
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-fuchsia-600 via-rose-600 to-amber-500 flex items-center justify-center shadow-[0_0_20px_rgba(255,0,85,0.6)] border border-white/30">
-          <span class="font-arcade text-xl font-black text-white tracking-tighter">WB</span>
+  <!-- TOP ARCADE HUD (Mobile Compact 2-Row / Desktop Full Bar) -->
+  <header class="w-full bg-[#090418]/95 border-b border-cyan-500/30 px-2.5 py-1.5 sm:px-6 sm:py-2.5 backdrop-blur-md shrink-0 z-40 shadow-[0_4px_20px_rgba(0,243,255,0.12)]">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
+      <!-- Row 1: Brand, Mode, Difficulty, Stage & Quick Buttons -->
+      <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
+          <div class="w-7 h-7 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-gradient-to-br from-fuchsia-600 via-rose-600 to-amber-500 flex items-center justify-center shadow-[0_0_14px_rgba(255,0,85,0.6)] border border-white/30 shrink-0">
+            <span class="font-arcade text-xs sm:text-xl font-black text-white tracking-tighter">WB</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1 sm:gap-2">
+              <span class="hidden md:inline font-arcade text-base font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-400">
+                WORD BALATRO
+              </span>
+              <button id="hud-book-badge" onclick="openDeckLobby()" class="px-2 py-0.5 text-[10px] sm:text-xs font-black rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/70 hover:brightness-125 transition cursor-pointer truncate max-w-[130px] sm:max-w-none" title="点击切换正式词书">
+                ⚡ 试玩模式 ▾
+              </button>
+              <button id="hud-stake-badge" onclick="toggleStakeModal(true)" class="px-1.5 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-black rounded bg-amber-500/20 text-amber-300 border border-amber-400/60 hover:brightness-125 transition cursor-pointer" title="点击切换难度档位">
+                🟡 普通 ▾
+              </button>
+              <span id="hud-blind-badge" class="px-1.5 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-black rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/50">
+                S1 · 小盲
+              </span>
+              <span id="hud-boss-rule" class="hidden text-[10px] sm:text-xs font-extrabold text-rose-300 bg-rose-950/90 border border-rose-500 px-1.5 py-0.5 rounded animate-pulse">
+                BOSS
+              </span>
+            </div>
+            <div class="hidden sm:flex text-[11px] text-slate-400 mt-0.5 flex-wrap items-center gap-2">
+              <span id="hud-book-progress">当前模式: <b class="text-emerald-300">试玩模式</b></span>
+              <span>•</span>
+              <span>本局牌堆: <b id="hud-deck-count" class="text-cyan-300 font-mono-num">12</b></span>
+              <span>•</span>
+              <span>宿敌错词: <b id="hud-curse-count" class="text-rose-400 font-mono-num">0</b></span>
+            </div>
+          </div>
         </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="font-arcade text-sm sm:text-base font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-400">
-              WORD BALATRO
-            </span>
-            <button id="hud-book-badge" onclick="openDeckLobby()" class="px-2.5 py-0.5 text-xs font-black rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/70 hover:brightness-125 transition cursor-pointer" title="点击切换正式词书">
-              ⚡ 试玩模式 · 切换词书 ▾
-            </button>
-            <button id="hud-stake-badge" onclick="toggleStakeModal(true)" class="px-2.5 py-0.5 text-xs font-black rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/60 hover:brightness-125 transition cursor-pointer" title="点击切换难度档位">
-              🟡 普通·阶梯隐藏 ▾
-            </button>
-            <span id="hud-blind-badge" class="px-2.5 py-0.5 text-xs font-black rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 shadow-[0_0_10px_rgba(0,243,255,0.25)]">
-              STAGE 1 · 小盲注
-            </span>
-            <span id="hud-boss-rule" class="hidden text-xs font-extrabold text-rose-300 bg-rose-950/90 border border-rose-500 px-2.5 py-0.5 rounded-md animate-pulse">
-              BOSS限制
-            </span>
-          </div>
-          <div class="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
-            <span id="hud-book-progress">词书进度: <b class="text-emerald-300 font-mono-num">0/12</b> (剩余 12)</span>
-            <span>•</span>
-            <span>本局牌堆: <b id="hud-deck-count" class="text-cyan-300 font-mono-num">12</b></span>
-            <span>•</span>
-            <span>宿敌错词: <b id="hud-curse-count" class="text-rose-400 font-mono-num">0</b></span>
-          </div>
+
+        <!-- Mobile Quick Action Icons -->
+        <div class="flex sm:hidden items-center gap-1 shrink-0">
+          <button onclick="openCodexModal('hands')" class="px-2 py-1 rounded-lg bg-fuchsia-950/90 text-fuchsia-200 text-[10px] font-black border border-fuchsia-500/60">
+            📖 图鉴
+          </button>
+          <button id="btn-sound-mobile" onclick="toggleSound()" class="px-2 py-1 rounded-lg bg-slate-900 text-cyan-300 text-xs border border-cyan-500/40">
+            🔊
+          </button>
         </div>
       </div>
 
-      <!-- Jackpot Target Meter -->
-      <div class="flex-1 min-w-[230px] max-w-md bg-[#0d0722] border-2 border-fuchsia-500/40 rounded-2xl p-2 px-3.5 shadow-[inset_0_0_20px_rgba(255,0,85,0.15)]">
-        <div class="flex justify-between items-baseline text-xs mb-1">
-          <span class="font-arcade uppercase tracking-wider text-fuchsia-300 font-bold">TARGET SCORE</span>
-          <div class="font-mono-num">
-            <span id="hud-score" class="text-xl font-black text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]">0</span>
-            <span class="text-slate-500 mx-1">/</span>
-            <span id="hud-target" class="text-sm font-black text-amber-400">300</span>
+      <!-- Row 2 (Mobile) / Right Side (Desktop): Target Score + Counters -->
+      <div class="flex items-center justify-between gap-2 flex-1 sm:justify-end">
+        <!-- Jackpot Target Meter -->
+        <div class="flex-1 sm:max-w-md bg-[#0d0722] border border-fuchsia-500/40 rounded-xl sm:rounded-2xl px-2.5 py-1 sm:p-2 sm:px-3.5">
+          <div class="flex justify-between items-baseline text-[10px] sm:text-xs mb-0.5 sm:mb-1">
+            <span class="font-arcade uppercase tracking-wider text-fuchsia-300 font-bold">TARGET</span>
+            <div class="font-mono-num">
+              <span id="hud-score" class="text-sm sm:text-xl font-black text-white">0</span>
+              <span class="text-slate-500 mx-0.5">/</span>
+              <span id="hud-target" class="text-xs sm:text-sm font-black text-amber-400">300</span>
+            </div>
           </div>
-        </div>
-        <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-white/10 p-0.5">
-          <div id="hud-score-bar" class="h-full bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-amber-400 transition-all duration-300 rounded-full shadow-[0_0_12px_#ff0055]" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <!-- Counters & Controls -->
-      <div class="flex items-center gap-2">
-        <div class="flex items-center gap-3 bg-[#0d0722] border border-cyan-500/30 rounded-2xl px-3.5 py-1.5">
-          <div class="text-center pr-2.5 border-r border-white/10">
-            <div class="text-[10px] font-arcade text-cyan-400">HANDS</div>
-            <div id="hud-hands" class="font-mono-num font-black text-cyan-300 text-lg leading-tight">4</div>
-          </div>
-          <div class="text-center pr-2.5 border-r border-white/10">
-            <div class="text-[10px] font-arcade text-rose-400">DISCARD</div>
-            <div id="hud-discards" class="font-mono-num font-black text-rose-400 text-lg leading-tight">3</div>
-          </div>
-          <div class="text-center">
-            <div class="text-[10px] font-arcade text-amber-400">CREDITS</div>
-            <div id="hud-money" class="font-mono-num font-black text-amber-300 text-lg leading-tight">$6</div>
+          <div class="w-full h-1.5 sm:h-3 bg-slate-950 rounded-full overflow-hidden border border-white/10">
+            <div id="hud-score-bar" class="h-full bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-amber-400 transition-all duration-300 rounded-full" style="width: 0%"></div>
           </div>
         </div>
 
-        <button onclick="openCodexModal('hands')" class="px-3 py-2.5 rounded-xl bg-fuchsia-950/90 hover:bg-fuchsia-900 text-fuchsia-200 text-xs font-black border border-fuchsia-500/60 shadow-[0_0_14px_rgba(255,0,85,0.3)] transition cursor-pointer flex items-center gap-1">
-          <span>📖</span>
-          <span>牌型图鉴</span>
-        </button>
-        <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 text-sm font-bold border border-cyan-500/40 transition" title="街机音效开关">
-          🔊
-        </button>
+        <!-- Counters & Desktop Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div class="flex items-center gap-2 sm:gap-3 bg-[#0d0722] border border-cyan-500/30 rounded-xl sm:rounded-2xl px-2.5 py-1 sm:px-3.5 sm:py-1.5">
+            <div class="text-center pr-2 border-r border-white/10">
+              <div class="text-[8px] sm:text-[10px] font-arcade text-cyan-400">HAND</div>
+              <div id="hud-hands" class="font-mono-num font-black text-cyan-300 text-sm sm:text-lg leading-none">4</div>
+            </div>
+            <div class="text-center pr-2 border-r border-white/10">
+              <div class="text-[8px] sm:text-[10px] font-arcade text-rose-400">DISC</div>
+              <div id="hud-discards" class="font-mono-num font-black text-rose-400 text-sm sm:text-lg leading-none">3</div>
+            </div>
+            <div class="text-center">
+              <div class="text-[8px] sm:text-[10px] font-arcade text-amber-400">COIN</div>
+              <div id="hud-money" class="font-mono-num font-black text-amber-300 text-sm sm:text-lg leading-none">$6</div>
+            </div>
+          </div>
+
+          <button onclick="openCodexModal('hands')" class="hidden sm:flex px-3 py-2.5 rounded-xl bg-fuchsia-950/90 hover:bg-fuchsia-900 text-fuchsia-200 text-xs font-black border border-fuchsia-500/60 shadow-[0_0_14px_rgba(255,0,85,0.3)] transition cursor-pointer items-center gap-1">
+            <span>📖</span>
+            <span>牌型图鉴</span>
+          </button>
+          <button id="btn-sound" onclick="toggleSound()" class="hidden sm:block p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 text-sm font-bold border border-cyan-500/40 transition" title="街机音效开关">
+            🔊
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CASINO TABLE -->
-  <main id="game-table" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 flex flex-col justify-between gap-3 relative">
+  <!-- MAIN CASINO TABLE (Fits 100% inside mobile viewport without scrolling!) -->
+  <main id="game-table" class="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-6 py-1.5 sm:py-3 flex flex-col justify-between gap-1.5 sm:gap-3 min-h-0 relative">
     
-    <!-- TOP RACK: JOKERS & STATIONERY -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-      <!-- Joker Slots (8 cols) -->
-      <div class="lg:col-span-8 bg-[#0b061d]/80 border border-amber-500/35 rounded-2xl p-3 backdrop-blur-sm shadow-[0_0_25px_rgba(245,158,11,0.08)]">
-        <div class="flex justify-between items-center mb-2">
-          <span class="font-arcade text-xs font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
-            <span>🃏 JOKER MODS · 小丑牌槽</span>
+    <!-- TOP RACK: JOKERS & STATIONERY (Compact Strip on Mobile) -->
+    <section class="grid grid-cols-12 gap-1.5 sm:gap-3 shrink-0">
+      <!-- Joker Slots (7 cols on mobile, 8 on desktop) -->
+      <div class="col-span-7 lg:col-span-8 bg-[#0b061d]/85 border border-amber-500/35 rounded-xl sm:rounded-2xl p-1.5 sm:p-3 backdrop-blur-sm">
+        <div class="flex justify-between items-center mb-1 sm:mb-2">
+          <span class="font-arcade text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1">
+            <span>🃏 小丑牌</span>
             <span id="joker-slot-count" class="text-slate-400 font-mono-num">(0/4)</span>
           </span>
-          <span class="text-[11px] text-amber-200/60">被动规则修改器 · 从左至右依次叠加</span>
+          <span class="hidden sm:inline text-[11px] text-amber-200/60">被动规则修改器 · 从左至右依次叠加</span>
         </div>
-        <div id="joker-slots" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 min-h-[96px]"></div>
+        <div id="joker-slots" class="grid grid-cols-4 gap-1 sm:gap-2.5 min-h-[34px] sm:min-h-[96px]"></div>
       </div>
 
-      <!-- Consumable Slots (4 cols) -->
-      <div class="lg:col-span-4 bg-[#0b061d]/80 border border-purple-500/35 rounded-2xl p-3 backdrop-blur-sm">
-        <div class="flex justify-between items-center mb-2">
-          <span class="font-arcade text-xs font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
-            <span>⚡ ITEMS · 骇客文具</span>
+      <!-- Consumable Slots (5 cols on mobile, 4 on desktop) -->
+      <div class="col-span-5 lg:col-span-4 bg-[#0b061d]/85 border border-purple-500/35 rounded-xl sm:rounded-2xl p-1.5 sm:p-3 backdrop-blur-sm">
+        <div class="flex justify-between items-center mb-1 sm:mb-2">
+          <span class="font-arcade text-[10px] sm:text-xs font-black uppercase tracking-wider text-purple-300 flex items-center gap-1">
+            <span>⚡ 文具</span>
             <span id="item-slot-count" class="text-slate-400 font-mono-num">(0/2)</span>
           </span>
-          <span class="text-[11px] text-purple-200/60">点击立即激活</span>
+          <span class="hidden sm:inline text-[11px] text-purple-200/60">点击激活</span>
         </div>
-        <div id="consumable-slots" class="grid grid-cols-2 gap-2.5 min-h-[96px]"></div>
+        <div id="consumable-slots" class="grid grid-cols-2 gap-1 sm:gap-2.5 min-h-[34px] sm:min-h-[96px]"></div>
       </div>
     </section>
 
-    <!-- CENTER STAGE: NEON CHIPS x MULT SLOT CALCULATOR -->
-    <section class="flex flex-col items-center justify-center my-0.5">
+    <!-- MIDDLE: HAND CARDS GRID (7 Cards fit cleanly in 2 rows on mobile!) -->
+    <section class="flex-1 flex flex-col justify-center min-h-0 bg-[#0b061d]/75 border border-white/10 rounded-2xl sm:rounded-3xl p-2 sm:p-4 backdrop-blur-sm">
+      <div class="flex justify-between items-center gap-1 mb-1.5 sm:mb-3 shrink-0">
+        <div class="flex items-center gap-1.5 text-[11px] sm:text-xs">
+          <span class="font-arcade font-bold text-cyan-300">HAND (<span id="hand-count">0</span>/7)</span>
+          <span class="hidden sm:inline text-slate-600">|</span>
+          <span class="text-[10px] sm:text-[11px] text-slate-400">点选 1~5 张词牌</span>
+        </div>
+        <div class="flex items-center gap-1 sm:gap-1.5">
+          <button onclick="sortHand('tier')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-slate-900 hover:bg-cyan-950 border border-cyan-500/30 text-[10px] sm:text-xs font-bold text-cyan-200 transition">按等级</button>
+          <button onclick="sortHand('alpha')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-slate-900 hover:bg-fuchsia-950 border border-fuchsia-500/30 text-[10px] sm:text-xs font-bold text-fuchsia-200 transition">按字母</button>
+        </div>
+      </div>
+
+      <!-- 4 cols on mobile (2 rows: 4 + 3 = 7 cards, zero scroll!), 7 cols on desktop -->
+      <div id="hand-container" class="grid grid-cols-4 lg:grid-cols-7 gap-1.5 sm:gap-3 content-center"></div>
+    </section>
+
+    <!-- BOTTOM DOCK: LIVE CHIPS x MULT CALCULATOR + THUMB ACTION BUTTONS -->
+    <section class="shrink-0 flex flex-col gap-1.5 sm:gap-2.5 bg-[#090418]/95 border border-cyan-500/40 rounded-2xl sm:rounded-3xl p-2 sm:p-3.5 shadow-[0_-4px_25px_rgba(0,243,255,0.12)]">
+      <!-- Compact Pattern + Chips x Mult Bar -->
       <div id="hand-preview-banner"
         onclick="openCodexModal('hands')"
-        class="no-callout bg-[#090418]/95 border-2 border-cyan-500/50 hover:border-cyan-300 rounded-3xl px-5 py-3.5 shadow-[0_0_40px_rgba(0,243,255,0.18)] flex flex-col sm:flex-row items-center gap-4 sm:gap-8 relative cursor-pointer transition"
+        class="no-callout flex items-center justify-between gap-2 cursor-pointer"
         title="点击查看全部牌型规则与实例">
-        <!-- Hand Pattern Readout -->
-        <div class="text-center sm:text-left min-w-[205px]">
-          <div class="font-arcade text-[11px] uppercase tracking-widest text-cyan-400 font-bold flex items-center justify-center sm:justify-start gap-1.5">
-            <span>DETECTED PATTERN</span>
-            <span class="px-1.5 py-0.2 rounded bg-cyan-500/20 text-[9px] text-cyan-200 border border-cyan-400/40">点击查图鉴</span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span id="preview-hand-name" class="text-xs sm:text-lg font-black text-white truncate">
+              选择 1~5 张词牌出击
+            </span>
           </div>
-          <div id="preview-hand-name" class="text-lg sm:text-xl font-black text-white mt-0.5 tracking-tight">
-            选择 1~5 张词牌出击
-          </div>
-          <div id="preview-hand-desc" class="text-xs text-slate-400 mt-0.5">
+          <div id="preview-hand-desc" class="text-[10px] sm:text-xs text-slate-400 truncate">
             凑齐首字母、词性、音节、词缀或五阶顺子
           </div>
         </div>
 
         <!-- Electric Blue Chips X Blazing Red Mult -->
-        <div class="flex items-center gap-3 font-mono-num">
-          <div id="calc-chips-box" class="box-chips rounded-2xl px-4 py-2 text-center min-w-[104px]">
-            <div class="font-arcade text-[10px] font-black text-cyan-300 tracking-widest">CHIPS 筹码</div>
-            <div id="preview-chips" class="text-2xl sm:text-3xl font-black text-white drop-shadow-[0_0_10px_#00f3ff]">0</div>
+        <div class="flex items-center gap-1.5 sm:gap-3 font-mono-num shrink-0">
+          <div id="calc-chips-box" class="box-chips rounded-xl sm:rounded-2xl px-2.5 py-1 sm:px-4 sm:py-2 text-center min-w-[64px] sm:min-w-[104px]">
+            <div class="font-arcade text-[8px] sm:text-[10px] font-black text-cyan-300">CHIPS</div>
+            <div id="preview-chips" class="text-base sm:text-3xl font-black text-white leading-tight">0</div>
           </div>
 
-          <div class="font-arcade text-3xl font-black text-fuchsia-500 drop-shadow-[0_0_12px_#ff0055]">×</div>
+          <div class="font-arcade text-lg sm:text-3xl font-black text-fuchsia-500">×</div>
 
-          <div id="calc-mult-box" class="box-mult rounded-2xl px-4 py-2 text-center min-w-[104px]">
-            <div class="font-arcade text-[10px] font-black text-rose-300 tracking-widest">MULT 倍率</div>
-            <div id="preview-mult" class="text-2xl sm:text-3xl font-black text-white drop-shadow-[0_0_10px_#ff0055]">0</div>
+          <div id="calc-mult-box" class="box-mult rounded-xl sm:rounded-2xl px-2.5 py-1 sm:px-4 sm:py-2 text-center min-w-[64px] sm:min-w-[104px]">
+            <div class="font-arcade text-[8px] sm:text-[10px] font-black text-rose-300">MULT</div>
+            <div id="preview-mult" class="text-base sm:text-3xl font-black text-white leading-tight">0</div>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- BOTTOM DECK: HAND CARDS & ARCADE BUTTONS -->
-    <section class="flex flex-col gap-3">
-      <div class="bg-[#0b061d]/75 border border-white/10 rounded-3xl p-3 sm:p-4 backdrop-blur-sm">
-        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="font-arcade font-bold text-cyan-300">HAND (<span id="hand-count">0</span>/7)</span>
-            <span class="text-slate-600">|</span>
-            <span class="text-[11px] text-slate-400">
-              点击选中 1~5 张词牌出击 · 规则说明请查阅右上角 <b class="text-fuchsia-300">📖 牌型图鉴</b>
-            </span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="sortHand('tier')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-950 border border-cyan-500/30 text-xs font-bold text-cyan-200 transition">按等级排序</button>
-            <button onclick="sortHand('alpha')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-fuchsia-950 border border-fuchsia-500/30 text-xs font-bold text-fuchsia-200 transition">按字母排序</button>
-          </div>
-        </div>
-
-        <div id="hand-container" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3 min-h-[195px]"></div>
-      </div>
-
-      <!-- Arcade Trigger Buttons -->
-      <div class="flex flex-wrap items-center justify-center gap-3 pb-1">
+      <!-- Thumb-Zone Action Buttons -->
+      <div class="grid grid-cols-12 gap-1.5 sm:flex sm:items-center sm:justify-center sm:gap-3">
         <button id="btn-play-hand" onclick="startPlayHandSequence()" disabled
-          class="font-arcade px-8 py-3.5 rounded-2xl font-black text-base tracking-wider bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 hover:brightness-110 disabled:from-slate-900 disabled:to-slate-900 disabled:text-slate-600 text-slate-950 disabled:border disabled:border-slate-800 shadow-[0_0_25px_rgba(0,243,255,0.45)] disabled:shadow-none transition transform active:scale-95 cursor-pointer disabled:cursor-not-allowed">
-          ⚡ PLAY HAND · 出牌暴击 (<span id="selected-count">0</span>/5)
+          class="col-span-6 font-arcade py-2.5 px-2 sm:px-8 sm:py-3.5 rounded-xl sm:rounded-2xl font-black text-xs sm:text-base tracking-wide bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 hover:brightness-110 disabled:from-slate-900 disabled:to-slate-900 disabled:text-slate-600 text-slate-950 disabled:border disabled:border-slate-800 shadow-[0_0_20px_rgba(0,243,255,0.4)] disabled:shadow-none transition transform active:scale-95 cursor-pointer disabled:cursor-not-allowed truncate">
+          ⚡ 出牌 (<span id="selected-count">0</span>/5)
         </button>
 
         <button id="btn-discard" onclick="discardSelectedCards()" disabled
-          class="font-arcade px-5 py-3.5 rounded-2xl font-black text-sm tracking-wide bg-gradient-to-r from-rose-600 to-pink-600 hover:brightness-110 disabled:from-slate-900 disabled:to-slate-900 disabled:text-slate-600 text-white disabled:border disabled:border-slate-800 shadow-[0_0_20px_rgba(255,0,85,0.35)] disabled:shadow-none transition transform active:scale-95 cursor-pointer disabled:cursor-not-allowed">
-          🗑️ DISCARD · 弃牌
+          class="col-span-3 font-arcade py-2.5 px-1.5 sm:px-5 sm:py-3.5 rounded-xl sm:rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-r from-rose-600 to-pink-600 hover:brightness-110 disabled:from-slate-900 disabled:to-slate-900 disabled:text-slate-600 text-white disabled:border disabled:border-slate-800 transition transform active:scale-95 cursor-pointer disabled:cursor-not-allowed">
+          🗑️ 弃牌
         </button>
 
         <button id="btn-peek-unknown" onclick="peekSelectedUnknown()" disabled
-          class="px-4 py-3.5 rounded-2xl font-black text-sm bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 disabled:bg-slate-900 disabled:border-slate-800 disabled:text-slate-600 text-emerald-300 shadow-[0_0_15px_rgba(0,255,102,0.2)] disabled:shadow-none transition transform active:scale-95 cursor-pointer disabled:cursor-not-allowed"
+          class="col-span-3 py-2.5 px-1.5 sm:px-4 sm:py-3.5 rounded-xl sm:rounded-2xl font-black text-[11px] sm:text-sm bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 disabled:bg-slate-900 disabled:border-slate-800 disabled:text-slate-600 text-emerald-300 transition transform active:scale-95 cursor-pointer disabled:cursor-not-allowed truncate"
           title="选中1张 Lv.1 灰卡时，诚实点击不认识可安全看助记并洗回牌库">
-          💡 不认识 (安全助记)
+          💡 不认识
         </button>
       </div>
     </section>
@@ -1431,7 +1447,9 @@
     function toggleSound() {
       soundEnabled = !soundEnabled;
       const btn = document.getElementById("btn-sound");
+      const btnMob = document.getElementById("btn-sound-mobile");
       if (btn) btn.textContent = soundEnabled ? "🔊" : "🔇";
+      if (btnMob) btnMob.textContent = soundEnabled ? "🔊" : "🔇";
     }
 
     // Particle FX Canvas Engine
@@ -2341,23 +2359,23 @@
         wrapper.className = "card-wrapper";
         wrapper.innerHTML = `
           <div onclick="toggleCardSelect('${card.uid}')"
-            class="word-card ${cardClass} ${isSelected ? "selected" : ""} rounded-2xl p-3 h-[192px] flex flex-col justify-between cursor-pointer select-none">
-            <div class="flex justify-between items-center gap-1">
-              <span class="text-[10px] font-black px-1.5 py-0.5 rounded border ${tm.badgeClass}">
+            class="word-card ${cardClass} ${isSelected ? "selected" : ""} rounded-xl sm:rounded-2xl p-1.5 sm:p-3 h-[112px] sm:h-[192px] flex flex-col justify-between cursor-pointer select-none">
+            <div class="flex justify-between items-center gap-0.5">
+              <span class="text-[8px] sm:text-[10px] font-black px-1 sm:px-1.5 py-0.5 rounded border ${tm.badgeClass} truncate">
                 ${card.curse > 0 ? CURSE_META[card.curse].label : tm.name}
               </span>
-              <span class="font-mono-num text-[11px] font-black text-cyan-300">+${tm.chips}</span>
+              <span class="font-mono-num text-[9px] sm:text-[11px] font-black text-cyan-300 shrink-0">+${tm.chips}</span>
             </div>
 
-            <div class="my-auto text-center px-1">
-              <div class="${card.tier === 4 ? "text-xs leading-snug text-purple-100" : "text-base sm:text-lg text-white"} font-black break-words">
+            <div class="my-auto text-center px-0.5 overflow-hidden">
+              <div class="${card.tier === 4 ? "text-[10px] sm:text-xs leading-tight text-purple-100 line-clamp-3" : "text-xs sm:text-lg text-white leading-tight"} font-black break-words">
                 ${faceMain}
               </div>
-              <div class="text-[11px] font-mono-num text-slate-300/80 mt-1 truncate">${faceSub}</div>
+              <div class="text-[9px] sm:text-[11px] font-mono-num text-slate-300/80 mt-0.5 sm:mt-1 truncate">${faceSub}</div>
             </div>
 
-            <div class="flex justify-between items-center pt-1.5 border-t border-white/10 text-[10px] font-mono-num">
-              <span class="px-1.5 py-0.5 rounded bg-black/50 text-amber-300 font-bold">${posLabel}</span>
+            <div class="flex justify-between items-center pt-1 border-t border-white/10 text-[9px] sm:text-[10px] font-mono-num">
+              <span class="px-1 py-0.2 rounded bg-black/50 text-amber-300 font-bold">${posLabel}</span>
               <span class="text-cyan-300 tracking-tighter" title="音节数">${diamonds}</span>
             </div>
           </div>
@@ -2413,12 +2431,13 @@
       }
 
       const stakeBadge = document.getElementById("hud-stake-badge");
-      stakeBadge.textContent = DIFFICULTY_CONFIG[gameState.difficulty].label;
-      stakeBadge.className = DIFFICULTY_CONFIG[gameState.difficulty].badgeClass;
+      const rawStakeLabel = DIFFICULTY_CONFIG[gameState.difficulty].label;
+      stakeBadge.textContent = window.innerWidth < 640 ? rawStakeLabel.split("·")[0] + " ▾" : rawStakeLabel;
+      stakeBadge.className = "px-1.5 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-black rounded " + DIFFICULTY_CONFIG[gameState.difficulty].badgeClass.replace(/^px-[^ ]+ py-[^ ]+ text-[^ ]+ font-black rounded-md /, "");
 
-      const stageNames = ["小盲注", "大盲注", "BOSS 决战"];
+      const stageNames = ["小盲注", "大盲注", "BOSS"];
       const stageLabel = stageNames[(gameState.round - 1) % 3];
-      document.getElementById("hud-blind-badge").textContent = `STAGE ${gameState.round} · ${stageLabel}`;
+      document.getElementById("hud-blind-badge").textContent = `S${gameState.round} · ${stageLabel}`;
 
       const bossEl = document.getElementById("hud-boss-rule");
       if (gameState.bossRule) {
@@ -2475,18 +2494,19 @@
         const j = gameState.jokers[i];
         if (j) {
           jContainer.innerHTML += `
-            <div class="joker-card rounded-xl p-2.5 flex flex-col justify-between">
-              <div class="flex items-center gap-1.5 font-black text-xs text-amber-300">
-                <span class="text-base">${j.icon}</span>
-                <span class="truncate">${j.name}</span>
+            <div class="joker-card rounded-lg sm:rounded-xl p-1 sm:p-2.5 flex flex-col justify-center sm:justify-between overflow-hidden" title="${j.name}: ${j.desc}">
+              <div class="flex items-center justify-center sm:justify-start gap-1 font-black text-[10px] sm:text-xs text-amber-300">
+                <span class="text-sm sm:text-base">${j.icon}</span>
+                <span class="hidden sm:inline truncate">${j.name}</span>
               </div>
-              <p class="text-[10px] text-slate-300 leading-tight mt-1 line-clamp-2">${j.desc}</p>
+              <p class="hidden sm:block text-[10px] text-slate-300 leading-tight mt-1 line-clamp-2">${j.desc}</p>
             </div>
           `;
         } else {
           jContainer.innerHTML += `
-            <div class="rounded-xl border border-dashed border-amber-500/25 bg-black/30 flex items-center justify-center text-[11px] text-slate-600 font-bold">
-              空小丑槽
+            <div class="rounded-lg sm:rounded-xl border border-dashed border-amber-500/25 bg-black/30 flex items-center justify-center text-[9px] sm:text-[11px] text-slate-600 font-bold">
+              <span class="sm:hidden">+</span>
+              <span class="hidden sm:inline">空小丑槽</span>
             </div>
           `;
         }
@@ -2500,18 +2520,19 @@
         const item = gameState.consumables[i];
         if (item) {
           cContainer.innerHTML += `
-            <button onclick="useConsumable(${i})" class="rounded-xl p-2.5 bg-purple-950/60 hover:bg-purple-900/80 border border-purple-400/60 text-left flex flex-col justify-between cursor-pointer transition">
-              <div class="flex items-center gap-1.5 font-black text-xs text-purple-200">
-                <span>${item.icon}</span>
+            <button onclick="useConsumable(${i})" class="rounded-lg sm:rounded-xl p-1 sm:p-2.5 bg-purple-950/60 hover:bg-purple-900/80 border border-purple-400/60 text-left flex flex-col justify-center sm:justify-between cursor-pointer transition overflow-hidden" title="${item.name}: ${item.desc}">
+              <div class="flex items-center justify-center sm:justify-start gap-1 font-black text-[10px] sm:text-xs text-purple-200">
+                <span class="text-sm sm:text-base">${item.icon}</span>
                 <span class="truncate">${item.name}</span>
               </div>
-              <p class="text-[10px] text-purple-200/75 leading-tight mt-1 line-clamp-2">${item.desc}</p>
+              <p class="hidden sm:block text-[10px] text-purple-200/75 leading-tight mt-1 line-clamp-2">${item.desc}</p>
             </button>
           `;
         } else {
           cContainer.innerHTML += `
-            <div class="rounded-xl border border-dashed border-purple-500/25 bg-black/30 flex items-center justify-center text-[11px] text-slate-600 font-bold">
-              空文具槽
+            <div class="rounded-lg sm:rounded-xl border border-dashed border-purple-500/25 bg-black/30 flex items-center justify-center text-[9px] sm:text-[11px] text-slate-600 font-bold">
+              <span class="sm:hidden">+</span>
+              <span class="hidden sm:inline">空文具槽</span>
             </div>
           `;
         }
