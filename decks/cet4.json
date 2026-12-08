@@ -1,0 +1,2102 @@
+[
+  {
+    "word": "abruptly",
+    "phonetic": "/əˈbrʌptli/",
+    "pos": "adv.",
+    "syllables": 3,
+    "meaning": "突然地",
+    "distractors": [
+      "逐渐地",
+      "故意地",
+      "短暂地"
+    ],
+    "mnemonic": "abrupt（突然的）+ -ly（副词）",
+    "cloze": "The call ended _____ in the middle of her sentence."
+  },
+  {
+    "word": "absorb",
+    "phonetic": "/əbˈzɔːrb/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "吸收",
+    "distractors": [
+      "释放",
+      "溶解",
+      "反射"
+    ],
+    "mnemonic": "ab-（离开）+ sorb（吸入），把液体从表面吸走。",
+    "cloze": "Use a dry towel to _____ the spilled water."
+  },
+  {
+    "word": "abuse",
+    "phonetic": "/əˈbjuːz/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "滥用",
+    "distractors": [
+      "限制",
+      "转让",
+      "维护"
+    ],
+    "mnemonic": "ab-（偏离）+ use（使用），偏离正当用途。",
+    "cloze": "Officials must never _____ their power for personal gain."
+  },
+  {
+    "word": "academic",
+    "phonetic": "/ˌækəˈdemɪk/",
+    "pos": "adj.",
+    "syllables": 4,
+    "meaning": "学术的",
+    "distractors": [
+      "职业的",
+      "行政的",
+      "技术的"
+    ],
+    "mnemonic": "academy（学院）+ -ic（与……有关的）",
+    "cloze": "Students can use the library to find _____ journals for their research."
+  },
+  {
+    "word": "access",
+    "phonetic": "/ˈækses/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "访问",
+    "distractors": [
+      "上传",
+      "编辑",
+      "删除"
+    ],
+    "mnemonic": "ac-（朝向）+ cess（走），走到可使用的地方。",
+    "cloze": "Enter your password to _____ your online account."
+  },
+  {
+    "word": "accessible",
+    "phonetic": "/əkˈsesəbəl/",
+    "pos": "adj.",
+    "syllables": 4,
+    "meaning": "可进入的",
+    "distractors": [
+      "可移动的",
+      "已开放的",
+      "可预订的"
+    ],
+    "mnemonic": "access（进入）+ -ible（可以……的）",
+    "cloze": "The new ramp makes the building _____ to wheelchair users."
+  },
+  {
+    "word": "accommodate",
+    "phonetic": "/əˈkɑːmədeɪt/",
+    "pos": "v.",
+    "syllables": 4,
+    "meaning": "为……提供住宿",
+    "distractors": [
+      "接送",
+      "招募",
+      "宴请"
+    ],
+    "mnemonic": "ac-（使）+ commod（合适），提供合适的住处。",
+    "cloze": "The hostel can _____ up to forty guests overnight."
+  },
+  {
+    "word": "accomplish",
+    "phonetic": "/əˈkɑːmplɪʃ/",
+    "pos": "v.",
+    "syllables": 3,
+    "meaning": "完成",
+    "distractors": [
+      "着手",
+      "推迟",
+      "分配"
+    ],
+    "mnemonic": "ac-（使）+ compl（填满），把任务做到完整。",
+    "cloze": "What did your team _____ during its first year?"
+  },
+  {
+    "word": "accumulate",
+    "phonetic": "/əˈkjuːmjəleɪt/",
+    "pos": "v.",
+    "syllables": 4,
+    "meaning": "逐渐积累",
+    "distractors": [
+      "一次用尽",
+      "平均分配",
+      "突然减少"
+    ],
+    "mnemonic": "ac-（朝向）+ cumul（堆积）+ -ate（动词）",
+    "cloze": "Dust will _____ on the shelves if nobody cleans them."
+  },
+  {
+    "word": "accurate",
+    "phonetic": "/ˈækjərət/",
+    "pos": "adj.",
+    "syllables": 3,
+    "meaning": "准确的",
+    "distractors": [
+      "详尽的",
+      "一致的",
+      "及时的"
+    ],
+    "mnemonic": "ac-（加强）+ cur（照料），仔细照料细节以求准确。",
+    "cloze": "The scale gives an _____ reading to the nearest gram."
+  },
+  {
+    "word": "achieve",
+    "phonetic": "/əˈtʃiːv/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "达成",
+    "distractors": [
+      "设定",
+      "调整",
+      "评估"
+    ],
+    "mnemonic": "联想 chief（首领、顶端），走到顶端就是达成目标。",
+    "cloze": "With regular practice, you can _____ your goal of running a marathon."
+  },
+  {
+    "word": "acknowledge",
+    "phonetic": "/əkˈnɑːlɪdʒ/",
+    "pos": "v.",
+    "syllables": 3,
+    "meaning": "承认",
+    "distractors": [
+      "掩饰",
+      "纠正",
+      "解释"
+    ],
+    "mnemonic": "抓住 know（知道），知道之后公开承认。",
+    "cloze": "It takes courage to _____ that you made a mistake."
+  },
+  {
+    "word": "acquire",
+    "phonetic": "/əˈkwaɪər/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "获得",
+    "distractors": [
+      "展示",
+      "评估",
+      "传授"
+    ],
+    "mnemonic": "ac-（朝向）+ quir（寻求），经过寻求而获得。",
+    "cloze": "Children _____ language through listening and interaction."
+  },
+  {
+    "word": "acute",
+    "phonetic": "/əˈkjuːt/",
+    "pos": "adj.",
+    "syllables": 2,
+    "meaning": "敏锐的",
+    "distractors": [
+      "迟钝的",
+      "稳定的",
+      "微弱的"
+    ],
+    "mnemonic": "acu（尖锐），从尖锐联想到感觉敏锐。",
+    "cloze": "Bats have an _____ sense of hearing."
+  },
+  {
+    "word": "adapt",
+    "phonetic": "/əˈdæpt/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "适应",
+    "distractors": [
+      "逃避",
+      "恢复",
+      "反抗"
+    ],
+    "mnemonic": "ad-（朝向）+ apt（合适），调整到合适的状态。",
+    "cloze": "It took her a few weeks to _____ to the colder climate."
+  },
+  {
+    "word": "addiction",
+    "phonetic": "/əˈdɪkʃən/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "成瘾",
+    "distractors": [
+      "耐受",
+      "偏好",
+      "戒断"
+    ],
+    "mnemonic": "addict（使上瘾）+ -ion（状态）",
+    "cloze": "He sought professional help for his gambling _____."
+  },
+  {
+    "word": "additional",
+    "phonetic": "/əˈdɪʃənəl/",
+    "pos": "adj.",
+    "syllables": 4,
+    "meaning": "额外的",
+    "distractors": [
+      "必需的",
+      "替代的",
+      "剩余的"
+    ],
+    "mnemonic": "addition（增加）+ -al（形容词）",
+    "cloze": "The hotel charges an _____ fee for late checkout."
+  },
+  {
+    "word": "address",
+    "phonetic": "/əˈdres/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "处理；应对",
+    "distractors": [
+      "回避",
+      "列举",
+      "夸大"
+    ],
+    "mnemonic": "联想 direct（指向），把注意力对准要处理的问题。",
+    "cloze": "The city must _____ the shortage of affordable housing."
+  },
+  {
+    "word": "adequate",
+    "phonetic": "/ˈædɪkwət/",
+    "pos": "adj.",
+    "syllables": 3,
+    "meaning": "足够的",
+    "distractors": [
+      "充裕的",
+      "不足的",
+      "均等的"
+    ],
+    "mnemonic": "ad-（达到）+ equ（相等），达到所需标准。",
+    "cloze": "Bring _____ supplies for a three-day hike."
+  },
+  {
+    "word": "administration",
+    "phonetic": "/ədˌmɪnɪˈstreɪʃən/",
+    "pos": "n.",
+    "syllables": 5,
+    "meaning": "管理",
+    "distractors": [
+      "监督",
+      "立法",
+      "审计"
+    ],
+    "mnemonic": "administer（管理）+ -ation（过程）",
+    "cloze": "She is responsible for the day-to-day _____ of the school."
+  },
+  {
+    "word": "administrative",
+    "phonetic": "/ədˈmɪnɪstreɪtɪv/",
+    "pos": "adj.",
+    "syllables": 5,
+    "meaning": "行政管理的",
+    "distractors": [
+      "教学的",
+      "财务的",
+      "技术的"
+    ],
+    "mnemonic": "administrate（管理）+ -ive（形容词）",
+    "cloze": "Filing forms and scheduling meetings are _____ tasks."
+  },
+  {
+    "word": "admire",
+    "phonetic": "/ədˈmaɪər/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "钦佩",
+    "distractors": [
+      "羡慕",
+      "同情",
+      "信任"
+    ],
+    "mnemonic": "ad-（朝向）+ mir（惊叹），对某人的品质心生赞叹。",
+    "cloze": "I _____ her courage in speaking up for others."
+  },
+  {
+    "word": "admiration",
+    "phonetic": "/ˌædməˈreɪʃən/",
+    "pos": "n.",
+    "syllables": 4,
+    "meaning": "钦佩",
+    "distractors": [
+      "敬畏",
+      "感激",
+      "羡慕"
+    ],
+    "mnemonic": "admire（钦佩）+ -ation（情感状态）",
+    "cloze": "The team felt deep _____ for the captain's courage."
+  },
+  {
+    "word": "admission",
+    "phonetic": "/ədˈmɪʃən/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "入场费",
+    "distractors": [
+      "会员费",
+      "押金",
+      "手续费"
+    ],
+    "mnemonic": "ad-（朝向）+ miss（送）+ -ion，付入场费才放行。",
+    "cloze": "The museum charges ten dollars for _____."
+  },
+  {
+    "word": "admit",
+    "phonetic": "/ədˈmɪt/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "承认",
+    "distractors": [
+      "否认",
+      "隐瞒",
+      "辩解"
+    ],
+    "mnemonic": "ad-（朝向）+ mit（送），把事实送到台面上。",
+    "cloze": "He refused to _____ that he had lost the keys."
+  },
+  {
+    "word": "advance",
+    "phonetic": "/ədˈvæns/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "前进",
+    "distractors": [
+      "撤退",
+      "停留",
+      "绕行"
+    ],
+    "mnemonic": "联想 in advance（提前），时间提前和位置前进都表示往前。",
+    "cloze": "The hikers could not _____ until the snow stopped falling."
+  },
+  {
+    "word": "advanced",
+    "phonetic": "/ədˈvænst/",
+    "pos": "adj.",
+    "syllables": 2,
+    "meaning": "高级的",
+    "distractors": [
+      "基础的",
+      "通用的",
+      "速成的"
+    ],
+    "mnemonic": "advance（前进）+ -ed（已……的）",
+    "cloze": "This _____ class is intended for fluent speakers."
+  },
+  {
+    "word": "advancement",
+    "phonetic": "/ədˈvænsmənt/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "进步",
+    "distractors": [
+      "停滞",
+      "倒退",
+      "变动"
+    ],
+    "mnemonic": "advance（前进）+ -ment（过程或结果）",
+    "cloze": "Scientific _____ depends on sharing and testing new ideas."
+  },
+  {
+    "word": "advice",
+    "phonetic": "/ədˈvaɪs/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "建议",
+    "distractors": [
+      "命令",
+      "批评",
+      "承诺"
+    ],
+    "mnemonic": "联想 advise（建议），名词 advice 以清辅音 /s/ 结尾。",
+    "cloze": "My teacher gave me useful _____ on preparing for the interview."
+  },
+  {
+    "word": "advisory",
+    "phonetic": "/ədˈvaɪzəri/",
+    "pos": "n.",
+    "syllables": 4,
+    "meaning": "公告；警示",
+    "distractors": [
+      "预案",
+      "处罚",
+      "申诉"
+    ],
+    "mnemonic": "advise（告知）+ -ory（相关的），联想面向公众的正式提醒。",
+    "cloze": "The city issued a travel _____ warning drivers about icy roads."
+  },
+  {
+    "word": "advocate",
+    "phonetic": "/ˈædvəkeɪt/",
+    "pos": "v.",
+    "syllables": 3,
+    "meaning": "倡导",
+    "distractors": [
+      "反对",
+      "搁置",
+      "否认"
+    ],
+    "mnemonic": "ad-（朝向）+ voc（声音），为某个主张发声。",
+    "cloze": "The group continues to _____ for safer bike lanes."
+  },
+  {
+    "word": "advocator",
+    "phonetic": "/ˈædvəkeɪtər/",
+    "pos": "n.",
+    "syllables": 4,
+    "meaning": "倡导者",
+    "distractors": [
+      "执行者",
+      "旁观者",
+      "反对者"
+    ],
+    "mnemonic": "advocate（倡导）+ -or（做事的人）；更常用的名词是 advocate。",
+    "cloze": "As an _____ for smaller classes, she pushed the district to hire more teachers."
+  },
+  {
+    "word": "affectionate",
+    "phonetic": "/əˈfekʃənət/",
+    "pos": "adj.",
+    "syllables": 4,
+    "meaning": "深情的",
+    "distractors": [
+      "客气的",
+      "害羞的",
+      "冷淡的"
+    ],
+    "mnemonic": "affection（喜爱）+ -ate（具有……的）",
+    "cloze": "He wrote an _____ letter telling his grandmother how much he missed her."
+  },
+  {
+    "word": "affirmation",
+    "phonetic": "/ˌæfərˈmeɪʃən/",
+    "pos": "n.",
+    "syllables": 4,
+    "meaning": "肯定；确认",
+    "distractors": [
+      "质疑",
+      "否认",
+      "保留"
+    ],
+    "mnemonic": "affirm（确认）+ -ation（行为或结果）",
+    "cloze": "Her public _____ of the plan reassured the staff that she still supported it."
+  },
+  {
+    "word": "affirm",
+    "phonetic": "/əˈfɜːrm/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "确认",
+    "distractors": [
+      "推翻",
+      "撤回",
+      "犹豫"
+    ],
+    "mnemonic": "af-（加强）+ firm（坚定），坚定地确认。",
+    "cloze": "The judge will _____ the earlier ruling if no error is found."
+  },
+  {
+    "word": "afford",
+    "phonetic": "/əˈfɔːrd/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "负担得起",
+    "distractors": [
+      "报销",
+      "预订",
+      "赊购"
+    ],
+    "mnemonic": "用 affordable（买得起的）反记 afford。",
+    "cloze": "We cannot _____ a new laptop on our current budget."
+  },
+  {
+    "word": "agency",
+    "phonetic": "/ˈeɪdʒənsi/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "机构",
+    "distractors": [
+      "分店",
+      "协会",
+      "办事员"
+    ],
+    "mnemonic": "agent（代理人）与 agency 同族，联想代办业务的机构。",
+    "cloze": "We booked the tour through a travel _____."
+  },
+  {
+    "word": "aggressive",
+    "phonetic": "/əˈɡresɪv/",
+    "pos": "adj.",
+    "syllables": 3,
+    "meaning": "好斗的",
+    "distractors": [
+      "果断的",
+      "急躁的",
+      "谨慎的"
+    ],
+    "mnemonic": "ag-（朝向）+ gress（迈步）+ -ive，咄咄逼人地逼近。",
+    "cloze": "The dog became _____ and bared its teeth when strangers approached."
+  },
+  {
+    "word": "album",
+    "phonetic": "/ˈælbəm/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "相册",
+    "distractors": [
+      "相框",
+      "底片",
+      "画册"
+    ],
+    "mnemonic": "alb（白），联想可贴照片的白页。",
+    "cloze": "We put our wedding photos in an _____."
+  },
+  {
+    "word": "alcohol",
+    "phonetic": "/ˈælkəhɔːl/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "酒精",
+    "distractors": [
+      "醋酸",
+      "汽油",
+      "洗涤剂"
+    ],
+    "mnemonic": "al- 源自阿拉伯语定冠词，整体记为酒精。",
+    "cloze": "The label says this drink contains no _____."
+  },
+  {
+    "word": "alert",
+    "phonetic": "/əˈlɜːrt/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "提醒；警告",
+    "distractors": [
+      "安抚",
+      "指示",
+      "打断"
+    ],
+    "mnemonic": "联想 alert（警觉的），提醒别人保持警觉。",
+    "cloze": "The alarm will _____ us to smoke in the building."
+  },
+  {
+    "word": "alter",
+    "phonetic": "/ˈɔːltər/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "改变",
+    "distractors": [
+      "复制",
+      "保留",
+      "恢复"
+    ],
+    "mnemonic": "alter（另一个），使事物变成另一个样子。",
+    "cloze": "The tailor can _____ the dress so that it fits better."
+  },
+  {
+    "word": "altitude",
+    "phonetic": "/ˈæltɪtuːd/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "海拔；高度",
+    "distractors": [
+      "纬度",
+      "坡度",
+      "深度"
+    ],
+    "mnemonic": "alt（高）+ -itude（状态或量）。",
+    "cloze": "Water boils at a lower temperature at high _____."
+  },
+  {
+    "word": "ambitious",
+    "phonetic": "/æmˈbɪʃəs/",
+    "pos": "adj.",
+    "syllables": 3,
+    "meaning": "有雄心的",
+    "distractors": [
+      "自负的",
+      "好胜的",
+      "务实的"
+    ],
+    "mnemonic": "ambition（抱负）+ -ous（具有……的）",
+    "cloze": "The _____ young engineer hopes to lead her own company one day."
+  },
+  {
+    "word": "analyze",
+    "phonetic": "/ˈænəlaɪz/",
+    "pos": "v.",
+    "syllables": 3,
+    "meaning": "分析",
+    "distractors": [
+      "归档",
+      "收集",
+      "复述"
+    ],
+    "mnemonic": "ana- + lyze（解开），把整体拆开来研究。",
+    "cloze": "We will _____ the survey results to see why sales fell."
+  },
+  {
+    "word": "ancient",
+    "phonetic": "/ˈeɪnʃənt/",
+    "pos": "adj.",
+    "syllables": 2,
+    "meaning": "古代的",
+    "distractors": [
+      "现代的",
+      "传统的",
+      "原始的"
+    ],
+    "mnemonic": "联想 ante-（在前），很早以前的属于古代。",
+    "cloze": "Archaeologists uncovered an _____ city beneath the sand."
+  },
+  {
+    "word": "announce",
+    "phonetic": "/əˈnaʊns/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "宣布",
+    "distractors": [
+      "暗示",
+      "推测",
+      "转述"
+    ],
+    "mnemonic": "an-（朝向）+ nounce（宣告），向大家公开说。",
+    "cloze": "The board will _____ the winner at noon tomorrow."
+  },
+  {
+    "word": "annual",
+    "phonetic": "/ˈænjuəl/",
+    "pos": "adj.",
+    "syllables": 3,
+    "meaning": "每年的",
+    "distractors": [
+      "每月的",
+      "每周的",
+      "每季的"
+    ],
+    "mnemonic": "annu（年）+ -al（形容词）。",
+    "cloze": "The club's _____ meeting takes place every January."
+  },
+  {
+    "word": "annually",
+    "phonetic": "/ˈænjuəli/",
+    "pos": "adv.",
+    "syllables": 4,
+    "meaning": "每年",
+    "distractors": [
+      "每隔两年",
+      "每季度",
+      "每半年"
+    ],
+    "mnemonic": "annual（每年的）+ -ly（副词）",
+    "cloze": "Membership fees are paid _____, once every twelve months."
+  },
+  {
+    "word": "anticipate",
+    "phonetic": "/ænˈtɪsɪpeɪt/",
+    "pos": "v.",
+    "syllables": 4,
+    "meaning": "预料",
+    "distractors": [
+      "回顾",
+      "确认",
+      "忽略"
+    ],
+    "mnemonic": "anti-（在前）+ cip（拿），提前在心里抓住未来的事。",
+    "cloze": "We _____ heavy traffic because of the holiday weekend."
+  },
+  {
+    "word": "antique",
+    "phonetic": "/ænˈtiːk/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "古董",
+    "distractors": [
+      "复制品",
+      "纪念品",
+      "消耗品"
+    ],
+    "mnemonic": "antiqu（古老），同族词 antiquity 指古代。",
+    "cloze": "The dealer said this clock is a genuine _____ from the 1800s."
+  },
+  {
+    "word": "apartment",
+    "phonetic": "/əˈpɑːrtmənt/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "公寓",
+    "distractors": [
+      "宿舍",
+      "车库",
+      "别墅"
+    ],
+    "mnemonic": "apart（分开）+ -ment，把一栋楼分成独立住处。",
+    "cloze": "She rents a small _____ on the third floor."
+  },
+  {
+    "word": "appeal",
+    "phonetic": "/əˈpiːl/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "吸引",
+    "distractors": [
+      "说服",
+      "打扰",
+      "激励"
+    ],
+    "mnemonic": "ap-（朝向）+ peal（源于呼唤），联想有吸引力的事物在召唤人。",
+    "cloze": "The large garden will _____ to families with small children."
+  },
+  {
+    "word": "appearance",
+    "phonetic": "/əˈpɪrəns/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "外表",
+    "distractors": [
+      "性格",
+      "经历",
+      "身份"
+    ],
+    "mnemonic": "appear（显现）+ -ance（状态），显露出来的样子。",
+    "cloze": "The two phones have a similar _____ but different features."
+  },
+  {
+    "word": "appetite",
+    "phonetic": "/ˈæpɪtaɪt/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "胃口",
+    "distractors": [
+      "消化",
+      "食量",
+      "饱腹感"
+    ],
+    "mnemonic": "ap-（朝向）+ petit（追求），联想想吃东西的欲望。",
+    "cloze": "The long walk gave me a good _____ for dinner."
+  },
+  {
+    "word": "applicant",
+    "phonetic": "/ˈæplɪkənt/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "申请人",
+    "distractors": [
+      "审核员",
+      "推荐人",
+      "面试官"
+    ],
+    "mnemonic": "apply（申请）+ -ant（做事的人）",
+    "cloze": "Each _____ must submit a résumé with the form."
+  },
+  {
+    "word": "application",
+    "phonetic": "/ˌæplɪˈkeɪʃən/",
+    "pos": "n.",
+    "syllables": 4,
+    "meaning": "申请",
+    "distractors": [
+      "录取",
+      "推荐",
+      "登记"
+    ],
+    "mnemonic": "apply（申请）+ -cation（动作或结果）",
+    "cloze": "Please submit your scholarship _____ before Friday."
+  },
+  {
+    "word": "apply",
+    "phonetic": "/əˈplaɪ/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "申请",
+    "distractors": [
+      "注册",
+      "续签",
+      "录取"
+    ],
+    "mnemonic": "ap-（朝向）+ ply（折、贴），联想把申请递向受理方。",
+    "cloze": "You must _____ for a visa before you travel."
+  },
+  {
+    "word": "appoint",
+    "phonetic": "/əˈpɔɪnt/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "任命",
+    "distractors": [
+      "提名",
+      "罢免",
+      "推荐"
+    ],
+    "mnemonic": "ap-（朝向）+ point（指），指明某人担任职位。",
+    "cloze": "The board will _____ a new director next week."
+  },
+  {
+    "word": "appointment",
+    "phonetic": "/əˈpɔɪntmənt/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "预约",
+    "distractors": [
+      "采访",
+      "转诊",
+      "排队"
+    ],
+    "mnemonic": "appoint（指定时间）+ -ment（结果）",
+    "cloze": "I have a dental _____ at nine tomorrow morning."
+  },
+  {
+    "word": "appreciate",
+    "phonetic": "/əˈpriːʃieɪt/",
+    "pos": "v.",
+    "syllables": 4,
+    "meaning": "感激",
+    "distractors": [
+      "称赞",
+      "回报",
+      "羡慕"
+    ],
+    "mnemonic": "ap-（朝向）+ preci（价值），认识到别人帮助的价值。",
+    "cloze": "I really _____ your help with the move."
+  },
+  {
+    "word": "appreciation",
+    "phonetic": "/əˌpriːʃiˈeɪʃən/",
+    "pos": "n.",
+    "syllables": 5,
+    "meaning": "感激",
+    "distractors": [
+      "谅解",
+      "同情",
+      "敬畏"
+    ],
+    "mnemonic": "appreciate（感激）+ -ion（状态）",
+    "cloze": "We sent her flowers to show our _____ for her help."
+  },
+  {
+    "word": "approach",
+    "phonetic": "/əˈproʊtʃ/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "靠近",
+    "distractors": [
+      "经过",
+      "远离",
+      "追赶"
+    ],
+    "mnemonic": "ap-（朝向）+ proach（与近有关），向近处移动。",
+    "cloze": "Please do not _____ the animals while they are feeding."
+  },
+  {
+    "word": "approve",
+    "phonetic": "/əˈpruːv/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "批准",
+    "distractors": [
+      "审查",
+      "驳回",
+      "公布"
+    ],
+    "mnemonic": "ap-（加强）+ prove（证明），检视后表示认可。",
+    "cloze": "Only the manager can _____ this expense request."
+  },
+  {
+    "word": "approval",
+    "phonetic": "/əˈpruːvəl/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "批准",
+    "distractors": [
+      "申请",
+      "复核",
+      "撤销"
+    ],
+    "mnemonic": "approve（批准）+ -al（行为或结果）",
+    "cloze": "Construction cannot begin without official _____."
+  },
+  {
+    "word": "approximately",
+    "phonetic": "/əˈprɑːksɪmətli/",
+    "pos": "adv.",
+    "syllables": 5,
+    "meaning": "大约",
+    "distractors": [
+      "恰好",
+      "至多",
+      "至少"
+    ],
+    "mnemonic": "approximate（近似的）+ -ly（副词）；proxim 表示近。",
+    "cloze": "The journey takes _____ two hours, depending on traffic."
+  },
+  {
+    "word": "architect",
+    "phonetic": "/ˈɑːrkɪtekt/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "建筑师",
+    "distractors": [
+      "承包商",
+      "测量员",
+      "室内设计师"
+    ],
+    "mnemonic": "archi-（主要）+ tect（建造者），负责建筑设计。",
+    "cloze": "An _____ designed the new library."
+  },
+  {
+    "word": "archive",
+    "phonetic": "/ˈɑːrkaɪv/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "档案库",
+    "distractors": [
+      "阅览室",
+      "展厅",
+      "办公室"
+    ],
+    "mnemonic": "联想 archival（档案的），用馆藏旧记录记住 archive。",
+    "cloze": "The original letters are kept in the university _____."
+  },
+  {
+    "word": "arrange",
+    "phonetic": "/əˈreɪndʒ/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "排列",
+    "distractors": [
+      "统计",
+      "替换",
+      "装饰"
+    ],
+    "mnemonic": "ar-（使）+ range（行列），使物品成行成列。",
+    "cloze": "Please _____ the books on the shelf in alphabetical order."
+  },
+  {
+    "word": "arrest",
+    "phonetic": "/əˈrest/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "逮捕",
+    "distractors": [
+      "传唤",
+      "审问",
+      "监视"
+    ],
+    "mnemonic": "ar-（使）+ rest（停），使嫌疑人停止行动。",
+    "cloze": "The police cannot _____ a suspect without a legal basis."
+  },
+  {
+    "word": "ashamed",
+    "phonetic": "/əˈʃeɪmd/",
+    "pos": "adj.",
+    "syllables": 2,
+    "meaning": "羞愧的",
+    "distractors": [
+      "害怕的",
+      "紧张的",
+      "内向的"
+    ],
+    "mnemonic": "a-（处于某状态）+ shame（羞耻）+ -ed。",
+    "cloze": "He felt _____ of himself for lying to his friend."
+  },
+  {
+    "word": "assemble",
+    "phonetic": "/əˈsembəl/",
+    "pos": "v.",
+    "syllables": 3,
+    "meaning": "组装",
+    "distractors": [
+      "拆卸",
+      "修补",
+      "打磨"
+    ],
+    "mnemonic": "as-（使）+ sembl（一起），把零件聚到一起。",
+    "cloze": "It took two hours to _____ the desk from its parts."
+  },
+  {
+    "word": "assembly",
+    "phonetic": "/əˈsembli/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "装配",
+    "distractors": [
+      "拆解",
+      "检验",
+      "包装"
+    ],
+    "mnemonic": "assemble（组装）的名词形式。",
+    "cloze": "The toy requires some _____ before children can play with it."
+  },
+  {
+    "word": "asset",
+    "phonetic": "/ˈæset/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "资产",
+    "distractors": [
+      "负债",
+      "开支",
+      "收入"
+    ],
+    "mnemonic": "联想 assets and liabilities（资产与负债），asset 是有价值的所有物。",
+    "cloze": "The building is the company's most valuable _____."
+  },
+  {
+    "word": "assign",
+    "phonetic": "/əˈsaɪn/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "分配",
+    "distractors": [
+      "评估",
+      "征集",
+      "撤销"
+    ],
+    "mnemonic": "as-（朝向）+ sign（标记），标明任务归谁。",
+    "cloze": "The manager will _____ each volunteer a task."
+  },
+  {
+    "word": "assignment",
+    "phonetic": "/əˈsaɪnmənt/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "作业",
+    "distractors": [
+      "选修课",
+      "测验",
+      "评分表"
+    ],
+    "mnemonic": "assign（布置）+ -ment（结果），布置下来的任务。",
+    "cloze": "Our history _____ is due on Monday."
+  },
+  {
+    "word": "associate",
+    "phonetic": "/əˈsoʊʃieɪt/",
+    "pos": "v.",
+    "syllables": 4,
+    "meaning": "联系起来",
+    "distractors": [
+      "区分",
+      "替换",
+      "证实"
+    ],
+    "mnemonic": "as-（朝向）+ soci（伙伴），把两件事看作相伴。",
+    "cloze": "Many people _____ the smell of cinnamon with winter holidays."
+  },
+  {
+    "word": "assume",
+    "phonetic": "/əˈsuːm/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "假定",
+    "distractors": [
+      "核实",
+      "否认",
+      "推翻"
+    ],
+    "mnemonic": "as-（朝向）+ sume（取），先取一个判断当作前提。",
+    "cloze": "Don't _____ the store is open without checking its hours."
+  },
+  {
+    "word": "assumption",
+    "phonetic": "/əˈsʌmpʃən/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "假设",
+    "distractors": [
+      "证据",
+      "结论",
+      "反例"
+    ],
+    "mnemonic": "assume（假定）的名词，词干变为 assumpt-。",
+    "cloze": "The calculation is based on the _____ that prices will stay the same."
+  },
+  {
+    "word": "astonish",
+    "phonetic": "/əˈstɑːnɪʃ/",
+    "pos": "v.",
+    "syllables": 3,
+    "meaning": "使惊讶",
+    "distractors": [
+      "使困惑",
+      "使安心",
+      "使为难"
+    ],
+    "mnemonic": "联想 astonishment（惊讶），-ish 是此处动词词尾。",
+    "cloze": "The magician's final trick will _____ even the adults in the room."
+  },
+  {
+    "word": "atmosphere",
+    "phonetic": "/ˈætməsfɪr/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "气氛",
+    "distractors": [
+      "温度",
+      "光线",
+      "布局"
+    ],
+    "mnemonic": "atmo-（气）+ sphere（球体），从大气引申到周围气氛。",
+    "cloze": "Soft lighting creates a relaxed _____ in the café."
+  },
+  {
+    "word": "attempt",
+    "phonetic": "/əˈtempt/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "尝试",
+    "distractors": [
+      "放弃",
+      "避免",
+      "推迟"
+    ],
+    "mnemonic": "at-（朝向）+ tempt（尝试、试探）。",
+    "cloze": "Few climbers _____ the north route in winter."
+  },
+  {
+    "word": "automatic",
+    "phonetic": "/ˌɔːtəˈmætɪk/",
+    "pos": "adj.",
+    "syllables": 4,
+    "meaning": "自动的",
+    "distractors": [
+      "手动的",
+      "远程的",
+      "定时的"
+    ],
+    "mnemonic": "auto-（自己）+ -matic，联想自行运行的装置。",
+    "cloze": "The _____ doors open as soon as someone approaches."
+  },
+  {
+    "word": "available",
+    "phonetic": "/əˈveɪləbəl/",
+    "pos": "adj.",
+    "syllables": 4,
+    "meaning": "可获得的",
+    "distractors": [
+      "已预订的",
+      "已售罄的",
+      "已停用的"
+    ],
+    "mnemonic": "avail（有用）+ -able（可……的），能取来使用。",
+    "cloze": "Tickets are still _____ for Friday's concert."
+  },
+  {
+    "word": "avail",
+    "phonetic": "/əˈveɪl/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "有帮助",
+    "distractors": [
+      "造成阻碍",
+      "拖延",
+      "取代"
+    ],
+    "mnemonic": "a- + vail（有价值），联想 of no avail（毫无用处）。",
+    "cloze": "Complaints alone will _____ us little unless we propose a solution."
+  },
+  {
+    "word": "average",
+    "phonetic": "/ˈævərɪdʒ/",
+    "pos": "adj.",
+    "syllables": 3,
+    "meaning": "普通的",
+    "distractors": [
+      "优秀的",
+      "罕见的",
+      "典型的"
+    ],
+    "mnemonic": "联想 average score（平均分），处于平均水平即普通。",
+    "cloze": "An _____ runner could finish this easy route without special training."
+  },
+  {
+    "word": "aviation",
+    "phonetic": "/ˌeɪviˈeɪʃən/",
+    "pos": "n.",
+    "syllables": 4,
+    "meaning": "航空",
+    "distractors": [
+      "航海",
+      "铁路运输",
+      "气象"
+    ],
+    "mnemonic": "avi（鸟）+ -ation（活动），像鸟一样飞行。",
+    "cloze": "She chose a career in _____ and trained to become a pilot."
+  },
+  {
+    "word": "aviate",
+    "phonetic": "/ˈeɪvieɪt/",
+    "pos": "v.",
+    "syllables": 3,
+    "meaning": "驾驶飞机",
+    "distractors": [
+      "操作潜艇",
+      "修理发动机",
+      "指挥塔台"
+    ],
+    "mnemonic": "avi（鸟）+ -ate（动词），联想操纵飞机飞行。",
+    "cloze": "Trainees learn to _____ safely before flying without an instructor."
+  },
+  {
+    "word": "avoid",
+    "phonetic": "/əˈvɔɪd/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "避免",
+    "distractors": [
+      "承受",
+      "接受",
+      "弥补"
+    ],
+    "mnemonic": "联想 void（空的），绕开某物、不给它留下机会。",
+    "cloze": "Take the side streets to _____ heavy traffic."
+  },
+  {
+    "word": "award",
+    "phonetic": "/əˈwɔːrd/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "授予",
+    "distractors": [
+      "提名",
+      "撤销",
+      "申请"
+    ],
+    "mnemonic": "联想 award ceremony（颁奖典礼），award 作动词表示授予。",
+    "cloze": "The judges will _____ a medal to the winner."
+  },
+  {
+    "word": "awareness",
+    "phonetic": "/əˈwernəs/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "意识",
+    "distractors": [
+      "警惕",
+      "关注",
+      "记忆"
+    ],
+    "mnemonic": "aware（意识到的）+ -ness（状态）",
+    "cloze": "The campaign raises _____ of the dangers of texting while driving."
+  },
+  {
+    "word": "background",
+    "phonetic": "/ˈbækɡraʊnd/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "背景",
+    "distractors": [
+      "前景",
+      "边框",
+      "焦点"
+    ],
+    "mnemonic": "back（后面）+ ground（底面），画面后方是背景。",
+    "cloze": "A snowy mountain can be seen in the _____ of the photo."
+  },
+  {
+    "word": "backward",
+    "phonetic": "/ˈbækwərd/",
+    "pos": "adv.",
+    "syllables": 2,
+    "meaning": "向后",
+    "distractors": [
+      "向前",
+      "向下",
+      "向旁边"
+    ],
+    "mnemonic": "back（后）+ -ward（朝……方向）",
+    "cloze": "She took a step _____ to make room for the stroller."
+  },
+  {
+    "word": "ban",
+    "phonetic": "/bæn/",
+    "pos": "v.",
+    "syllables": 1,
+    "meaning": "禁止",
+    "distractors": [
+      "限制",
+      "建议",
+      "允许"
+    ],
+    "mnemonic": "联想词族 ban（禁令）与 banned（被禁止的）。",
+    "cloze": "The school plans to _____ phones during exams."
+  },
+  {
+    "word": "bankrupt",
+    "phonetic": "/ˈbæŋkrʌpt/",
+    "pos": "adj.",
+    "syllables": 2,
+    "meaning": "破产的",
+    "distractors": [
+      "亏损的",
+      "负债的",
+      "停业的"
+    ],
+    "mnemonic": "bank（银行）+ rupt（破裂），联想财务彻底崩溃。",
+    "cloze": "The company went _____ after it could no longer pay its creditors."
+  },
+  {
+    "word": "bargain",
+    "phonetic": "/ˈbɑːrɡən/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "划算的交易",
+    "distractors": [
+      "退款",
+      "分期付款",
+      "附加费"
+    ],
+    "mnemonic": "借搭配 a real bargain 记“捡了个便宜”。",
+    "cloze": "At only ten dollars, this almost-new jacket is a real _____."
+  },
+  {
+    "word": "battle",
+    "phonetic": "/ˈbætəl/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "战役",
+    "distractors": [
+      "停战",
+      "巡逻",
+      "撤退"
+    ],
+    "mnemonic": "联想 battlefield（战场），抓住 battle（战役）。",
+    "cloze": "The museum explains how the decisive _____ was fought."
+  },
+  {
+    "word": "behave",
+    "phonetic": "/bɪˈheɪv/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "举止得当",
+    "distractors": [
+      "服从",
+      "道歉",
+      "忍耐"
+    ],
+    "mnemonic": "behave 与 behavior（行为）同族，联想举止得体。",
+    "cloze": "The teacher reminded the class to _____ during the museum visit."
+  },
+  {
+    "word": "beneficial",
+    "phonetic": "/ˌbenəˈfɪʃəl/",
+    "pos": "adj.",
+    "syllables": 4,
+    "meaning": "有益的",
+    "distractors": [
+      "必要的",
+      "有害的",
+      "无关的"
+    ],
+    "mnemonic": "bene-（好）+ fic（做）+ -ial（形容词）。",
+    "cloze": "Regular exercise is _____ to heart health."
+  },
+  {
+    "word": "benefit",
+    "phonetic": "/ˈbenəfɪt/",
+    "pos": "v.",
+    "syllables": 3,
+    "meaning": "使受益",
+    "distractors": [
+      "补偿",
+      "奖励",
+      "资助"
+    ],
+    "mnemonic": "bene-（好）+ fit（源于做），带来好处。",
+    "cloze": "The new bus route will _____ students who live far from campus."
+  },
+  {
+    "word": "bid",
+    "phonetic": "/bɪd/",
+    "pos": "v.",
+    "syllables": 1,
+    "meaning": "出价",
+    "distractors": [
+      "估价",
+      "还价",
+      "成交"
+    ],
+    "mnemonic": "联想 bidding（竞价），bid 指报出一个价。",
+    "cloze": "How much would you _____ for that painting at auction?"
+  },
+  {
+    "word": "blame",
+    "phonetic": "/bleɪm/",
+    "pos": "v.",
+    "syllables": 1,
+    "meaning": "责怪",
+    "distractors": [
+      "原谅",
+      "安慰",
+      "提醒"
+    ],
+    "mnemonic": "联想 blameless（无过错的），-less 表示没有。",
+    "cloze": "Don't _____ the driver for a delay caused by traffic."
+  },
+  {
+    "word": "bless",
+    "phonetic": "/bles/",
+    "pos": "v.",
+    "syllables": 1,
+    "meaning": "祝福",
+    "distractors": [
+      "道谢",
+      "夸奖",
+      "祈求"
+    ],
+    "mnemonic": "联想 blessing（祝福），-ing 接在动词后。",
+    "cloze": "The priest will _____ the couple at the end of the service."
+  },
+  {
+    "word": "block",
+    "phonetic": "/blɑːk/",
+    "pos": "v.",
+    "syllables": 1,
+    "meaning": "堵住",
+    "distractors": [
+      "疏通",
+      "绕过",
+      "压缩"
+    ],
+    "mnemonic": "block（块），一块东西横在路上就会堵住通道。",
+    "cloze": "Fallen trees could _____ the road after the storm."
+  },
+  {
+    "word": "bogus",
+    "phonetic": "/ˈboʊɡəs/",
+    "pos": "adj.",
+    "syllables": 2,
+    "meaning": "假冒的",
+    "distractors": [
+      "过期的",
+      "无效的",
+      "临时的"
+    ],
+    "mnemonic": "整体联想 bogus ID（假证件），这个词没有实用的词缀拆法。",
+    "cloze": "The ticket seller used a _____ website that looked like the official one."
+  },
+  {
+    "word": "boost",
+    "phonetic": "/buːst/",
+    "pos": "v.",
+    "syllables": 1,
+    "meaning": "提高；促进",
+    "distractors": [
+      "维持",
+      "降低",
+      "转移"
+    ],
+    "mnemonic": "联想 booster（助推器），-er 表示工具。",
+    "cloze": "The new campaign aims to _____ sales over the summer."
+  },
+  {
+    "word": "bother",
+    "phonetic": "/ˈbɑːðər/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "打扰",
+    "distractors": [
+      "提醒",
+      "招待",
+      "安慰"
+    ],
+    "mnemonic": "联想 bothersome（烦人的），-some 表示具有某种性质。",
+    "cloze": "Please don't _____ him while he is taking the exam."
+  },
+  {
+    "word": "broad",
+    "phonetic": "/brɔːd/",
+    "pos": "adj.",
+    "syllables": 1,
+    "meaning": "广泛的",
+    "distractors": [
+      "狭窄的",
+      "均匀的",
+      "精确的"
+    ],
+    "mnemonic": "联想 broaden（拓宽），-en 表示使变得。",
+    "cloze": "The course offers a _____ overview of modern history."
+  },
+  {
+    "word": "budget",
+    "phonetic": "/ˈbʌdʒɪt/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "预算",
+    "distractors": [
+      "余额",
+      "利润",
+      "报价"
+    ],
+    "mnemonic": "联想 budgeting（编预算），提前计划能花多少钱。",
+    "cloze": "Our travel _____ is five hundred dollars for the whole trip."
+  },
+  {
+    "word": "burden",
+    "phonetic": "/ˈbɜːrdən/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "负担",
+    "distractors": [
+      "责任",
+      "借款",
+      "罚金"
+    ],
+    "mnemonic": "联想 burdensome（繁重的），-some 表示具有某种性质。",
+    "cloze": "High rent places a heavy financial _____ on students."
+  },
+  {
+    "word": "bureau",
+    "phonetic": "/ˈbjʊroʊ/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "局；办事机构",
+    "distractors": [
+      "协会",
+      "档案室",
+      "总部"
+    ],
+    "mnemonic": "用搭配 weather bureau（气象局）整体记 bureau。",
+    "cloze": "The weather _____ issued a warning for coastal areas."
+  },
+  {
+    "word": "calculate",
+    "phonetic": "/ˈkælkjəleɪt/",
+    "pos": "v.",
+    "syllables": 3,
+    "meaning": "计算",
+    "distractors": [
+      "核对",
+      "记录",
+      "分类"
+    ],
+    "mnemonic": "calcul（小石子）+ -ate（动词），联想古时用石子计数。",
+    "cloze": "Use the formula to _____ the area of the triangle."
+  },
+  {
+    "word": "campaign",
+    "phonetic": "/kæmˈpeɪn/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "宣传活动",
+    "distractors": [
+      "问卷调查",
+      "颁奖仪式",
+      "新闻发布会"
+    ],
+    "mnemonic": "camp（田野）帮助联想战地行动，再引申到有组织的活动。",
+    "cloze": "The city launched a _____ to encourage recycling."
+  },
+  {
+    "word": "cancel",
+    "phonetic": "/ˈkænsəl/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "取消",
+    "distractors": [
+      "推迟",
+      "改期",
+      "转让"
+    ],
+    "mnemonic": "联想 cancellation（取消），-ation 表动作或结果。",
+    "cloze": "We may have to _____ the picnic if it rains all day."
+  },
+  {
+    "word": "candidate",
+    "phonetic": "/ˈkændɪdət/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "候选人",
+    "distractors": [
+      "选民",
+      "提名人",
+      "工作人员"
+    ],
+    "mnemonic": "candid（白），联想古罗马竞选者穿白袍。",
+    "cloze": "Each _____ for mayor answered questions at the debate."
+  },
+  {
+    "word": "canteen",
+    "phonetic": "/kænˈtiːn/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "食堂",
+    "distractors": [
+      "茶水间",
+      "仓库",
+      "休息室"
+    ],
+    "mnemonic": "用 school canteen（学校食堂）整体记忆。",
+    "cloze": "Most students eat lunch in the school _____."
+  },
+  {
+    "word": "capable",
+    "phonetic": "/ˈkeɪpəbəl/",
+    "pos": "adj.",
+    "syllables": 3,
+    "meaning": "有能力的",
+    "distractors": [
+      "熟练的",
+      "愿意的",
+      "有资格的"
+    ],
+    "mnemonic": "cap（能容纳或抓住）+ -able（能够……的）。",
+    "cloze": "She is fully _____ of managing the project by herself."
+  },
+  {
+    "word": "caregiver",
+    "phonetic": "/ˈkerɡɪvər/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "照料者",
+    "distractors": [
+      "探访者",
+      "志愿者",
+      "咨询师"
+    ],
+    "mnemonic": "care（照护）+ giver（给予者）。",
+    "cloze": "After the stroke, her daughter became her main _____."
+  },
+  {
+    "word": "careless",
+    "phonetic": "/ˈkerləs/",
+    "pos": "adj.",
+    "syllables": 2,
+    "meaning": "粗心的",
+    "distractors": [
+      "健忘的",
+      "暴躁的",
+      "无礼的"
+    ],
+    "mnemonic": "care（用心）+ -less（缺少……的）。",
+    "cloze": "One _____ mistake cost her several points on the test."
+  },
+  {
+    "word": "casual",
+    "phonetic": "/ˈkæʒuəl/",
+    "pos": "adj.",
+    "syllables": 3,
+    "meaning": "非正式的",
+    "distractors": [
+      "正式的",
+      "朴素的",
+      "时髦的"
+    ],
+    "mnemonic": "联想 casually（随意地），-ly 把形容词变为副词。",
+    "cloze": "Jeans and sneakers are fine because the dress code is _____."
+  },
+  {
+    "word": "catalogue",
+    "phonetic": "/ˈkætəlɔːɡ/",
+    "pos": "v.",
+    "syllables": 3,
+    "meaning": "编入目录",
+    "distractors": [
+      "借出",
+      "收藏",
+      "展出"
+    ],
+    "mnemonic": "cata-（逐项）+ log（记述），逐项登记入目录。",
+    "cloze": "The librarians will _____ the new books before lending them out."
+  },
+  {
+    "word": "caution",
+    "phonetic": "/ˈkɔːʃən/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "谨慎",
+    "distractors": [
+      "恐惧",
+      "犹豫",
+      "慌乱"
+    ],
+    "mnemonic": "caut（小心）+ -ion（行为或状态）。",
+    "cloze": "Drive with _____ when the roads are icy."
+  },
+  {
+    "word": "cautious",
+    "phonetic": "/ˈkɔːʃəs/",
+    "pos": "adj.",
+    "syllables": 2,
+    "meaning": "谨慎的",
+    "distractors": [
+      "果断的",
+      "胆怯的",
+      "多疑的"
+    ],
+    "mnemonic": "caut（小心）+ -ious（具有……性质的）。",
+    "cloze": "Be _____ about opening links from unknown senders."
+  },
+  {
+    "word": "ceremony",
+    "phonetic": "/ˈserəmoʊni/",
+    "pos": "n.",
+    "syllables": 4,
+    "meaning": "典礼",
+    "distractors": [
+      "会议",
+      "展览",
+      "演练"
+    ],
+    "mnemonic": "联想 ceremonial（仪式性的），-ial 是形容词后缀。",
+    "cloze": "Families watched the students receive their diplomas at the graduation _____."
+  },
+  {
+    "word": "challenge",
+    "phonetic": "/ˈtʃælɪndʒ/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "挑战；难题",
+    "distractors": [
+      "优势",
+      "目标",
+      "奖励"
+    ],
+    "mnemonic": "联想 challenging（有挑战性的），-ing 说明事物令人感到吃力。",
+    "cloze": "Finishing the report in one day will be a real _____."
+  },
+  {
+    "word": "chap",
+    "phonetic": "/tʃæp/",
+    "pos": "n.",
+    "syllables": 1,
+    "meaning": "小伙子；家伙",
+    "distractors": [
+      "孩童",
+      "长辈",
+      "陌生人"
+    ],
+    "mnemonic": "用英式口语 a friendly chap 记“一个友善的家伙”。",
+    "cloze": "He's a friendly _____ who always says hello to the neighbors."
+  },
+  {
+    "word": "character",
+    "phonetic": "/ˈkærəktər/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "角色",
+    "distractors": [
+      "作者",
+      "叙述方式",
+      "情节"
+    ],
+    "mnemonic": "charact（刻印），联想小说人物有独特的性格印记。",
+    "cloze": "The main _____ in the novel is a young detective."
+  },
+  {
+    "word": "characterize",
+    "phonetic": "/ˈkærəktəraɪz/",
+    "pos": "v.",
+    "syllables": 4,
+    "meaning": "成为……的特征",
+    "distractors": [
+      "掩盖",
+      "改变",
+      "模仿"
+    ],
+    "mnemonic": "character（特点）+ -ize（动词）。",
+    "cloze": "Bold colors and simple lines _____ her paintings."
+  },
+  {
+    "word": "charity",
+    "phonetic": "/ˈtʃærəti/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "慈善",
+    "distractors": [
+      "补贴",
+      "投资",
+      "贷款"
+    ],
+    "mnemonic": "联想 charitable（慈善的），-able 帮助识别同族词。",
+    "cloze": "The concert raised money for a local _____."
+  },
+  {
+    "word": "cheek",
+    "phonetic": "/tʃiːk/",
+    "pos": "n.",
+    "syllables": 1,
+    "meaning": "脸颊",
+    "distractors": [
+      "下巴",
+      "额头",
+      "太阳穴"
+    ],
+    "mnemonic": "联想 cheekbone（颧骨），bone 是骨头，cheek 是脸颊。",
+    "cloze": "A tear rolled down her _____."
+  },
+  {
+    "word": "chef",
+    "phonetic": "/ʃef/",
+    "pos": "n.",
+    "syllables": 1,
+    "meaning": "厨师",
+    "distractors": [
+      "服务员",
+      "店长",
+      "营养师"
+    ],
+    "mnemonic": "借自法语，同 chief（首领）有历史关联，联想主厨。",
+    "cloze": "The _____ prepared a special soup for every guest."
+  },
+  {
+    "word": "chemical",
+    "phonetic": "/ˈkemɪkəl/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "化学品",
+    "distractors": [
+      "试管",
+      "实验记录",
+      "测量仪"
+    ],
+    "mnemonic": "chem（化学）+ -ical（相关的）；形容词也可作名词。",
+    "cloze": "Wear gloves when handling this corrosive _____."
+  },
+  {
+    "word": "choke",
+    "phonetic": "/tʃoʊk/",
+    "pos": "v.",
+    "syllables": 1,
+    "meaning": "使窒息",
+    "distractors": [
+      "使脱水",
+      "使过敏",
+      "使眩晕"
+    ],
+    "mnemonic": "联想 choke on food（被食物噎住），体会气道受阻。",
+    "cloze": "Thick smoke can _____ anyone trapped inside the room."
+  },
+  {
+    "word": "circumstance",
+    "phonetic": "/ˈsɜːrkəmstæns/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "情形；境遇",
+    "distractors": [
+      "后果",
+      "原因",
+      "假设"
+    ],
+    "mnemonic": "circum-（周围）+ stance（站立），环绕所处位置的情形。",
+    "cloze": "One unusual _____ made the return possible: the last train was delayed."
+  },
+  {
+    "word": "cite",
+    "phonetic": "/saɪt/",
+    "pos": "v.",
+    "syllables": 1,
+    "meaning": "引用",
+    "distractors": [
+      "改写",
+      "批评",
+      "总结"
+    ],
+    "mnemonic": "联想 citation（引文），-ation 表动作或结果。",
+    "cloze": "Remember to _____ your sources when writing the essay."
+  },
+  {
+    "word": "citizen",
+    "phonetic": "/ˈsɪtɪzən/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "公民",
+    "distractors": [
+      "居民",
+      "游客",
+      "移民"
+    ],
+    "mnemonic": "联想 city（城市），历史上可从城镇成员理解。",
+    "cloze": "As a _____ of Canada, she can apply for a Canadian passport."
+  },
+  {
+    "word": "civilian",
+    "phonetic": "/səˈvɪliən/",
+    "pos": "n.",
+    "syllables": 4,
+    "meaning": "平民",
+    "distractors": [
+      "士兵",
+      "军官",
+      "退伍军人"
+    ],
+    "mnemonic": "civil（民事的）+ -ian（人）。",
+    "cloze": "A _____ who had never served in the army witnessed the accident."
+  },
+  {
+    "word": "civilized",
+    "phonetic": "/ˈsɪvəlaɪzd/",
+    "pos": "adj.",
+    "syllables": 3,
+    "meaning": "文明的",
+    "distractors": [
+      "守旧的",
+      "繁华的",
+      "富裕的"
+    ],
+    "mnemonic": "civilize（使文明）+ -ed（形容词）。",
+    "cloze": "They had a _____ discussion without insults or shouting."
+  },
+  {
+    "word": "classify",
+    "phonetic": "/ˈklæsɪfaɪ/",
+    "pos": "v.",
+    "syllables": 3,
+    "meaning": "分类",
+    "distractors": [
+      "排序",
+      "命名",
+      "计数"
+    ],
+    "mnemonic": "class（类别）+ -ify（使成为或归入）。",
+    "cloze": "Scientists _____ these animals according to shared features."
+  },
+  {
+    "word": "classification",
+    "phonetic": "/ˌklæsɪfɪˈkeɪʃən/",
+    "pos": "n.",
+    "syllables": 5,
+    "meaning": "分类",
+    "distractors": [
+      "编号",
+      "评估",
+      "登记"
+    ],
+    "mnemonic": "classify（分类）+ -cation（过程或结果）。",
+    "cloze": "The _____ of books by subject makes the collection easier to browse."
+  },
+  {
+    "word": "client",
+    "phonetic": "/ˈklaɪənt/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "客户",
+    "distractors": [
+      "代理人",
+      "雇员",
+      "供应商"
+    ],
+    "mnemonic": "联想 clientele（客户群），client 是其中的一位。",
+    "cloze": "The lawyer met with her _____ to discuss the case."
+  },
+  {
+    "word": "clinic",
+    "phonetic": "/ˈklɪnɪk/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "诊所",
+    "distractors": [
+      "药房",
+      "病房",
+      "急救车"
+    ],
+    "mnemonic": "clin（斜靠、床）+ -ic，联想床边诊治发展成门诊场所。",
+    "cloze": "I went to a local _____ to have the doctor check my cough."
+  },
+  {
+    "word": "clumsy",
+    "phonetic": "/ˈklʌmzi/",
+    "pos": "adj.",
+    "syllables": 2,
+    "meaning": "笨拙的",
+    "distractors": [
+      "敏捷的",
+      "健忘的",
+      "慌张的"
+    ],
+    "mnemonic": "联想 clumsiness（笨拙），-ness 把形容词变成名词。",
+    "cloze": "He felt _____ when he dropped two plates while setting the table."
+  },
+  {
+    "word": "coach",
+    "phonetic": "/koʊtʃ/",
+    "pos": "n.",
+    "syllables": 1,
+    "meaning": "教练",
+    "distractors": [
+      "裁判",
+      "队长",
+      "领队"
+    ],
+    "mnemonic": "联想 coaching（指导训练），coach 指做这件事的人。",
+    "cloze": "The basketball _____ taught the team a new defensive drill."
+  },
+  {
+    "word": "colleague",
+    "phonetic": "/ˈkɑːliːɡ/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "同事",
+    "distractors": [
+      "同学",
+      "导师",
+      "上司"
+    ],
+    "mnemonic": "col-（共同）+ league（联想结成一组），一起工作的人。",
+    "cloze": "I asked a _____ at the office to cover my shift."
+  },
+  {
+    "word": "collision",
+    "phonetic": "/kəˈlɪʒən/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "碰撞",
+    "distractors": [
+      "摩擦",
+      "侧翻",
+      "堵塞"
+    ],
+    "mnemonic": "col-（一起）+ lis（撞击）+ -ion（结果）。",
+    "cloze": "The _____ between the two cars blocked traffic for an hour."
+  },
+  {
+    "word": "combine",
+    "phonetic": "/kəmˈbaɪn/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "混合；结合",
+    "distractors": [
+      "分离",
+      "过滤",
+      "稀释"
+    ],
+    "mnemonic": "com-（一起）+ bine（二、成对），把东西放到一起。",
+    "cloze": "Use a large bowl to _____ the flour and sugar."
+  },
+  {
+    "word": "comment",
+    "phonetic": "/ˈkɑːment/",
+    "pos": "n.",
+    "syllables": 2,
+    "meaning": "评论",
+    "distractors": [
+      "摘要",
+      "标题",
+      "说明书"
+    ],
+    "mnemonic": "联想 commentary（评论），词尾扩展后仍保留“评说”含义。",
+    "cloze": "She left a _____ under the video explaining why she liked it."
+  },
+  {
+    "word": "commit",
+    "phonetic": "/kəˈmɪt/",
+    "pos": "v.",
+    "syllables": 2,
+    "meaning": "犯（罪）",
+    "distractors": [
+      "举报",
+      "预防",
+      "调查"
+    ],
+    "mnemonic": "com-（加强）+ mit（送出），在 commit a crime 中表示做出犯罪行为。",
+    "cloze": "Someone who uses a stolen card may _____ a crime."
+  },
+  {
+    "word": "commitment",
+    "phonetic": "/kəˈmɪtmənt/",
+    "pos": "n.",
+    "syllables": 3,
+    "meaning": "承诺",
+    "distractors": [
+      "意向",
+      "建议",
+      "请求"
+    ],
+    "mnemonic": "commit（承诺）+ -ment（行为或结果）。",
+    "cloze": "The company made a _____ to reduce its emissions by half."
+  }
+]
