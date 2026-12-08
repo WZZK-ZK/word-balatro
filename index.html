@@ -7,6 +7,18 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
   <style>
+    button,
+    [role="button"],
+    [onclick],
+    .word-card {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .backdrop-blur-md {
+      -webkit-backdrop-filter: blur(12px);
+    }
+
     :root {
       --neon-cyan: #00f3ff;
       --neon-pink: #ff0055;
@@ -859,22 +871,6 @@
         </button>
         <button id="lobby-tab-challenge" onclick="switchLobbyMode('challenge')" class="py-2.5 px-3 rounded-2xl font-black text-xs bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-amber-400/50 transition cursor-pointer">
           👑 大佬无尽词汇挑战
-        </button>
-      </div>
-
-      <!-- PANEL T: FREE TRIAL MODE -->
-      <div id="lobby-panel-trial" class="hidden space-y-4">
-        <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-950/60 via-[#0d1f26] to-cyan-950/50 border-2 border-emerald-400/70 space-y-2.5">
-          <div class="flex items-center gap-3">
-            <span class="text-4xl">⚡</span>
-            <div>
-              <h4 class="font-arcade text-lg sm:text-xl font-black text-emerald-300">TRIAL MODE · 试玩模式</h4>
-              <p class="text-xs text-slate-300 mt-0.5">即点即玩，体验霓虹词场出牌与连击节奏；如需背诵考纲词汇或导入生词本，可随时切换至【完整词书计划】。</p>
-            </div>
-          </div>
-        </div>
-        <button onclick="launchTrialSession()" class="font-arcade w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg tracking-wider shadow-[0_0_30px_rgba(0,255,102,0.4)] transition cursor-pointer">
-          ⚡ PLAY TRIAL · 开始试玩
         </button>
       </div>
 
