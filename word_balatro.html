@@ -1100,839 +1100,356 @@
     // =========================================================================
     // 1. MULTI-TIER VOCABULARY BOOKS (小学/初中/高考/四级/六级/考研/雅思/托福/GRE/商务)
     // =========================================================================
-    // Multi-Mirror Cloud Open-Source Dictionary Sources (Auto-fallback for fast loading)
+    // Priority 1: Your own self-hosted ./decks/{bookId}.json in GitHub repo
+    // Priority 2: Fallback open-source CDN mirrors for decks not yet generated locally
+    const LOCAL_DECK_BASE = "./decks/";
     const CLOUD_DECK_MIRRORS = [
       "https://cdn.jsdelivr.net/gh/KyleBing/english-vocabulary@master/json/",
       "https://fastly.jsdelivr.net/gh/KyleBing/english-vocabulary@master/json/",
       "https://raw.githubusercontent.com/KyleBing/english-vocabulary/master/json/"
     ];
 
-    const CLOUD_DECK_FILES = {
-      middle: { file: "1-%E5%88%9D%E4%B8%AD-%E9%A1%BA%E5%BA%8F.json", estSize: "180 KB", estWords: 1600 },
-      gaokao: { file: "2-%E9%AB%98%E4%B8%AD-%E9%A1%BA%E5%BA%8F.json", estSize: "340 KB", estWords: 3500 },
-      cet4: { file: "3-%E5%9B%9B%E7%BA%A7-%E9%A1%BA%E5%BA%8F.json", estSize: "380 KB", estWords: 3800 },
-      cet6: { file: "4-%E5%85%AD%E7%BA%A7-%E9%A1%BA%E5%BA%8F.json", estSize: "260 KB", estWords: 2100 },
-      kaoyan: { file: "5-%E8%80%83%E7%A0%94-%E9%A1%BA%E5%BA%8F.json", estSize: "450 KB", estWords: 4500 },
-      toefl: { file: "6-%E6%89%98%E7%A6%8F-%E9%A1%BA%E5%BA%8F.json", estSize: "420 KB", estWords: 4200 },
-      ielts: { file: "6-%E6%89%98%E7%A6%8F-%E9%A1%BA%E5%BA%8F.json", estSize: "420 KB", estWords: 4200 },
-      gre: { file: "7-SAT-%E9%A1%BA%E5%BA%8F.json", estSize: "390 KB", estWords: 3600 }
+    const CLOUD_DECK_SOURCES = {
+      middle:  { file: "1-初中-顺序.json", sizeLabel: "210 KB" },
+      gaokao:  { file: "2-高中-顺序.json", sizeLabel: "380 KB" },
+      cet4:    { file: "3-CET4-顺序.json", sizeLabel: "420 KB" },
+      cet6:    { file: "4-CET6-顺序.json", sizeLabel: "310 KB" },
+      kaoyan:  { file: "5-考研-顺序.json", sizeLabel: "540 KB" },
+      toefl:   { file: "6-托福-顺序.json", sizeLabel: "680 KB" },
+      ielts:   { file: "7-SAT-顺序.json",  sizeLabel: "510 KB" },
+      gre:     { file: "7-SAT-顺序.json",  sizeLabel: "620 KB" }
     };
 
     const VOCAB_BOOKS = [
       {
         id: "primary",
-        name: "小学必备词",
+        name: "小学核心词",
+        tag: "PRIMARY",
         icon: "🌱",
-        tag: "入门",
-        desc: "基础日常高频词，轻松建立英文直觉",
+        desc: "基础高频生活与校园词汇，轻松入门",
         words: [
-          { word: "apple", phonetic: "/ˈæpl/", pos: "n.", syllables: 2, meaning: "苹果", distractors: ["香蕉", "橘子", "葡萄"], mnemonic: "a + pple → 红彤彤的苹果", cloze: "An _____ a day keeps the doctor away." },
-          { word: "bright", phonetic: "/braɪt/", pos: "adj.", syllables: 1, meaning: "明亮的，聪明的", distractors: ["黑暗的", "沉重的", "安静的"], mnemonic: "br + ight(光) → 发光的 → 明亮的", cloze: "The sun is very _____ in the morning sky." },
-          { word: "clever", phonetic: "/ˈklevər/", pos: "adj.", syllables: 2, meaning: "聪明的，机灵的", distractors: ["懒惰的", "害羞的", "粗心的"], mnemonic: "clev + er → 脑子转得快 → 聪明的", cloze: "The _____ fox found a way to get the grapes." },
-          { word: "dream", phonetic: "/driːm/", pos: "n.", syllables: 1, meaning: "梦想，梦", distractors: ["现实", "秘密", "故事"], mnemonic: "dr + eam → 夜晚脑海里的画面 → 梦", cloze: "Her biggest _____ is to travel around the world." },
-          { word: "enjoy", phonetic: "/ɪnˈdʒɔɪ/", pos: "v.", syllables: 2, meaning: "享受，喜爱", distractors: ["讨厌", "忘记", "停止"], mnemonic: "en(使) + joy(快乐) → 感到快乐 → 享受", cloze: "We really _____ playing word games together." },
-          { word: "forest", phonetic: "/ˈfɔːrɪst/", pos: "n.", syllables: 2, meaning: "森林", distractors: ["沙漠", "海洋", "山谷"], mnemonic: "for + est → 树木茂盛的地方 → 森林", cloze: "Many wild animals live deep inside the _____." },
-          { word: "gentle", phonetic: "/ˈdʒentl/", pos: "adj.", syllables: 2, meaning: "温柔的，温和的", distractors: ["粗暴的", "骄傲的", "紧张的"], mnemonic: "gent + le → 举止优雅温和的", cloze: "She spoke in a soft and _____ voice." },
-          { word: "honest", phonetic: "/ˈɑːnɪst/", pos: "adj.", syllables: 2, meaning: "诚实的，正直的", distractors: ["自私的", "狡猾的", "胆小的"], mnemonic: "h不发音 + onest → 诚实守信的", cloze: "An _____ person never tells lies to friends." },
-          { word: "island", phonetic: "/ˈaɪlənd/", pos: "n.", syllables: 2, meaning: "岛屿", distractors: ["大陆", "河流", "桥梁"], mnemonic: "is + land(陆地) → 水中的陆地 → 岛屿", cloze: "They took a boat to visit the tropical _____." },
-          { word: "journey", phonetic: "/ˈdʒɜːrni/", pos: "n.", syllables: 2, meaning: "旅行，旅程", distractors: ["终点", "教室", "机器"], mnemonic: "journ(日) + ey → 每日行走的路程 → 旅程", cloze: "Life is a long and exciting _____." },
-          { word: "kindness", phonetic: "/ˈkaɪndnəs/", pos: "n.", syllables: 2, meaning: "善良，仁慈", distractors: ["愤怒", "骄傲", "悲伤"], mnemonic: "kind(善良的) + ness(名词后缀) → 善良", cloze: "Thank you for your _____ and warm welcome." },
-          { word: "library", phonetic: "/ˈlaɪbreri/", pos: "n.", syllables: 3, meaning: "图书馆", distractors: ["博物馆", "电影院", "体育馆"], mnemonic: "libr(书) + ary(场所) → 藏书的地方 → 图书馆", cloze: "Students often read quietly in the school _____." },
-          { word: "mountain", phonetic: "/ˈmaʊntn/", pos: "n.", syllables: 2, meaning: "高山，山脉", distractors: ["平原", "湖泊", "草原"], mnemonic: "mount(登高) + ain → 高耸的山", cloze: "They climbed to the top of the snow-covered _____." },
-          { word: "nature", phonetic: "/ˈneɪtʃər/", pos: "n.", syllables: 2, meaning: "大自然，天性", distractors: ["科学", "历史", "文化"], mnemonic: "nat(出生) + ure → 天生万物 → 大自然", cloze: "We should love and protect _____." },
-          { word: "ocean", phonetic: "/ˈoʊʃn/", pos: "n.", syllables: 2, meaning: "海洋，大海", distractors: ["小溪", "池塘", "瀑布"], mnemonic: "o + cean → 广阔无垠的大海", cloze: "Blue whales are the largest animals in the _____." },
-          { word: "planet", phonetic: "/ˈplænɪt/", pos: "n.", syllables: 2, meaning: "行星", distractors: ["恒星", "卫星", "彗星"], mnemonic: "plan(漫游) + et → 在太空漫游的星体 → 行星", cloze: "Earth is the third _____ from the sun." },
-          { word: "quiet", phonetic: "/ˈkwaɪət/", pos: "adj.", syllables: 2, meaning: "安静的，平静的", distractors: ["吵闹的", "忙碌的", "危险的"], mnemonic: "qui + et → 静悄悄的", cloze: "Please keep _____ when you are in the reading room." },
-          { word: "rainbow", phonetic: "/ˈreɪnboʊ/", pos: "n.", syllables: 2, meaning: "彩虹", distractors: ["乌云", "闪电", "暴风"], mnemonic: "rain(雨) + bow(弓) → 雨后的彩色长弓 → 彩虹", cloze: "A colorful _____ appeared in the sky after the rain." },
-          { word: "season", phonetic: "/ˈsiːzn/", pos: "n.", syllables: 2, meaning: "季节", distractors: ["世纪", "星期", "天气"], mnemonic: "sea + son → 春夏秋冬四季", cloze: "Autumn is my favorite _____ of the year." },
-          { word: "treasure", phonetic: "/ˈtreʒər/", pos: "n.", syllables: 2, meaning: "宝藏，珍宝", distractors: ["垃圾", "石头", "贝壳"], mnemonic: "treas + ure → 珍贵的财宝", cloze: "The pirates searched the island for hidden _____." }
+          { word: "apple", phonetic: "/ˈæpl/", pos: "n.", syllables: 2, meaning: "苹果", distractors: ["香蕉", "橘子", "面包"], mnemonic: "a + pple → 红彤彤的苹果", cloze: "An _____ a day keeps the doctor away." },
+          { word: "friend", phonetic: "/frend/", pos: "n.", syllables: 1, meaning: "朋友，友人", distractors: ["老师", "医生", "邻居"], mnemonic: "fri + end → 直到最后(end)都在一起的人", cloze: "A true _____ helps you when you are in trouble." },
+          { word: "happy", phonetic: "/ˈhæpi/", pos: "adj.", syllables: 2, meaning: "快乐的，幸福的", distractors: ["难过的", "生气的", "疲倦的"], mnemonic: "hap(运气) + py → 好运降临很开心", cloze: "The children were very _____ to see the snow." },
+          { word: "school", phonetic: "/skuːl/", pos: "n.", syllables: 1, meaning: "学校", distractors: ["医院", "公园", "商店"], mnemonic: "sch + ool → 读书的地方", cloze: "We walk to _____ together every morning." },
+          { word: "water", phonetic: "/ˈwɔːtər/", pos: "n.", syllables: 2, meaning: "水；浇水", distractors: ["牛奶", "果汁", "咖啡"], mnemonic: "w(波浪) + ater → 流动的水", cloze: "Remember to drink plenty of _____ after running." },
+          { word: "bright", phonetic: "/braɪt/", pos: "adj.", syllables: 1, meaning: "明亮的；聪明的", distractors: ["黑暗的", "沉重的", "寒冷的"], mnemonic: "b + right(对) → 阳光直射很明亮", cloze: "The sun is very _____ in the clear blue sky." },
+          { word: "family", phonetic: "/ˈfæməli/", pos: "n.", syllables: 3, meaning: "家庭，家人", distractors: ["班级", "团队", "国家"], mnemonic: "Father And Mother I Love You 首字母缩写", cloze: "My whole _____ gathers together for dinner on Sunday." },
+          { word: "travel", phonetic: "/ˈtrævl/", pos: "v.", syllables: 2, meaning: "旅行，游历", distractors: ["工作", "休息", "学习"], mnemonic: "tra + vel → 跨越山海去旅行", cloze: "We plan to _____ to Beijing during the summer holiday." },
+          { word: "planet", phonetic: "/ˈplænɪt/", pos: "n.", syllables: 2, meaning: "行星", distractors: ["太阳", "云朵", "森林"], mnemonic: "plane(平面) + t → 宇宙中的星球", cloze: "Earth is the third _____ from the sun." },
+          { word: "clever", phonetic: "/ˈklevər/", pos: "adj.", syllables: 2, meaning: "聪明的，机灵的", distractors: ["愚蠢的", "懒惰的", "粗心的"], mnemonic: "c + lever(杠杆) → 会用杠杆的人很聪明", cloze: "The _____ dog learned how to open the door." }
         ]
       },
       {
         id: "middle",
-        name: "初中核心词",
+        name: "初中中考词",
+        tag: "JUNIOR HIGH",
         icon: "📘",
-        tag: "中考",
-        desc: "中考高频核心词汇，打牢语法与阅读地基",
+        desc: "中考核心必备词库，夯实语法与阅读",
         words: [
-          { word: "achieve", phonetic: "/əˈtʃiːv/", pos: "v.", syllables: 2, meaning: "实现，达到", distractors: ["放弃", "怀疑", "拒绝"], mnemonic: "a + chieve(头/顶点) → 到达顶点 → 实现", cloze: "You can _____ your goals through hard work." },
-          { word: "ancient", phonetic: "/ˈeɪnʃənt/", pos: "adj.", syllables: 2, meaning: "古代的，古老的", distractors: ["现代的", "未来的", "普通的"], mnemonic: "anci(前) + ent → 很久以前的 → 古代的", cloze: "Xi'an is famous for its _____ city walls." },
-          { word: "attend", phonetic: "/əˈtend/", pos: "v.", syllables: 2, meaning: "出席，参加", distractors: ["离开", "错过", "推迟"], mnemonic: "at(去) + tend(伸展/向) → 前往参与 → 出席", cloze: "Over two hundred students will _____ the lecture." },
-          { word: "courage", phonetic: "/ˈkɜːrɪdʒ/", pos: "n.", syllables: 2, meaning: "勇气，胆量", distractors: ["恐惧", "耐心", "智慧"], mnemonic: "cour(心) + age → 内心的力量 → 勇气", cloze: "It takes great _____ to speak in front of a crowd." },
-          { word: "develop", phonetic: "/dɪˈveləp/", pos: "v.", syllables: 3, meaning: "发展，培养", distractors: ["破坏", "减少", "隐藏"], mnemonic: "de + velop(包) → 打开包裹展开 → 发展", cloze: "Reading daily helps _____ your vocabulary." },
-          { word: "explain", phonetic: "/ɪkˈspleɪn/", pos: "v.", syllables: 2, meaning: "解释，说明", distractors: ["抱怨", "猜测", "隐瞒"], mnemonic: "ex(出) + plain(平/清楚) → 讲清楚 → 解释", cloze: "Could you _____ how this card combo works?" },
-          { word: "improve", phonetic: "/ɪmˈpruːv/", pos: "v.", syllables: 2, meaning: "改善，提高", distractors: ["恶化", "保持", "模仿"], mnemonic: "im(进入) + prove(好) → 变得更好 → 提高", cloze: "Practice is the best way to _____ your English." },
-          { word: "method", phonetic: "/ˈmeθəd/", pos: "n.", syllables: 2, meaning: "方法，办法", distractors: ["结果", "借口", "麻烦"], mnemonic: "meth + od(路) → 通向目标的路 → 方法", cloze: "We need a scientific _____ to memorize words." },
-          { word: "patient", phonetic: "/ˈpeɪʃnt/", pos: "adj.", syllables: 2, meaning: "有耐心的", distractors: ["急躁的", "粗鲁的", "骄傲的"], mnemonic: "pati(忍受) + ent → 能忍耐的 → 有耐心的", cloze: "A good teacher is always _____ with beginners." },
-          { word: "protect", phonetic: "/prəˈtekt/", pos: "v.", syllables: 2, meaning: "保护，防护", distractors: ["攻击", "污染", "忽视"], mnemonic: "pro(在前) + tect(遮盖) → 挡在前面遮盖 → 保护", cloze: "We must _____ wild animals and their habitats." }
+          { word: "achieve", phonetic: "/əˈtʃiːv/", pos: "v.", syllables: 2, meaning: "实现，达到，取得", distractors: ["放弃，丢失", "拒绝，否认", "延迟，推迟"], mnemonic: "a + chieve(首领) → 登上巅峰实现目标", cloze: "Work hard and you will _____ your dream one day." },
+          { word: "believe", phonetic: "/bɪˈliːv/", pos: "v.", syllables: "2", meaning: "相信，认为", distractors: ["怀疑，猜测", "忘记，忽略", "解释，说明"], mnemonic: "be + lieve(爱) → 爱才会无条件相信", cloze: "I _____ that honesty is always the best policy." },
+          { word: "courage", phonetic: "/ˈkʌrɪdʒ/", pos: "n.", syllables: 2, meaning: "勇气，胆量", distractors: ["恐惧，害怕", "耐心，毅力", "骄傲，自豪"], mnemonic: "cour(心) + age → 内心的力量就是勇气", cloze: "It takes great _____ to speak in front of a large crowd." },
+          { word: "develop", phonetic: "/dɪˈveləp/", pos: "v.", syllables: 3, meaning: "发展，培养，开发", distractors: ["破坏，毁灭", "减少，缩短", "模仿，复制"], mnemonic: "de + velop(包裹) → 去掉包裹展开发展", cloze: "Reading good books helps _____ your thinking skills." },
+          { word: "environment", phonetic: "/ɪnˈvaɪrənmənt/", pos: "n.", syllables: 4, meaning: "环境，周围状况", distractors: ["政府，机构", "交通，运输", "传统，习俗"], mnemonic: "en(在…中) + viron(圆圈) + ment → 围绕周围的环境", cloze: "Everyone should play a part in protecting the _____." },
+          { word: "improve", phonetic: "/ɪmˈpruːv/", pos: "v.", syllables: 2, meaning: "改善，提高", distractors: ["恶化，退步", "保持，维持", "检查，测试"], mnemonic: "im(进入) + prove(证明) → 不断证明自己越来越好", cloze: "Practicing every day will quickly _____ your spoken English." },
+          { word: "patient", phonetic: "/ˈpeɪʃnt/", pos: "adj.", syllables: 2, meaning: "有耐心的；n. 病人", distractors: ["急躁的，粗鲁的", "紧张的，焦虑的", "幽默的，风趣的"], mnemonic: "pati(忍受) + ent → 能忍受等待的 → 有耐心的", cloze: "Good teachers are always _____ with their students." },
+          { word: "suddenly", phonetic: "/ˈsʌdənli/", pos: "adv.", syllables: 3, meaning: "突然地，出乎意料地", distractors: ["缓慢地，逐渐地", "幸运地，幸好", "仔细地，认真地"], mnemonic: "sudden(突然) + ly → 突然地", cloze: "The lights went out _____ while we were watching TV." }
         ]
       },
       {
         id: "gaokao",
         name: "高考冲刺词",
+        tag: "GAOKAO",
         icon: "🔥",
-        tag: "高考",
-        desc: "高考阅读完形高频词，冲刺 135+ 必备",
+        desc: "高考阅读完形高频核心词汇，冲刺 135+",
         words: [
           { word: "abandon", phonetic: "/əˈbændən/", pos: "v.", syllables: 3, meaning: "放弃，遗弃", distractors: ["吸收，吸引", "加速，促进", "陪伴，伴随"], mnemonic: "a(加强) + bandon(控制) → 不再控制 → 放弃", cloze: "Never _____ hope even when the odds are against you." },
-          { word: "absorb", phonetic: "/əbˈzɔːrb/", pos: "v.", syllables: 2, meaning: "吸收，吸引", distractors: ["释放", "排斥", "观察"], mnemonic: "ab(离) + sorb(吸) → 吸进去 → 吸收", cloze: "Plants _____ carbon dioxide from the air." },
-          { word: "anxious", phonetic: "/ˈæŋkʃəs/", pos: "adj.", syllables: 2, meaning: "焦虑的，渴望的", distractors: ["冷静的", "满意的", "冷漠的"], mnemonic: "anx(窒息/紧张) + ious → 紧张不安的 → 焦虑的", cloze: "Students often feel _____ before big exams." },
-          { word: "approach", phonetic: "/əˈproʊtʃ/", pos: "v.", syllables: 2, meaning: "靠近，处理", distractors: ["逃离", "推迟", "破坏"], mnemonic: "ap(去) + proach(接近) → 走近 → 靠近", cloze: "As the deadline _____, we need to speed up." },
-          { word: "benefit", phonetic: "/ˈbenɪfɪt/", pos: "n.", syllables: 3, meaning: "利益，好处", distractors: ["障碍，壁垒", "预算，经费", "负担，重担"], mnemonic: "bene(好) + fit(做) → 做好事的回报 → 利益", cloze: "Regular exercise brings tremendous _____ to health." },
-          { word: "challenge", phonetic: "/ˈtʃælɪndʒ/", pos: "n.", syllables: 2, meaning: "挑战，质疑", distractors: ["机会", "安慰", "习惯"], mnemonic: "challeng + e → 发起争辩与考验 → 挑战", cloze: "Climbing that peak was a huge _____ for the team." },
-          { word: "confirm", phonetic: "/kənˈfɜːrm/", pos: "v.", syllables: 2, meaning: "确认，证实", distractors: ["否认", "猜测", "取消"], mnemonic: "con(共同) + firm(坚定) → 彻底坚定 → 确认", cloze: "Please _____ your flight reservation online." },
-          { word: "deserve", phonetic: "/dɪˈzɜːrv/", pos: "v.", syllables: 2, meaning: "值得，应得", distractors: ["失去", "浪费", "羡慕"], mnemonic: "de(完全) + serve(服务) → 付出后应得的回报", cloze: "After months of training, they _____ to win." },
-          { word: "enable", phonetic: "/ɪˈneɪbl/", pos: "v.", syllables: 3, meaning: "使能够，赋能", distractors: ["阻止", "强迫", "欺骗"], mnemonic: "en(使) + able(能够) → 使有能力", cloze: "This app will _____ you to learn words faster." },
-          { word: "grateful", phonetic: "/ˈɡreɪtfl/", pos: "adj.", syllables: 2, meaning: "感激的，感谢的", distractors: ["遗憾的", "贪婪的", "内疚的"], mnemonic: "grate(感激) + ful → 充满感激的", cloze: "I am deeply _____ for all your timely help." }
+          { word: "beneficial", phonetic: "/ˌbenɪˈfɪʃl/", pos: "adj.", syllables: 4, meaning: "有益的，有利的", distractors: ["有害的，危险的", "复杂的，难懂的", "临时的，短暂的"], mnemonic: "bene(好) + fic(做) + ial → 做得好 → 有益的", cloze: "Regular exercise is highly _____ to both physical and mental health." },
+          { word: "concentrate", phonetic: "/ˈkɒnsntreɪt/", pos: "v.", syllables: 3, meaning: "全神贯注，集中", distractors: ["分散，打扰", "犹豫，徘徊", "抱怨，指责"], mnemonic: "con(共同) + centr(中心) + ate → 集中到中心", cloze: "Turn off your phone so you can _____ on your studies." },
+          { word: "determine", phonetic: "/dɪˈtɜːmɪn/", pos: "v.", syllables: 3, meaning: "决定，确定，决心", distractors: ["怀疑，动摇", "推迟，延误", "逃避，躲开"], mnemonic: "de + termin(边界) + e → 划定边界 → 确定", cloze: "Your attitude will largely _____ how far you can go." },
+          { word: "efficient", phonetic: "/ɪˈfɪʃnt/", pos: "adj.", syllables: 3, meaning: "效率高的，有能力的", distractors: ["浪费的，低效的", "昂贵的，奢华的", "被动的，消极的"], mnemonic: "ef(出) + fic(做) + ient → 做得出成果的 → 高效的", cloze: "Using flashcards is a very _____ way to review vocabulary." },
+          { word: "phenomenon", phonetic: "/fəˈnɒmɪnən/", pos: "n.", syllables: 4, meaning: "现象，奇迹", distractors: ["理论，假设", "灾难，事故", "策略，计划"], mnemonic: "phen(显示) + omenon → 显示出来的事物 → 现象", cloze: "Global warming is a serious _____ affecting the whole planet." },
+          { word: "reluctant", phonetic: "/rɪˈlʌktənt/", pos: "adj.", syllables: 3, meaning: "不情愿的，勉强的", distractors: ["热情的，主动的", "自信的，乐观的", "感激的，欣慰的"], mnemonic: "re(反) + luct(挣扎) + ant → 向后挣扎 → 不情愿的", cloze: "She was _____ to admit that she had made a mistake." },
+          { word: "transform", phonetic: "/trænsˈfɔːm/", pos: "v.", syllables: 2, meaning: "使改变形态，彻底改造", distractors: ["运输，传递", "翻译，解释", "模仿，抄袭"], mnemonic: "trans(跨过) + form(形状) → 改变形状 → 改造", cloze: "Artificial intelligence will _____ the way we work and learn." }
         ]
       },
       {
         id: "cet4",
         name: "四级核心词",
-        icon: "🎓",
         tag: "CET-4",
+        icon: "🎓",
         desc: "大学英语四级高频真题词，稳过 550+",
         words: [
-          { word: "acquire", phonetic: "/əˈkwaɪər/", pos: "v.", syllables: 2, meaning: "获得，习得", distractors: ["询问，打听", "指责，控告", "适应，调整"], mnemonic: "ac(去) + quire(寻求) → 寻求到手 → 获得", cloze: "Players must _____ new strategies to beat the boss." },
-          { word: "adapt", phonetic: "/əˈdæpt/", pos: "v.", syllables: 2, meaning: "适应，改编", distractors: ["收养，采用", "崇拜，爱慕", "推进，前进"], mnemonic: "ad(去) + apt(适合的) → 使适合 → 适应", cloze: "Species that fail to _____ to change risk extinction." },
-          { word: "barrier", phonetic: "/ˈbæriər/", pos: "n.", syllables: 3, meaning: "障碍，屏障", distractors: ["讨价还价", "桶，枪管", "旗帜，横幅"], mnemonic: "bar(横木) + rier → 拦住去路的东西 → 障碍", cloze: "Language should never be a _____ to communication." },
-          { word: "brilliant", phonetic: "/ˈbrɪliənt/", pos: "adj.", syllables: 2, meaning: "杰出的，灿烂的", distractors: ["脆弱的，易碎的", "残忍的，野蛮的", "短暂的，简短的"], mnemonic: "brill(闪耀) + iant → 闪闪发光的 → 杰出的", cloze: "She came up with a _____ solution to the puzzle." },
-          { word: "candidate", phonetic: "/ˈkændɪdət/", pos: "n.", syllables: 3, meaning: "候选人，考生", distractors: ["指南针，罗盘", "活动，战役", "能力，容量"], mnemonic: "candid(洁白) + ate → 穿白袍竞选的人 → 候选人", cloze: "Every _____ must pass a rigorous interview." },
-          { word: "capture", phonetic: "/ˈkæptʃər/", pos: "v.", syllables: 2, meaning: "捕获，占领", distractors: ["雕刻，切开", "取消，废除", "计算，估算"], mnemonic: "capt(抓) + ure → 抓住 → 捕获", cloze: "The camera managed to _____ the neon skyline." },
-          { word: "emerge", phonetic: "/ɪˈmɜːrdʒ/", pos: "v.", syllables: 2, meaning: "浮现，出现", distractors: ["合并，融入", "淹没，浸没", "紧急，突发"], mnemonic: "e(向外) + merge(沉没) → 浮出水面 → 出现", cloze: "New evidence began to _____ after the investigation." },
-          { word: "evaluate", phonetic: "/ɪˈvæljueɪt/", pos: "v.", syllables: 4, meaning: "评估，评价", distractors: ["蒸发，消失", "进化，演变", "夸大，夸张"], mnemonic: "e(出) + valu(价值) + ate → 评出价值 → 评估", cloze: "Teachers _____ students based on daily performance." },
-          { word: "promote", phonetic: "/prəˈmoʊt/", pos: "v.", syllables: 2, meaning: "促进，晋升", distractors: ["保护，防卫", "抗议，反对", "提供，供应"], mnemonic: "pro(向前) + mot(移动) + e → 向前推动 → 促进", cloze: "The campaign aims to _____ healthy reading habits." },
-          { word: "reluctant", phonetic: "/rɪˈlʌktənt/", pos: "adj.", syllables: 3, meaning: "不情愿的，勉强的", distractors: ["相关的，切题的", "可靠的，可信赖的", "显著的，非凡的"], mnemonic: "re(反) + luct(挣扎) + ant → 向后挣扎 → 不情愿的", cloze: "He was _____ to admit his calculation was wrong." }
+          { word: "accurate", phonetic: "/ˈækjərət/", pos: "adj.", syllables: 3, meaning: "准确的，精确的", distractors: ["模糊的，笼统的", "激进的，猛烈的", "充足的，丰富的"], mnemonic: "ac(加强) + cur(关心) + ate → 非常上心 → 准确的", cloze: "Please make sure the data in your report is completely _____." },
+          { word: "barrier", phonetic: "/ˈbæriər/", pos: "n.", syllables: 3, meaning: "障碍，屏障，隔阂", distractors: ["桥梁，纽带", "容器，器皿", "航线，轨迹"], mnemonic: "bar(横木) + rier → 拦路的横木 → 障碍", cloze: "Language is no longer a major _____ to international trade." },
+          { word: "candidate", phonetic: "/ˈkændɪdət/", pos: "n.", syllables: 3, meaning: "候选人，应试者", distractors: ["裁判员，教练", "投资人，股东", "设计师，建筑师"], mnemonic: "candid(白袍) + ate → 古罗马穿白袍竞选的候选人", cloze: "Each _____ will be given ten minutes to present their plan." },
+          { word: "domestic", phonetic: "/dəˈmestɪk/", pos: "adj.", syllables: 3, meaning: "国内的；家庭的；驯养的", distractors: ["海外的，国际的", "野生的，荒凉的", "工业的，制造的"], mnemonic: "dom(屋/家) + estic → 家里的/国内的", cloze: "The airline operates both _____ and international flights." },
+          { word: "emerge", phonetic: "/ɪˈmɜːdʒ/", pos: "v.", syllables: 2, meaning: "出现，浮现，显露", distractors: ["下沉，淹没", "撤退，退缩", "合并，融合"], mnemonic: "e(出) + merge(沉没) → 从水下浮出 → 浮现", cloze: "New technologies continue to _____ in the field of clean energy." },
+          { word: "generate", phonetic: "/ˈdʒenəreɪt/", pos: "v.", syllables: 3, meaning: "产生，引起，发电", distractors: ["消耗，耗尽", "阻止，抑制", "评估，测量"], mnemonic: "gener(产生) + ate → 产生，生成", cloze: "Wind turbines _____ electricity without polluting the air." },
+          { word: "inevitable", phonetic: "/ɪnˈevɪtəbl/", pos: "adj.", syllables: 4, meaning: "不可避免的，必然的", distractors: ["偶然的，意外的", "可选择的，自由的", "微不足道的"], mnemonic: "in(不) + evit(躲避) + able → 无法躲避的 → 必然的", cloze: "With rapid urbanization, traffic congestion seemed almost _____." },
+          { word: "neglect", phonetic: "/nɪˈɡlekt/", pos: "v.", syllables: 2, meaning: "忽视，疏忽，漏做", distractors: ["重视，珍惜", "收集，整理", "谈判，协商"], mnemonic: "neg(否定) + lect(选择) → 不去挑选 → 忽视", cloze: "Never _____ your health while pursuing career success." }
         ]
       },
       {
         id: "cet6",
         name: "六级进阶词",
-        icon: "⚡",
         tag: "CET-6",
-        desc: "六级阅读高难高频词，突破长难句瓶颈",
+        icon: "🚀",
+        desc: "六级阅读听力核心拔高词汇，冲刺高分",
         words: [
-          { word: "abstract", phonetic: "/ˈæbstrækt/", pos: "adj.", syllables: 2, meaning: "抽象的", distractors: ["荒谬的", "丰富的", "精确的"], mnemonic: "abs(离开) + tract(拉) → 抽离具体 → 抽象的", cloze: "Quantum physics deals with highly _____ concepts." },
-          { word: "accumulate", phonetic: "/əˈkjuːmjəleɪt/", pos: "v.", syllables: 4, meaning: "积累，积聚", distractors: ["加速", "指责", "适应"], mnemonic: "ac + cumul(堆积) + ate → 越堆越多 → 积累", cloze: "Small daily efforts _____ into massive results." },
-          { word: "ambiguous", phonetic: "/æmˈbɪɡjuəs/", pos: "adj.", syllables: 4, meaning: "模棱两可的", distractors: ["雄心勃勃的", "慷慨的", "明显的"], mnemonic: "ambi(两边) + ig(走) + uous → 两边摇摆 → 模糊的", cloze: "His _____ reply left everyone confused." },
-          { word: "compatible", phonetic: "/kəmˈpætəbl/", pos: "adj.", syllables: 4, meaning: "兼容的，协调的", distractors: ["竞争的", "复杂的", "完整的"], mnemonic: "com(共同) + pati(承受) + ble → 能共处的 → 兼容的", cloze: "This software is _____ with all mobile browsers." },
-          { word: "delicate", phonetic: "/ˈdelɪkət/", pos: "adj.", syllables: 3, meaning: "精致的，脆弱的", distractors: ["故意的", "绝望的", "驯服的"], mnemonic: "de + lic(精巧) + ate → 精巧易碎的 → 精致的", cloze: "The glass sculpture is extremely _____." },
-          { word: "dilemma", phonetic: "/dɪˈlemə/", pos: "n.", syllables: 3, meaning: "进退两难，困境", distractors: ["文凭", "维度", "纪律"], mnemonic: "di(二) + lemma(争论) → 两种选择都难 → 困境", cloze: "She faced a moral _____ whether to tell the truth." },
-          { word: "exaggerate", phonetic: "/ɪɡˈzædʒəreɪt/", pos: "v.", syllables: 4, meaning: "夸张，夸大", distractors: ["执行", "耗尽", "展示"], mnemonic: "ex(出) + agger(堆积) + ate → 堆得过高 → 夸张", cloze: "Advertisements often _____ the effects of products." },
-          { word: "inevitable", phonetic: "/ɪnˈevɪtəbl/", pos: "adj.", syllables: 4, meaning: "不可避免的", distractors: ["无形的", "难以置信的", "天真的"], mnemonic: "in(不) + e(出) + vit(躲避) + able → 躲不掉的", cloze: "With rapid AI growth, change is _____." },
-          { word: "obstacle", phonetic: "/ˈɑːbstəkl/", pos: "n.", syllables: 3, meaning: "障碍，绊脚石", distractors: ["观察", "场合", "结果"], mnemonic: "ob(挡) + sta(站) + cle → 挡在面前的东西 → 障碍", cloze: "Fear of failure is often the biggest _____." },
-          { word: "substantial", phonetic: "/səbˈstænʃl/", pos: "adj.", syllables: 3, meaning: "大量的，实质的", distractors: ["微小的", "替代的", "表面的"], mnemonic: "sub(下) + stant(站) + ial → 根基扎实的 → 大量的", cloze: "They made _____ progress in vocabulary retention." }
+          { word: "ambiguous", phonetic: "/æmˈbɪɡjuəs/", pos: "adj.", syllables: 4, meaning: "模棱两可的，含糊不清的", distractors: ["极其明确的", "雄心勃勃的", "荒谬可笑的"], mnemonic: "ambi(两边) + igu(走) + ous → 两边都能走 → 模棱两可的", cloze: "His reply was deliberately _____ so that he wouldn't offend anyone." },
+          { word: "coherent", phonetic: "/kəʊˈhɪərənt/", pos: "adj.", syllables: 3, meaning: "连贯的，条理清晰的", distractors: ["支离破碎的", "固执己见的", "继承下来的"], mnemonic: "co(共同) + her(粘附) + ent → 粘在一起的 → 连贯的", cloze: "She presented a clear and _____ argument during the debate." },
+          { word: "deteriorate", phonetic: "/dɪˈtɪəriəreɪt/", pos: "v.", syllables: 5, meaning: "恶化，变坏，退化", distractors: ["好转，康复", "装饰，美化", "决定，裁决"], mnemonic: "deterior(更坏) + ate → 变得更坏 → 恶化", cloze: "Air quality in the region began to _____ due to heavy industry." },
+          { word: "fluctuate", phonetic: "/ˈflʌktʃueɪt/", pos: "v.", syllables: 3, meaning: "波动，起伏，涨落", distractors: ["保持稳定", "直线上升", "彻底崩溃"], mnemonic: "fluctu(波浪) + ate → 像波浪一样起伏 → 波动", cloze: "Oil prices tend to _____ wildly depending on global demand." },
+          { word: "integral", phonetic: "/ˈɪntɪɡrəl/", pos: "adj.", syllables: 3, meaning: "不可或缺的，完整的", distractors: ["多余的，次要的", "内部的，隐秘的", "聪明的，敏锐的"], mnemonic: "integr(完整) + al → 构成整体不可或缺的", cloze: "Teamwork is an _____ part of modern software engineering." },
+          { word: "paradox", phonetic: "/ˈpærədɒks/", pos: "n.", syllables: 3, meaning: "悖论，自相矛盾的情况", distractors: ["范例，榜样", "天堂，乐园", "平行线，类比"], mnemonic: "para(超越) + dox(观点) → 超出常理的观点 → 悖论", cloze: "It is a strange _____ that people feel lonelier in a crowded city." },
+          { word: "skeptical", phonetic: "/ˈskeptɪkl/", pos: "adj.", syllables: 3, meaning: "怀疑的，持怀疑态度的", distractors: ["盲从的，轻信的", "狂热的，激动的", "悲观的，绝望的"], mnemonic: "skept(观察) + ical → 反复观察审视 → 怀疑的", cloze: "Many scientists remain _____ about the claims made in the paper." },
+          { word: "vulnerable", phonetic: "/ˈvʌlnərəbl/", pos: "adj.", syllables: 4, meaning: "脆弱的，易受伤害的", distractors: ["坚不可摧的", "宝贵的，稀有的", "自愿的，主动的"], mnemonic: "vulner(伤) + able → 容易受伤的 → 脆弱的", cloze: "Young seedlings are especially _____ to sudden frost." }
         ]
       },
       {
         id: "kaoyan",
-        name: "考研英语词",
+        name: "考研核心词",
+        tag: "KAOYAN",
         icon: "🏛️",
-        tag: "考研",
-        desc: "考研英一/英二核心熟词僻义与高频词",
+        desc: "考研英语一/二高频熟词僻义与阅读核心词",
         words: [
-          { word: "advocate", phonetic: "/ˈædvəkeɪt/", pos: "v.", syllables: 3, meaning: "提倡，拥护", distractors: ["回避", "评估", "分配"], mnemonic: "ad(向) + voc(喊) + ate → 大声疾呼支持 → 提倡", cloze: "Experts _____ a balanced approach to gamified learning." },
-          { word: "allocate", phonetic: "/ˈæləkeɪt/", pos: "v.", syllables: 3, meaning: "分配，拨出", distractors: ["定位", "缓解", "联合"], mnemonic: "al(去) + loc(地方) + ate → 放到指定位置 → 分配", cloze: "You should _____ 15 minutes daily to review words." },
-          { word: "compile", phonetic: "/kəmˈpaɪl/", pos: "v.", syllables: 2, meaning: "汇编，编写", distractors: ["强迫", "遵守", "抱怨"], mnemonic: "com(一起) + pile(堆) → 堆到一起整理 → 汇编", cloze: "We _____ the hardest words into a special curse deck." },
-          { word: "compromise", phonetic: "/ˈkɑːmprəmaɪz/", pos: "v.", syllables: 3, meaning: "妥协，折中", distractors: ["承诺", "包含", "比较"], mnemonic: "com(共同) + promise(承诺) → 互相让步承诺 → 妥协", cloze: "Never _____ on quality when building a brand." },
-          { word: "controversy", phonetic: "/ˈkɑːntrəvɜːrsi/", pos: "n.", syllables: 4, meaning: "争论，争议", distractors: ["对话", "对比", "贡献"], mnemonic: "contro(反) + vers(转) + y → 意见相反 → 争议", cloze: "The new policy sparked heated _____ online." },
-          { word: "diminish", phonetic: "/dɪˈmɪnɪʃ/", pos: "v.", syllables: 3, meaning: "减少，削弱", distractors: ["区分", "统治", "消失"], mnemonic: "di + min(小) + ish → 变小 → 减少", cloze: "Nothing can _____ her enthusiasm for learning." },
-          { word: "eliminate", phonetic: "/ɪˈlɪmɪneɪt/", pos: "v.", syllables: 4, meaning: "消除，淘汰", distractors: ["照明", "模仿", "阐明"], mnemonic: "e(出) + limin(门槛) + ate → 踢出门槛 → 淘汰", cloze: "Reviewing mistakes helps _____ blind spots." },
-          { word: "fluctuate", phonetic: "/ˈflʌktʃueɪt/", pos: "v.", syllables: 3, meaning: "波动，起伏", distractors: ["漂浮", "流畅", "挫败"], mnemonic: "fluct(波浪) + uate → 像波浪一样起伏 → 波动", cloze: "Prices _____ according to supply and demand." },
-          { word: "incentive", phonetic: "/ɪnˈsentɪv/", pos: "n.", syllables: 3, meaning: "激励，刺激", distractors: ["直觉", "事件", "成分"], mnemonic: "in + cent(唱) + ive → 唱歌鼓舞士气 → 激励", cloze: "High multipliers act as a strong _____ to clear curses." },
-          { word: "undermine", phonetic: "/ˌʌndərˈmaɪn/", pos: "v.", syllables: 3, meaning: "暗中破坏，削弱", distractors: ["强调", "低估", "承担"], mnemonic: "under(底下) + mine(挖矿) → 挖墙脚 → 削弱", cloze: "Blind guessing will _____ your long-term memory." }
+          { word: "accommodate", phonetic: "/əˈkɒmədeɪt/", pos: "v.", syllables: 4, meaning: "容纳；提供住宿；适应", distractors: ["陪同，伴随", "积累，积聚", "指控，谴责"], mnemonic: "ac + com(共同) + mod(模式) + ate → 调整模式去适应/容纳", cloze: "The new stadium can _____ up to eighty thousand spectators." },
+          { word: "compromise", phonetic: "/ˈkɒmprəmaɪz/", pos: "v.", syllables: 3, meaning: "妥协，折中；危害", distractors: ["承诺，保证", "组成，构成", "压缩，精简"], mnemonic: "com(共同) + promise(承诺) → 双方互相承诺 → 妥协", cloze: "Both sides had to _____ in order to reach a peace agreement." },
+          { word: "discrepancy", phonetic: "/dɪsˈkrepənsi/", pos: "n.", syllables: 4, meaning: "差异，不一致，出入", distractors: ["机密，隐私", "歧视，偏见", "纪律，规范"], mnemonic: "dis(分开) + crep(爆裂) + ancy → 裂开产生分歧 → 差异", cloze: "There is a wide _____ between the two financial reports." },
+          { word: "exaggerate", phonetic: "/ɪɡˈzædʒəreɪt/", pos: "v.", syllables: 4, meaning: "夸大，夸张", distractors: ["低估，轻视", "耗尽，使精疲力竭", "执行，实施"], mnemonic: "ex(出) + agger(堆积) + ate → 堆得高出原样 → 夸大", cloze: "Tabloid newspapers often _____ the facts to attract readers." },
+          { word: "legitimate", phonetic: "/lɪˈdʒɪtɪmət/", pos: "adj.", syllables: 4, meaning: "合法的，正当的，合情合理的", distractors: ["非法的，违禁的", "文学的，书面的", "立法机关的"], mnemonic: "leg(法律) + itimate → 符合法律的 → 合法的", cloze: "The workers raised several _____ concerns about workplace safety." },
+          { word: "manipulate", phonetic: "/məˈnɪpjuleɪt/", pos: "v.", syllables: 4, meaning: "操纵，控制；熟练操作", distractors: ["制造，生产", "维持，保养", "声明，宣称"], mnemonic: "mani(手) + pul + ate → 用手摆弄 → 操纵", cloze: "Advertisers know how to _____ consumer emotions." },
+          { word: "precedent", phonetic: "/ˈpresɪdənt/", pos: "n.", syllables: 3, meaning: "先例，惯例", distractors: ["总统，校长", "居民，住户", "事故，事件"], mnemonic: "pre(前) + ced(走) + ent → 走在前面的事例 → 先例", cloze: "The court's ruling set a legal _____ for future cases." },
+          { word: "trivial", phonetic: "/ˈtrɪviəl/", pos: "adj.", syllables: 3, meaning: "琐碎的，微不足道的", distractors: ["至关重要的", "艰巨的，困难的", "部落的，原始的"], mnemonic: "tri(三) + via(路) + al → 三岔路口闲聊的琐事", cloze: "Do not waste your energy arguing over _____ details." }
         ]
       },
       {
         id: "ielts",
         name: "雅思核心词",
-        icon: "🌍",
         tag: "IELTS",
-        desc: "雅思听说读写 7.5+ 学术与话题核心词汇",
+        icon: "🌍",
+        desc: "雅思听说读写场景高频同义替换词库",
         words: [
-          { word: "abundant", phonetic: "/əˈbʌndənt/", pos: "adj.", syllables: 3, meaning: "丰富的，充裕的", distractors: ["稀缺的", "废弃的", "异常的"], mnemonic: "ab + und(波浪) + ant → 像波浪涌出 → 丰富的", cloze: "The region has _____ natural resources." },
-          { word: "aesthetic", phonetic: "/esˈθetɪk/", pos: "adj.", syllables: 3, meaning: "审美的，美学的", distractors: ["运动的", "合成的", "道德的"], mnemonic: "aesthet(感觉) + ic → 美感上的 → 审美的", cloze: "The cyberpunk UI has a strong _____ appeal." },
-          { word: "biodiversity", phonetic: "/ˌbaɪoʊdaɪˈvɜːrsəti/", pos: "n.", syllables: 6, meaning: "生物多样性", distractors: ["生物燃料", "传记文学", "生物钟"], mnemonic: "bio(生命) + diversity(多样性) → 生物多样性", cloze: "Protecting rainforests is vital for global _____." },
-          { word: "coherent", phonetic: "/koʊˈhɪrənt/", pos: "adj.", syllables: 3, meaning: "连贯的，条理清楚的", distractors: ["固执的", "继承的", "犹豫的"], mnemonic: "co(共同) + her(粘) + ent → 粘在一起的 → 连贯的", cloze: "IELTS writing requires a logical and _____ argument." },
-          { word: "deteriorate", phonetic: "/dɪˈtɪriəreɪt/", pos: "v.", syllables: 5, meaning: "恶化，变坏", distractors: ["决定", "装饰", "检测"], mnemonic: "deterior(更坏) + ate → 变得更糟 → 恶化", cloze: "Air quality began to _____ rapidly in winter." },
-          { word: "feasible", phonetic: "/ˈfiːzəbl/", pos: "adj.", syllables: 3, meaning: "可行的，行得通的", distractors: ["脆弱的", "可见的", "灵活的"], mnemonic: "feas(做) + ible → 能做到的 → 可行的", cloze: "Solar power is a _____ alternative to fossil fuels." },
-          { word: "mitigate", phonetic: "/ˈmɪtɪɡeɪt/", pos: "v.", syllables: 3, meaning: "减轻，缓和", distractors: ["迁移", "模仿", "激励"], mnemonic: "mit(柔和) + ig + ate → 使缓和 → 减轻", cloze: "Green spaces help _____ urban heat island effects." },
-          { word: "phenomenon", phonetic: "/fəˈnɑːmɪnɑːn/", pos: "n.", syllables: 4, meaning: "现象，奇观", distractors: ["哲学", "幻影", "药房"], mnemonic: "phen(显示) + omenon → 显示出来的事物 → 现象", cloze: "Gamified learning is a growing global _____." },
-          { word: "sustainable", phonetic: "/səˈsteɪnəbl/", pos: "adj.", syllables: 4, meaning: "可持续的", distractors: ["可疑的", "承受得住的", "敏感的"], mnemonic: "sus(下) + tain(握) + able → 能一直维持的 → 可持续的", cloze: "Cities are investing in _____ public transport." },
-          { word: "ubiquitous", phonetic: "/juːˈbɪkwɪtəs/", pos: "adj.", syllables: 4, meaning: "无处不在的", distractors: ["独特的", "模糊的", "一致的"], mnemonic: "ubiqu(到处) + itous → 到处都有的 → 无处不在的", cloze: "Smartphones have become _____ in modern life." }
+          { word: "alleviate", phonetic: "/əˈliːvieɪt/", pos: "v.", syllables: 4, meaning: "减轻，缓解，缓和", distractors: ["加剧，恶化", "分配，分派", "疏远，离间"], mnemonic: "al(加强) + levi(轻) + ate → 使变轻 → 缓解", cloze: "New subway lines were built to _____ traffic congestion downtown." },
+          { word: "biodiversity", phonetic: "/ˌbaɪəʊdaɪˈvɜːsəti/", pos: "n.", syllables: 6, meaning: "生物多样性", distractors: ["生物燃料", "生态平衡", "基因突变"], mnemonic: "bio(生命) + diversity(多样性) → 生物多样性", cloze: "Tropical rainforests are home to the richest _____ on Earth." },
+          { word: "consensus", phonetic: "/kənˈsensəs/", pos: "n.", syllables: 3, meaning: "共识，一致意见", distractors: ["人口普查", "后果，结果", "良心，道德心"], mnemonic: "con(共同) + sens(感觉) + us → 共同的看法 → 共识", cloze: "There is a growing _____ among experts that we must act now." },
+          { word: "dwindle", phonetic: "/ˈdwɪndl/", pos: "v.", syllables: 2, meaning: "逐渐减少，缩小，衰落", distractors: ["急剧膨胀", "闪烁，摇曳", "欺骗，诈取"], mnemonic: "dwind(消瘦) + le → 越来越瘦 → 逐渐减少", cloze: "Natural oil reserves are expected to _____ over the next century." },
+          { word: "feasibility", phonetic: "/ˌfiːzəˈbɪləti/", pos: "n.", syllables: 5, meaning: "可行性，可能性", distractors: ["灵活性，弹性", "可靠性，信度", "可见度，能见度"], mnemonic: "feas(做) + ibility → 能做到的性质 → 可行性", cloze: "Engineers are conducting a _____ study for the underwater tunnel." },
+          { word: "incentive", phonetic: "/ɪnˈsentɪv/", pos: "n.", syllables: 3, meaning: "激励，刺激，动机", distractors: ["事件，插曲", "发明，创造", "本能，直觉"], mnemonic: "in(进入) + cent(唱) + ive → 唱战歌鼓舞士气 → 激励", cloze: "Tax breaks provide a strong _____ for companies to go green." },
+          { word: "mitigate", phonetic: "/ˈmɪtɪɡeɪt/", pos: "v.", syllables: 3, meaning: "缓和，减轻，使平息", distractors: ["迁徙，移居", "模仿，模拟", "激怒，挑衅"], mnemonic: "miti(温和) + gate → 使变温和 → 减轻", cloze: "Planting trees along the coast helps _____ the impact of storms." },
+          { word: "ubiquitous", phonetic: "/juːˈbɪkwɪtəs/", pos: "adj.", syllables: 4, meaning: "无所不在的，普遍存在的", distractors: ["独一无二的", "模棱两可的", "神秘莫测的"], mnemonic: "ubique(到处) + itous → 到处都有的 → 无所不在的", cloze: "Smartphones have become _____ in modern daily life." }
         ]
       },
       {
         id: "toefl",
-        name: "托福学术词",
-        icon: "🦅",
+        name: "托福核心词",
         tag: "TOEFL",
-        desc: "托福听力讲座与学术阅读高频学科词",
+        icon: "🗽",
+        desc: "托福学术讲座与学科阅读高频核心词汇",
         words: [
-          { word: "anomaly", phonetic: "/əˈnɑːməli/", pos: "n.", syllables: 4, meaning: "异常，反常事物", distractors: ["匿名", "类比", "解剖"], mnemonic: "a(不) + nomal(规则) + y → 不规则 → 异常", cloze: "Astronomers detected a strange magnetic _____." },
-          { word: "catalyst", phonetic: "/ˈkætəlɪst/", pos: "n.", syllables: 3, meaning: "催化剂，促成因素", distractors: ["灾难", "目录", "类别"], mnemonic: "cata(向下) + lyst(解开) → 加速分解反应 → 催化剂", cloze: "Curiosity served as a _____ for scientific discovery." },
-          { word: "erosion", phonetic: "/ɪˈroʊʒn/", pos: "n.", syllables: 3, meaning: "侵蚀，腐蚀", distractors: ["爆发", "逃避", "错误"], mnemonic: "e(出) + ros(咬) + ion → 慢慢咬掉 → 侵蚀", cloze: "Wind and water cause gradual soil _____." },
-          { word: "hypothesis", phonetic: "/haɪˈpɑːθəsɪs/", pos: "n.", syllables: 4, meaning: "假设，假说", distractors: ["综合", "同情", "催眠"], mnemonic: "hypo(下) + thesis(论点) → 尚未证实的论点 → 假设", cloze: "Scientists run experiments to test their _____." },
-          { word: "indigenous", phonetic: "/ɪnˈdɪdʒənəs/", pos: "adj.", syllables: 4, meaning: "本土的，土著的", distractors: ["勤奋的", "愤怒的", "精巧的"], mnemonic: "indi(内) + gen(生) + ous → 本地生长的 → 本土的", cloze: "Kangaroos are _____ to Australia." },
-          { word: "photosynthesis", phonetic: "/ˌfoʊtoʊˈsɪnθəsɪs/", pos: "n.", syllables: 5, meaning: "光合作用", distractors: ["摄影术", "合成物", "新陈代谢"], mnemonic: "photo(光) + synthesis(合成) → 光合作用", cloze: "Plants convert sunlight into energy via _____." },
-          { word: "sediment", phonetic: "/ˈsedɪmənt/", pos: "n.", syllables: 3, meaning: "沉积物，沉淀", distractors: ["情绪", "片段", "补充"], mnemonic: "sed(坐) + i + ment → 坐落在水底的东西 → 沉积物", cloze: "Layers of _____ formed the canyon walls over millions of years." },
-          { word: "terrestrial", phonetic: "/təˈrestriəl/", pos: "adj.", syllables: 4, meaning: "陆地的，地球的", distractors: ["外星的", "海洋的", "领土的"], mnemonic: "terr(土地) + estrial → 陆地上的", cloze: "Dinosaurs were the dominant _____ vertebrates." }
+          { word: "abundant", phonetic: "/əˈbʌndənt/", pos: "adj.", syllables: 3, meaning: "丰富的，充裕的", distractors: ["稀缺的，贫乏的", "荒凉的，被遗弃的", "多余的，冗余的"], mnemonic: "ab(加强) + und(波浪) + ant → 如波浪般涌出 → 丰富的", cloze: "The region has _____ natural resources, including coal and timber." },
+          { word: "catalyst", phonetic: "/ˈkætəlɪst/", pos: "n.", syllables: 3, meaning: "催化剂；促进因素", distractors: ["大灾难，浩劫", "目录，清单", "类别，范畴"], mnemonic: "cata(向下) + lys(解开) + t → 加速分解的物质 → 催化剂", cloze: "The invention of the printing press acted as a _____ for social change." },
+          { word: "dormant", phonetic: "/ˈdɔːmənt/", pos: "adj.", syllables: 2, meaning: "休眠的，静止的，蛰伏的", distractors: ["活跃的，喷发的", "占主导地位的", "家养的，驯服的"], mnemonic: "dorm(睡眠) + ant → 正在睡觉的 → 休眠的", cloze: "The volcano has remained _____ for more than three hundred years." },
+          { word: "erosion", phonetic: "/ɪˈrəʊʒn/", pos: "n.", syllables: 3, meaning: "侵蚀，腐蚀，削弱", distractors: ["爆发，喷发", "进化，演变", "爆炸，激增"], mnemonic: "e(出) + ros(咬) + ion → 一点点咬掉 → 侵蚀", cloze: "Deforestation accelerates soil _____ during heavy rainstorms." },
+          { word: "hypothesis", phonetic: "/haɪˈpɒθəsɪs/", pos: "n.", syllables: 4, meaning: "假说，假设", distractors: ["合成，综合", "伪善，虚伪", "歇斯底里"], mnemonic: "hypo(在下面) + thesis(论点) → 放在底下的预设论点 → 假说", cloze: "Scientists designed an experiment to test their initial _____." },
+          { word: "plausible", phonetic: "/ˈplɔːzəbl/", pos: "adj.", syllables: 3, meaning: "貌似合理的，可信的", distractors: ["荒谬的，不可能的", "可塑的，柔韧的", "令人愉悦的"], mnemonic: "plaus(鼓掌) + ible → 听起来值得鼓掌的 → 貌似合理的", cloze: "Her explanation sounded quite _____, though we lacked hard proof." },
+          { word: "sediment", phonetic: "/ˈsedɪmənt/", pos: "n.", syllables: 3, meaning: "沉积物，沉淀物", distractors: ["情感，情绪", "定居点，殖民地", "片段，部分"], mnemonic: "sed(坐) + i + ment → 坐落到水底的东西 → 沉积物", cloze: "Over millions of years, layers of _____ hardened into rock." },
+          { word: "tangible", phonetic: "/ˈtændʒəbl/", pos: "adj.", syllables: 3, meaning: "有形的，可触摸的，切实的", distractors: ["无形的，抽象的", "易碎的，脆弱的", "纠缠的，复杂的"], mnemonic: "tang(触摸) + ible → 可以摸得到的 → 有形的", cloze: "We need _____ evidence rather than mere speculation." }
         ]
       },
       {
         id: "gre",
-        name: "GRE 巅峰词",
-        icon: "💀",
-        tag: "GRE",
-        desc: "专八/GRE 核弹级词汇，专为英语大佬准备",
+        name: "GRE巅峰词",
+        tag: "GRE MASTER",
+        icon: "⚡",
+        desc: "高阶学术与文学殿堂词汇，专治英语大佬",
         words: [
-          { word: "ameliorate", phonetic: "/əˈmiːliəreɪt/", pos: "v.", syllables: 4, meaning: "改善，减轻", distractors: ["恶化", "模仿", "奉承"], mnemonic: "a + melior(更好) + ate → 使变好 → 改善", cloze: "Reforms were introduced to _____ living conditions." },
-          { word: "cacophony", phonetic: "/kəˈkɑːfəni/", pos: "n.", syllables: 4, meaning: "刺耳的嘈杂声", distractors: ["交响乐", "灾难", "冷漠"], mnemonic: "caco(坏) + phon(声音) + y → 难听的声音 → 嘈杂声", cloze: "A _____ of car horns echoed through the street." },
-          { word: "ephemeral", phonetic: "/ɪˈfemərəl/", pos: "adj.", syllables: 4, meaning: "短暂的，朝生暮死的", distractors: ["永恒的", "空灵的", "流行的"], mnemonic: "epi + hemer(一天) + al → 只活一天的 → 短暂的", cloze: "Fame in the digital age is often _____." },
-          { word: "equivocal", phonetic: "/ɪˈkwɪvəkl/", pos: "adj.", syllables: 4, meaning: "含糊其辞的，可疑的", distractors: ["平等的", "直言不讳的", "等价的"], mnemonic: "equi(等) + voc(声音) + al → 两种声音等价 → 含糊的", cloze: "The politician gave an _____ answer to avoid blame." },
-          { word: "magnanimous", phonetic: "/mæɡˈnænɪməs/", pos: "adj.", syllables: 4, meaning: "宽宏大量的，高尚的", distractors: ["微小的", "恶毒的", "宏伟的"], mnemonic: "magn(大) + anim(心胸) + ous → 心胸宽广的", cloze: "She was _____ enough to forgive her rival." },
-          { word: "obfuscate", phonetic: "/ˈɑːbfʌskeɪt/", pos: "v.", syllables: 3, meaning: "使模糊，使困惑", distractors: ["阐明", "服从", "观察"], mnemonic: "ob + fusc(黑) + ate → 涂黑让人看不清 → 使模糊", cloze: "Jargon is often used to _____ simple truths." },
-          { word: "perspicacious", phonetic: "/ˌpɜːrspɪˈkeɪʃəs/", pos: "adj.", syllables: 4, meaning: "敏锐的，有洞察力的", distractors: ["透明的", "多疑的", "固执的"], mnemonic: "per(穿透) + spic(看) + acious → 看穿本质的 → 敏锐的", cloze: "A _____ investor spotted the trend early." },
-          { word: "sycophant", phonetic: "/ˈsɪkəfænt/", pos: "n.", syllables: 3, meaning: "马屁精，阿谀奉承者", distractors: ["交响乐", "心理学家", "反对者"], mnemonic: "syco + phant(显示) → 专门讨好权贵的人 → 马屁精", cloze: "The ruler surrounded himself with flattering _____." }
+          { word: "ephemeral", phonetic: "/ɪˈfemərəl/", pos: "adj.", syllables: 4, meaning: "朝生暮死的，短暂的", distractors: ["永恒不变的", "神秘深奥的", "气势磅礴的"], mnemonic: "epi(在…上) + hemera(一天) → 只活一天的 → 短暂的", cloze: "Fame in the age of social media is often intensely _____." },
+          { word: "equanimity", phonetic: "/ˌekwəˈnɪməti/", pos: "n.", syllables: 5, meaning: "镇定，沉着，泰然自若", distractors: ["敌意，仇恨", "模棱两可", "公平，公正"], mnemonic: "equ(平等) + anim(心神) + ity → 心神平稳 → 镇定", cloze: "She accepted both praise and criticism with remarkable _____." },
+          { word: "fastidious", phonetic: "/fæˈstɪdiəs/", pos: "adj.", syllables: 4, meaning: "挑剔的，一丝不苟的", distractors: ["粗心大意的", "狂热盲从的", "疲惫不堪的"], mnemonic: "fastid(厌恶) + ious → 容易厌恶瑕疵的 → 挑剔的", cloze: "He is so _____ about cleanliness that not a speck of dust remains." },
+          { word: "iconoclast", phonetic: "/aɪˈkɒnəklæst/", pos: "n.", syllables: 4, meaning: "打破传统观念者，偶像破坏者", distractors: ["传统守护者", "宗教狂热者", "肖像画家"], mnemonic: "icono(偶像) + clast(打破) → 打破旧偶像的人", cloze: "As a true _____, the artist rejected every rule of academic painting." },
+          { word: "magnanimous", phonetic: "/mæɡˈnænɪməs/", pos: "adj.", syllables: 4, meaning: "宽宏大量的，慷慨的", distractors: ["心胸狭窄的", "宏伟壮观的", "一致同意的"], mnemonic: "magn(大) + anim(心) + ous → 心胸宽广的 → 宽宏大量的", cloze: "The champion was _____ in victory and praised his opponent." },
+          { word: "obfuscate", phonetic: "/ˈɒbfʌskeɪt/", pos: "v.", syllables: 3, meaning: "使模糊，使晦涩，混淆", distractors: ["阐明，解释清楚", "观察，遵守", "服从，顺从"], mnemonic: "ob(加强) + fusc(黑) + ate → 涂黑使看不清 → 混淆", cloze: "Politicians sometimes use jargon to _____ the real issue." },
+          { word: "pernicious", phonetic: "/pəˈnɪʃəs/", pos: "adj.", syllables: 3, meaning: "有害的，恶性的，致命的", distractors: ["有益健康的", "坚持不懈的", "珍贵稀有的"], mnemonic: "per(完全) + nic(毒害) + ious → 彻底毒害的 → 恶性的", cloze: "Fake news has a _____ effect on public trust." },
+          { word: "sycophant", phonetic: "/ˈsɪkəfænt/", pos: "n.", syllables: 3, meaning: "马屁精，阿谀奉承者", distractors: ["交响乐团", "心理学家", "批评家，评论员"], mnemonic: "syco(无花果) + phant(揭发) → 古希腊靠告密讨好权贵的人", cloze: "Surrounded by _____, the CEO rarely heard the honest truth." }
         ]
       },
       {
         id: "business",
-        name: "商务与独立品牌词",
+        name: "商务与外贸词",
+        tag: "BUSINESS",
         icon: "💼",
-        tag: "职场",
-        desc: "外贸出海、独立品牌运营与商业谈判高频词",
+        desc: "跨境电商、外贸谈判与独立出海高频实用词",
         words: [
-          { word: "aesthetic", phonetic: "/esˈθetɪk/", pos: "n.", syllables: 3, meaning: "美学调性，审美", distractors: ["预算", "物流", "库存"], mnemonic: "品牌视觉与设计调性的核心词", cloze: "Minimalist stationery defines the brand's core _____." },
-          { word: "benchmark", phonetic: "/ˈbentʃmɑːrk/", pos: "n.", syllables: 2, meaning: "基准，标杆", distractors: ["商标", "折扣", "发票"], mnemonic: "bench(工作台) + mark(记号) → 测量标准 → 标杆", cloze: "Their design set a new _____ for indie brands." },
-          { word: "collaborate", phonetic: "/kəˈlæbəreɪt/", pos: "v.", syllables: 4, meaning: "合作，联名", distractors: ["竞争", "清算", "崩溃"], mnemonic: "col(共同) + labor(劳动) + ate → 共同劳动 → 合作", cloze: "Two indie studios decided to _____ on a limited edition." },
-          { word: "curate", phonetic: "/kjʊˈreɪt/", pos: "v.", syllables: 2, meaning: "策展，精选", distractors: ["治愈", "制造", "模仿"], mnemonic: "cur(关心/照料) + ate → 精心挑选呈现 → 精选", cloze: "We _____ unique items from independent makers." },
-          { word: "leverage", phonetic: "/ˈlevərɪdʒ/", pos: "v.", syllables: 3, meaning: "充分利用，撬动", distractors: ["平均", "交付", "削减"], mnemonic: "lever(杠杆) + age → 用杠杆撬动资源", cloze: "Small teams can _____ AI tools to build games fast." },
-          { word: "niche", phonetic: "/niːʃ/", pos: "n.", syllables: 1, meaning: "小众市场，细分领域", distractors: ["大众", "巨头", "泡沫"], mnemonic: "法语借词 → 精准的小众利基市场", cloze: "Focusing on a passionate _____ builds loyal customers." },
-          { word: "prototype", phonetic: "/ˈproʊtətaɪp/", pos: "n.", syllables: 3, meaning: "原型，样机", distractors: ["专利", "海报", "利润"], mnemonic: "proto(原始) + type(模型) → 最初的模型 → 原型", cloze: "We built a playable _____ in just one afternoon." },
-          { word: "retention", phonetic: "/rɪˈtenʃn/", pos: "n.", syllables: 3, meaning: "留存率，记忆保持", distractors: ["注意力", "意图", "扩张"], mnemonic: "re(回) + tent(握) + ion → 留住用户/记忆 → 留存", cloze: "Gamification dramatically improves user _____." },
-          { word: "scalability", phonetic: "/ˌskeɪləˈbɪləti/", pos: "n.", syllables: 5, meaning: "可扩展性，规模化能力", distractors: ["稳定性", "安全性", "兼容性"], mnemonic: "scale(规模) + ability(能力) → 业务快速扩张的能力", cloze: "Cloud databases provide high _____ for growing apps." },
-          { word: "monetize", phonetic: "/ˈmɑːnɪtaɪz/", pos: "v.", syllables: 3, meaning: "变现，商业化", distractors: ["垄断", "监控", "现代化"], mnemonic: "monet(钱币) + ize(使) → 把流量转化为收入 → 变现", cloze: "Indie developers can _____ apps through subscriptions." },
-          { word: "iteration", phonetic: "/ˌɪtəˈreɪʃn/", pos: "n.", syllables: 4, meaning: "迭代，版本更新", distractors: ["互动", "模仿", "中断"], mnemonic: "iter(重复/再) + ation → 不断打磨升级 → 迭代", cloze: "Rapid _____ based on user feedback is key to success." },
-          { word: "conversion", phonetic: "/kənˈvɜːrʒn/", pos: "n.", syllables: 3, meaning: "转化率，转变", distractors: ["对话", "保守", "便利"], mnemonic: "con + vers(转) + ion → 访客转化为付费用户", cloze: "A clear onboarding flow boosts user _____." }
+          { word: "leverage", phonetic: "/ˈliːvərɪdʒ/", pos: "v.", syllables: 3, meaning: "充分利用，杠杆作用", distractors: ["平均分配", "大幅削减", "完全放弃"], mnemonic: "lever(杠杆) + age → 用杠杆四两拨千斤 → 充分利用", cloze: "Startups can _____ AI tools to compete with much larger companies." },
+          { word: "merchandise", phonetic: "/ˈmɜːtʃəndaɪs/", pos: "n.", syllables: 3, meaning: "商品，货物", distractors: ["发票，收据", "仓库，码头", "关税，汇率"], mnemonic: "merchand(商人) + ise → 商人买卖的货物", cloze: "All damaged _____ can be returned within thirty days for a refund." },
+          { word: "negotiate", phonetic: "/nɪˈɡəʊʃieɪt/", pos: "v.", syllables: 4, meaning: "谈判，协商，洽谈", distractors: ["忽视，忽略", "航行，驾驶", "提名，任命"], mnemonic: "neg(不) + oti(闲暇) + ate → 不闲着忙于交易 → 谈判", cloze: "We are meeting tomorrow to _____ the terms of the partnership." },
+          { word: "procurement", phonetic: "/prəˈkjʊəmənt/", pos: "n.", syllables: 3, meaning: "采购，获得", distractors: ["生产，制造", "促销，推广", "程序，步骤"], mnemonic: "pro(向前) + cure(关心/办理) + ment → 采办物资 → 采购", cloze: "She works in the global _____ department sourcing raw materials." },
+          { word: "retention", phonetic: "/rɪˈtenʃn/", pos: "n.", syllables: 3, meaning: "留存率，保留，记忆力", distractors: ["流失率，离职", "意图，目的", "注意，关注"], mnemonic: "re(回) + tent(拿住) + ion → 把用户留住 → 留存", cloze: "Improving user _____ is the key to sustainable app growth." },
+          { word: "scalable", phonetic: "/ˈskeɪləbl/", pos: "adj.", syllables: 3, meaning: "可扩展的，可规模化的", distractors: ["易碎的，脆弱的", "稀缺的，有限的", "固定的，僵化的"], mnemonic: "scale(规模) + able → 能够放大规模的", cloze: "Investors love software businesses with highly _____ models." },
+          { word: "tariff", phonetic: "/ˈtærɪf/", pos: "n.", syllables: 2, meaning: "关税，价目表", distractors: ["利润，收益", "商标，专利", "物流，运输"], mnemonic: "tar + iff → 进出口货物征收的关税", cloze: "The new import _____ raised the cost of foreign electronics." },
+          { word: "wholesale", phonetic: "/ˈhəʊlseɪl/", pos: "n.", syllables: 2, meaning: "批发；adj. 大规模的", distractors: ["零售，散卖", "拍卖，竞价", "清仓，折扣"], mnemonic: "whole(整个) + sale(卖) → 整批卖出 → 批发", cloze: "Buying directly from the factory gives us a much lower _____ price." }
         ]
       }
     ];
 
-    // Flatten all words for Challenge Mode & Distractor generation
-    let ALL_WORDS_FLAT = VOCAB_BOOKS.flatMap(b => b.words.map(w => ({ ...w, bookName: b.name })));
-
     // =========================================================================
-    // 1A. ON-DEMAND SINGLE-BOOK RESOURCE DOWNLOADER & LOCAL CACHE (按需下载单本词库)
+    // 2. CORE CONSTANTS, SOUND ENGINE & PERSISTENT STORAGE
     // =========================================================================
-    const DECK_CACHE_PREFIX = 'wb_deck_cache_v1_';
-    const downloadedBookIds = new Set(['primary', 'business']); // Built-in complete decks
-    let isDownloadingDeck = false;
+    const SAVE_STORAGE_KEY = "WB_ARCADE_SAVE_V2";
 
-    function restoreCachedBookFromStorage(bookId) {
-      if (downloadedBookIds.has(bookId)) return true;
-      const book = VOCAB_BOOKS.find(b => b.id === bookId);
-      if (!book) return false;
-      if (book.isCustom) {
-        downloadedBookIds.add(bookId);
-        return true;
-      }
-      try {
-        const cachedRaw = localStorage.getItem(DECK_CACHE_PREFIX + bookId);
-        if (cachedRaw) {
-          const parsedWords = JSON.parse(cachedRaw);
-          if (Array.isArray(parsedWords) && parsedWords.length > 0) {
-            const existingSet = new Set(book.words.map(w => w.word.toLowerCase()));
-            parsedWords.forEach(item => {
-              if (!existingSet.has(item.word.toLowerCase())) {
-                book.words.push(item);
-                existingSet.add(item.word.toLowerCase());
-              }
-            });
-            downloadedBookIds.add(bookId);
-            ALL_WORDS_FLAT = VOCAB_BOOKS.flatMap(b => b.words.map(w => ({ ...w, bookName: b.name })));
-            return true;
-          }
-        }
-      } catch (e) {
-        console.warn('Cache read failed:', e);
-      }
-      return false;
-    }
-
-    async function fetchDeckFromMirrors(fileName) {
-      for (const base of CLOUD_DECK_MIRRORS) {
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 5500);
-          const res = await fetch(base + fileName, { signal: controller.signal });
-          clearTimeout(timeoutId);
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data) && data.length > 20) return data;
-          }
-        } catch (e) {
-          // Try next CDN mirror
-        }
-      }
-      return null;
-    }
-
-    async function downloadSingleBookResource(bookId, showProgressUI = true) {
-      if (restoreCachedBookFromStorage(bookId)) return true;
-      const deckMeta = CLOUD_DECK_FILES[bookId];
-      const book = VOCAB_BOOKS.find(b => b.id === bookId);
-      if (!deckMeta || !book) {
-        downloadedBookIds.add(bookId);
-        return true;
-      }
-
-      if (isDownloadingDeck) return false;
-      isDownloadingDeck = true;
-
-      const progBox = document.getElementById('download-progress-box');
-      const statusTxt = document.getElementById('download-status-text');
-      const pctTxt = document.getElementById('download-pct-text');
-      const barFill = document.getElementById('download-bar-fill');
-
-      let fakePct = 8;
-      let progressTimer = null;
-
-      if (showProgressUI && progBox) {
-        progBox.classList.remove('hidden');
-        statusTxt.textContent = `📥 正在下载《${book.name}》资源包 (${deckMeta.estSize})...`;
-        pctTxt.textContent = `${fakePct}%`;
-        barFill.style.width = `${fakePct}%`;
-
-        progressTimer = setInterval(() => {
-          if (fakePct < 88) {
-            fakePct += Math.floor(Math.random() * 9) + 3;
-            fakePct = Math.min(88, fakePct);
-            pctTxt.textContent = `${fakePct}%`;
-            barFill.style.width = `${fakePct}%`;
-          }
-        }, 140);
-      }
-
-      try {
-        const rawList = await fetchDeckFromMirrors(deckMeta.file);
-        if (rawList) {
-          const existingSet = new Set(book.words.map(w => w.word.toLowerCase()));
-          const fallbackMeanings = ALL_WORDS_FLAT.map(w => w.meaning);
-          const parsedBatch = [];
-
-          for (let i = 0; i < rawList.length; i++) {
-            const entry = rawList[i];
-            const w = (entry.word || '').trim();
-            if (!w || !/^[a-zA-Z\-']+$/.test(w) || existingSet.has(w.toLowerCase())) continue;
-
-            const transArr = Array.isArray(entry.translations) ? entry.translations : [];
-            const firstTrans = transArr[0] || {};
-            const meaning = (firstTrans.translation || entry.meaning || '').trim();
-            if (!meaning) continue;
-
-            const rawPos = (firstTrans.type || '').trim();
-            const pos = rawPos ? (rawPos.endsWith('.') ? rawPos : `${rawPos}.`) : estimatePos(w.toLowerCase(), meaning);
-            const syllables = estimateSyllables(w);
-            const phrase = (Array.isArray(entry.phrases) && entry.phrases[0])
-              ? `${entry.phrases[0].phrase} (${entry.phrases[0].translation})`
-              : `${book.name}核心词汇 · ${syllables} 音节`;
-
-            existingSet.add(w.toLowerCase());
-            parsedBatch.push({
-              word: w,
-              phonetic: entry.us ? `/${entry.us}/` : `/${w.toLowerCase()}/`,
-              pos,
-              syllables,
-              meaning,
-              distractors: shuffleArray(fallbackMeanings).filter(m => m !== meaning).slice(0, 3),
-              mnemonic: phrase,
-              cloze: `To master this ${book.tag} topic, you need to understand _____ (${pos}).`
-            });
-          }
-
-          if (parsedBatch.length > 0) {
-            book.words.push(...parsedBatch);
-            try {
-              localStorage.setItem(DECK_CACHE_PREFIX + bookId, JSON.stringify(parsedBatch));
-            } catch (storageErr) {
-              console.warn('Storage quota exceeded, keeping in memory:', storageErr);
-            }
-          }
-        }
-        downloadedBookIds.add(bookId);
-        ALL_WORDS_FLAT = VOCAB_BOOKS.flatMap(b => b.words.map(item => ({ ...item, bookName: b.name })));
-
-        if (progressTimer) clearInterval(progressTimer);
-        if (showProgressUI && progBox) {
-          statusTxt.textContent = `✅ 《${book.name}》下载完成！已存入本地离线词库 (${book.words.length} 词)`;
-          pctTxt.textContent = '100%';
-          barFill.style.width = '100%';
-          sfxCoin();
-          await new Promise(r => setTimeout(r, 450));
-          progBox.classList.add('hidden');
-        }
-        return true;
-      } finally {
-        if (progressTimer) clearInterval(progressTimer);
-        isDownloadingDeck = false;
-      }
-    }
-
-    // =========================================================================
-    // 1B. LOCAL STORAGE AUTO-SAVE, CROSS-DEVICE SAVE CODE & CUSTOM DECK PARSER
-    // =========================================================================
-    const STORAGE_KEYS = {
-      PROGRESS: 'wb_vocab_progress_v1',
-      CUSTOM_BOOKS: 'wb_custom_books_v1',
-      SETTINGS: 'wb_user_settings_v1'
+    const TIER_META = {
+      1: { name: "Lv.1 初见", chips: 10, mult: 0, badgeClass: "bg-slate-800 text-slate-300 border-slate-500" },
+      2: { name: "Lv.2 识义", chips: 25, mult: 0, badgeClass: "bg-emerald-950 text-emerald-300 border-emerald-400" },
+      3: { name: "Lv.3 回想", chips: 45, mult: 2, badgeClass: "bg-cyan-950 text-cyan-300 border-cyan-400" },
+      4: { name: "Lv.4 语境", chips: 75, mult: 4, badgeClass: "bg-purple-950 text-purple-300 border-purple-400" },
+      5: { name: "Lv.5 掌控", chips: 130, mult: 8, badgeClass: "bg-amber-950 text-amber-300 border-amber-400" }
     };
 
-    function saveAllToLocalStorage() {
-      try {
-        const serializedProgress = {};
-        Object.keys(bookProgressStore).forEach(bookId => {
-          const entry = bookProgressStore[bookId];
-          serializedProgress[bookId] = {
-            learnedWords: Array.from(entry.learnedWords || []),
-            wordStats: entry.wordStats || {}
-          };
-        });
-        localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(serializedProgress));
+    const CURSE_META = {
+      1: { label: "🩸 1层·猩红诅咒", mult: 2.0, bonusChips: 30, penalty: 30 },
+      2: { label: "🔮 2层·暗紫深渊", mult: 3.5, bonusChips: 70, penalty: 50 },
+      3: { label: "🌋 3层·地狱火MAX", mult: 6.0, bonusChips: 150, penalty: 80 }
+    };
 
-        const customBooks = VOCAB_BOOKS.filter(b => b.isCustom);
-        localStorage.setItem(STORAGE_KEYS.CUSTOM_BOOKS, JSON.stringify(customBooks));
+    const JOKER_CATALOG = [
+      { id: "vowel_hunter", name: "元音共振器", icon: "🎰", cost: 5, desc: "打出的每张计分牌，其单词中每含 1 个元音字母 (A/E/I/O/U)，额外 +8 筹码。" },
+      { id: "poly_scholar", name: "多音节增幅器", icon: "📡", cost: 6, desc: "打出 3 音节及以上的长难词时，每张长词直接提供 +3 倍率。" },
+      { id: "swift_blade", name: "超频快刀手", icon: "⚡", cost: 6, desc: "答题速度在 2.5 秒内完成时，SWIFT CRIT 奖励从 +1 倍率暴涨至 +4 倍率！" },
+      { id: "curse_eater", name: "深渊吞噬者", icon: "😈", cost: 7, desc: "成功净化诅咒错词卡时，额外再获得 +60 筹码与 +2 倍率。" },
+      { id: "pos_alchemist", name: "词性炼金术", icon: "🧪", cost: 5, desc: "打出任意【词性同花】或【对子】牌型时，基础倍率额外翻 ×1.5 倍。" },
+      { id: "gold_printer", name: "霓虹印钞机", icon: "💸", cost: 5, desc: "每次出牌若包含 Lv.4 紫卡或 Lv.5 金卡，立即额外获得 +$2 霓虹币。" }
+    ];
 
-        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({
-          selectedBookId,
-          dailyQuota,
-          currentDifficulty
-        }));
-      } catch (err) {
-        console.warn('LocalStorage save failed:', err);
-      }
-    }
+    const CONSUMABLE_CATALOG = [
+      { id: "highlighter", name: "荧光升阶笔", icon: "🖍️", cost: 3, desc: "立即将手牌中所有 Lv.1 灰卡直接升阶为 Lv.2 绿卡。" },
+      { id: "purifier", name: "错题净化液", icon: "🧴", cost: 3, desc: "消除手牌中所有诅咒卡的 1 层黑化诅咒并恢复状态。" },
+      { id: "reroll_hand", name: "量子洗牌器", icon: "🔄", cost: 2, desc: "免费将当前未选中的手牌全部重新抽取一遍（不消耗弃牌次数）。" },
+      { id: "overclock", name: "超频脉冲电池", icon: "🔋", cost: 4, desc: "本回合立即恢复 +1 次出牌机会 (HANDS) 与 +1 次弃牌机会。" }
+    ];
 
-    function loadAllFromLocalStorage() {
-      try {
-        const savedCustom = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_BOOKS) || '[]');
-        if (Array.isArray(savedCustom) && savedCustom.length > 0) {
-          savedCustom.forEach(cb => {
-            if (!VOCAB_BOOKS.some(b => b.id === cb.id)) {
-              VOCAB_BOOKS.unshift(cb);
-              downloadedBookIds.add(cb.id);
-            }
-          });
-          ALL_WORDS_FLAT = VOCAB_BOOKS.flatMap(b => b.words.map(w => ({ ...w, bookName: b.name })));
-        }
+    const BOSS_MODIFIERS = [
+      { id: "no_verb", text: "BOSS限制：动词 (v.) 计分时基础筹码减半" },
+      { id: "short_only", text: "BOSS限制：1~2音节短词无法提供额外倍率" },
+      { id: "blind_pos", text: "BOSS限制：本关所有手牌隐藏词性提示" }
+    ];
 
-        const savedProg = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || '{}');
-        Object.keys(savedProg).forEach(bookId => {
-          bookProgressStore[bookId] = {
-            learnedWords: new Set(savedProg[bookId].learnedWords || []),
-            wordStats: savedProg[bookId].wordStats || {}
-          };
-        });
+    const DIFFICULTY_CONFIG = {
+      easy: { label: "🟢 休闲玩家·全提示 ▾", badgeClass: "px-2.5 py-0.5 text-xs font-black rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/60 hover:brightness-125 transition cursor-pointer", targetMult: 0.85, baseMultFactor: 1.0 },
+      normal: { label: "🟡 霓虹牌手·阶梯隐藏 ▾", badgeClass: "px-2.5 py-0.5 text-xs font-black rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/60 hover:brightness-125 transition cursor-pointer", targetMult: 1.0, baseMultFactor: 1.0 },
+      nightmare: { label: "🔴 赛博噩梦·全盲试炼 ▾", badgeClass: "px-2.5 py-0.5 text-xs font-black rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/70 hover:brightness-125 transition cursor-pointer", targetMult: 1.5, baseMultFactor: 1.5 }
+    };
 
-        const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
-        if (savedSettings.selectedBookId && VOCAB_BOOKS.some(b => b.id === savedSettings.selectedBookId)) {
-          selectedBookId = savedSettings.selectedBookId;
-        }
-        if (savedSettings.dailyQuota) {
-          dailyQuota = savedSettings.dailyQuota;
-          const slider = document.getElementById('plan-daily-slider');
-          if (slider) slider.value = dailyQuota;
-        }
-        if (savedSettings.currentDifficulty && DIFFICULTY_CONFIG[savedSettings.currentDifficulty]) {
-          currentDifficulty = savedSettings.currentDifficulty;
-        }
-      } catch (err) {
-        console.warn('LocalStorage load failed:', err);
-      }
-    }
-
-    function exportSaveCode() {
-      saveAllToLocalStorage();
-      const payload = {
-        v: 1,
-        t: Date.now(),
-        p: JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || '{}'),
-        c: JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_BOOKS) || '[]'),
-        s: JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}')
-      };
-      const encoded = 'WB_SAVE_' + btoa(encodeURIComponent(JSON.stringify(payload)));
-      const tempInput = document.createElement('textarea');
-      tempInput.value = encoded;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-
-      sfxCoin();
-      spawnFloatingText("📤 存档码已复制！快粘贴保存到微信收藏", "#00ff66", "28%");
-    }
-
-    function openRestoreModal() {
-      document.getElementById('restore-code-input').value = '';
-      document.getElementById('restore-error-msg').classList.add('hidden');
-      document.getElementById('restore-modal').classList.remove('hidden');
-    }
-
-    function closeRestoreModal() {
-      document.getElementById('restore-modal').classList.add('hidden');
-    }
-
-    function applyRestoreCode() {
-      const raw = document.getElementById('restore-code-input').value.trim();
-      const errEl = document.getElementById('restore-error-msg');
-      if (!raw.startsWith('WB_SAVE_')) {
-        errEl.textContent = '存档码格式错误，请确保完整复制了以 WB_SAVE_ 开头的文本！';
-        errEl.classList.remove('hidden');
-        sfxError();
-        return;
-      }
-      try {
-        const jsonStr = decodeURIComponent(atob(raw.replace('WB_SAVE_', '')));
-        const payload = JSON.parse(jsonStr);
-        if (payload.p) localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(payload.p));
-        if (payload.c) localStorage.setItem(STORAGE_KEYS.CUSTOM_BOOKS, JSON.stringify(payload.c));
-        if (payload.s) localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(payload.s));
-
-        loadAllFromLocalStorage();
-        renderActiveBookCard();
-        updatePlanCalculator();
-        closeRestoreModal();
-        sfxJackpot();
-        spawnFloatingText("⚡ 全部词书与错题进度已跨设备恢复！", "#00f3ff", "30%");
-      } catch (e) {
-        errEl.textContent = '存档码解析失败，可能复制时遗漏了部分字符。';
-        errEl.classList.remove('hidden');
-        sfxError();
-      }
-    }
-
-    function estimateSyllables(word) {
-      const clean = word.toLowerCase().replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '');
-      const matches = clean.match(/[aeiouy]{1,2}/g);
-      return Math.max(1, Math.min(6, matches ? matches.length : 1));
-    }
-
-    function estimatePos(word, meaning) {
-      if (meaning.includes('地') && word.endsWith('ly')) return 'adv.';
-      if (meaning.includes('的') || /(ful|less|ous|ive|able|ible|al|ic)$/.test(word)) return 'adj.';
-      if (/(tion|sion|ment|ness|ity|ance|ence)$/.test(word)) return 'n.';
-      if (/(ate|ize|ify|en)$/.test(word)) return 'v.';
-      return 'n.';
-    }
-
-    function openCustomImportModal() {
-      document.getElementById('custom-import-error').classList.add('hidden');
-      document.getElementById('custom-import-modal').classList.remove('hidden');
-    }
-
-    function closeCustomImportModal() {
-      document.getElementById('custom-import-modal').classList.add('hidden');
-    }
-
-    function fillSampleCustomWords() {
-      document.getElementById('custom-deck-name').value = '考前突击高频生词本';
-      document.getElementById('custom-deck-textarea').value = [
-        'scrutinize 仔细检查，审视',
-        'resilient 有弹性的，适应力强的',
-        'ephemeral 朝生暮死的，短暂的',
-        'pragmatic 务实的，实用主义的',
-        'ubiquitous 无处不在的',
-        'alleviate 减轻，缓和',
-        'ambiguous 模棱两可的',
-        'catalyst 催化剂，促成因素'
-      ].join('\n');
-    }
-
-    function submitCustomDeckImport() {
-      const nameInput = document.getElementById('custom-deck-name').value.trim() || '自定义生词本';
-      const rawText = document.getElementById('custom-deck-textarea').value.trim();
-      const errEl = document.getElementById('custom-import-error');
-
-      if (!rawText) {
-        errEl.textContent = '请先粘贴至少 3 个英文单词与中文释义！';
-        errEl.classList.remove('hidden');
-        sfxError();
-        return;
-      }
-
-      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const parsedWords = [];
-      const fallbackDistractors = ALL_WORDS_FLAT.map(w => w.meaning);
-
-      for (const line of lines) {
-        const match = line.match(/^([a-zA-Z\-']+)\s*(?:[\t\-–—:：|]+|\s+)\s*(.+)$/);
-        if (match) {
-          const word = match[1].trim();
-          const meaning = match[2].trim();
-          const pos = estimatePos(word.toLowerCase(), meaning);
-          const syllables = estimateSyllables(word);
-          const distractors = shuffleArray(fallbackDistractors).filter(m => m !== meaning).slice(0, 3);
-          parsedWords.push({
-            word,
-            phonetic: `/${word.toLowerCase()}/`,
-            pos,
-            syllables,
-            meaning,
-            distractors,
-            mnemonic: `自建词库核心词 · ${syllables} 音节`,
-            cloze: `Please complete the sentence with the word _____ (${pos}).`
-          });
-        }
-      }
-
-      if (parsedWords.length < 3) {
-        errEl.textContent = `仅成功识别出 ${parsedWords.length} 个有效单词，请确保每行格式为“英文单词 空格 中文释义”（至少 3 个）。`;
-        errEl.classList.remove('hidden');
-        sfxError();
-        return;
-      }
-
-      const newBookId = 'custom_' + Date.now();
-      VOCAB_BOOKS.unshift({
-        id: newBookId,
-        name: nameInput,
-        icon: '⭐',
-        tag: '自建',
-        desc: `玩家自定义导入词书（共 ${parsedWords.length} 词）`,
-        isCustom: true,
-        words: parsedWords
-      });
-
-      downloadedBookIds.add(newBookId);
-      ALL_WORDS_FLAT = VOCAB_BOOKS.flatMap(b => b.words.map(w => ({ ...w, bookName: b.name })));
-      selectedBookId = newBookId;
-      saveAllToLocalStorage();
-
-      closeCustomImportModal();
-      const drawer = document.getElementById('inline-book-drawer');
-      if (drawer) drawer.classList.add('hidden');
-      const toggleBtn = document.getElementById('btn-toggle-drawer');
-      if (toggleBtn) toggleBtn.textContent = '📚 更换词书 ▾';
-      renderActiveBookCard();
-      updatePlanCalculator();
-      sfxJackpot();
-      spawnFloatingText(`⭐ 成功导入 ${parsedWords.length} 个自建单词！`, '#ffd700', '30%');
-    }
-
-    // =========================================================================
-    // 2. RETRO ARCADE WEB AUDIO SYNTHESIZER & FULLSCREEN PARTICLE ENGINE
-    // =========================================================================
-    let soundEnabled = true;
+    // Web Audio Arcade Synthesizer
     let audioCtx = null;
+    let soundEnabled = true;
 
-    function getAudioCtx() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-      return audioCtx;
-    }
-
-    function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12, slideTo = null) {
+    function playTone(freq, type = "sine", duration = 0.12, vol = 0.12, delay = 0) {
       if (!soundEnabled) return;
       try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
         osc.type = type;
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
-        gain.gain.setValueAtTime(gainVal, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
         osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
       } catch (e) {}
     }
 
-    function sfxSelect(isSelecting) {
-      playTone(isSelecting ? 520 : 340, 'triangle', 0.08, 0.1, isSelecting ? 780 : 240);
-    }
-
-    function sfxTick(step = 0) {
-      playTone(420 + step * 75, 'square', 0.09, 0.08, 520 + step * 95);
-    }
-
-    function sfxCrit() {
-      playTone(587.33, 'sawtooth', 0.12, 0.11, 880);
-      setTimeout(() => playTone(1174.66, 'triangle', 0.18, 0.13), 65);
-    }
-
-    function sfxJackpot() {
-      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
-      notes.forEach((n, idx) => {
-        setTimeout(() => playTone(n, 'triangle', 0.22, 0.14), idx * 65);
-      });
-    }
-
-    function sfxError() {
-      playTone(190, 'sawtooth', 0.25, 0.15, 95);
-    }
-
-    function sfxCoin() {
-      playTone(987.77, 'sine', 0.08, 0.12);
-      setTimeout(() => playTone(1318.51, 'sine', 0.18, 0.12), 70);
+    function playSfx(kind) {
+      if (kind === "select") playTone(520, "triangle", 0.07, 0.08);
+      else if (kind === "deselect") playTone(360, "triangle", 0.06, 0.06);
+      else if (kind === "correct") {
+        playTone(587.33, "sine", 0.12, 0.14, 0);
+        playTone(880, "sine", 0.18, 0.16, 0.08);
+      } else if (kind === "wrong") {
+        playTone(180, "sawtooth", 0.22, 0.16, 0);
+        playTone(130, "sawtooth", 0.26, 0.16, 0.12);
+      } else if (kind === "jackpot") {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => playTone(f, "triangle", 0.22, 0.15, idx * 0.08));
+      } else if (kind === "buy") {
+        playTone(660, "sine", 0.1, 0.12, 0);
+        playTone(990, "sine", 0.15, 0.12, 0.07);
+      }
     }
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+      const btn = document.getElementById("btn-sound");
+      if (btn) btn.textContent = soundEnabled ? "🔊" : "🔇";
     }
 
-    // Particle FX Canvas
-    const fxCanvas = document.getElementById('fx-canvas');
-    const fxCtx = fxCanvas.getContext('2d');
+    // Particle FX Canvas Engine
     let particles = [];
+    function initFxCanvas() {
+      const canvas = document.getElementById("fx-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
 
-    function resizeFxCanvas() {
-      fxCanvas.width = window.innerWidth;
-      fxCanvas.height = window.innerHeight;
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.alpha -= 0.022;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
     }
-    window.addEventListener('resize', resizeFxCanvas);
-    resizeFxCanvas();
 
-    function spawnParticles(x, y, color = '#00f3ff', count = 28) {
+    function spawnBurst(color = "#00f3ff", count = 26) {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = 2 + Math.random() * 7;
+        const speed = 2.5 + Math.random() * 6.5;
         particles.push({
-          x,
-          y,
+          x: cx,
+          y: cy,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.5,
-          size: 2.5 + Math.random() * 4,
+          vy: Math.sin(angle) * speed - 2,
+          size: 2.5 + Math.random() * 3.5,
           color,
-          alpha: 1,
-          decay: 0.018 + Math.random() * 0.02
+          alpha: 1
         });
       }
     }
 
-    function animateParticles() {
-      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.18;
-        p.alpha -= p.decay;
-        if (p.alpha <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        fxCtx.save();
-        fxCtx.globalAlpha = Math.max(0, p.alpha);
-        fxCtx.fillStyle = p.color;
-        fxCtx.shadowColor = p.color;
-        fxCtx.shadowBlur = 10;
-        fxCtx.fillRect(p.x, p.y, p.size, p.size);
-        fxCtx.restore();
-      }
-      requestAnimationFrame(animateParticles);
-    }
-    animateParticles();
-
-    function spawnFloatingText(text, color = '#00f3ff', topPct = '36%') {
-      const el = document.createElement('div');
-      el.className = 'damage-float font-arcade font-black text-xl sm:text-3xl tracking-wider text-center px-3';
-      el.style.top = topPct;
+    function showFloatBanner(text, color = "#00f3ff") {
+      const el = document.createElement("div");
+      el.className = "damage-float font-arcade text-xl sm:text-3xl font-black";
+      el.style.top = "44%";
       el.style.color = color;
       el.textContent = text;
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), 1150);
-    }
-
-    function triggerScreenShake() {
-      const body = document.body;
-      body.classList.remove('shake-hard');
-      void body.offsetWidth;
-      body.classList.add('shake-hard');
-    }
-
-    // =========================================================================
-    // 3. GAME CONSTANTS: TIERS, CURSE LEVELS, JOKERS, CONSUMABLES & STAKES
-    // =========================================================================
-    const TIER_META = {
-      1: { label: "Lv.1 初见", chips: 10, mult: 0, textColor: "text-slate-300" },
-      2: { label: "Lv.2 识义", chips: 25, mult: 0, textColor: "text-emerald-300" },
-      3: { label: "Lv.3 回想", chips: 45, mult: 2, textColor: "text-cyan-300" },
-      4: { label: "Lv.4 语境", chips: 75, mult: 4, textColor: "text-purple-300" },
-      5: { label: "Lv.5 掌控", chips: 130, mult: 8, textColor: "text-amber-300" }
-    };
-
-    const CURSE_META = {
-      1: { name: "🩸 1层·猩红诅咒", mult: 2.0, penalty: 30, css: "tier-curse-1", badge: "bg-rose-600 text-white" },
-      2: { name: "🔮 2层·暗紫深渊", mult: 3.5, penalty: 50, css: "tier-curse-2", badge: "bg-fuchsia-600 text-white" },
-      3: { name: "🌋 3层·黑金地狱火", mult: 6.0, penalty: 80, css: "tier-curse-3", badge: "bg-amber-400 text-slate-950" }
-    };
-
-    const DIFFICULTY_CONFIG = {
-      easy: {
-        badgeText: "🟢 休闲玩家·全提示 ▾",
-        targetMult: 0.85,
-        baseMultScale: 1.0,
-        hideRule: () => false
-      },
-      normal: {
-        badgeText: "🟡 霓虹牌手·阶梯隐藏 ▾",
-        targetMult: 1.0,
-        baseMultScale: 1.0,
-        hideRule: (card) => card.tier >= 3 && !card.curseLevel
-      },
-      nightmare: {
-        badgeText: "🔴 赛博噩梦·全盲试炼 ▾",
-        targetMult: 1.45,
-        baseMultScale: 1.5,
-        hideRule: () => true
-      }
-    };
-
-    const JOKER_CATALOG = [
-      { id: "j_vowel", name: "元音共振器", icon: "🎰", cost: 4, desc: "打出的每张单词卡中，每包含 1 个元音字母 (a/e/i/o/u)，额外 +6 筹码。" },
-      { id: "j_affix", name: "词根炼金术士", icon: "⚗️", cost: 5, desc: "打出【词缀同源】或【词性同花】时，最终倍率额外 ×1.8。" },
-      { id: "j_curse_hunter", name: "深渊猎魔人", icon: "🗡️", cost: 6, desc: "成功净化任意诅咒错题卡时，额外 +100 筹码且倍率再 +4。" },
-      { id: "j_speedster", name: "神经超频芯片", icon: "⚡", cost: 5, desc: "2.5 秒内快速答对的 SWIFT CRIT 奖励从 +1 倍率提升为 +3 倍率！" },
-      { id: "j_gold_rush", name: "全息印钞机", icon: "💎", cost: 6, desc: "手牌中每包含 1 张 Lv.4 紫卡或 Lv.5 金卡，最终倍率 ×1.35。" },
-      { id: "j_long_word", name: "长难词重炮", icon: "🚀", cost: 4, desc: "打出的单词字母总长度每超过 6 个字母，每多 1 个字母 +12 筹码。" },
-      { id: "j_pair_master", name: "首字母双子星", icon: "👯", cost: 4, desc: "打出【首字母对子】或【首字母三条】时，基础筹码翻倍！" }
-    ];
-
-    const CONSUMABLE_CATALOG = [
-      { id: "c_hint", name: "全息透视镜", icon: "🔍", cost: 2, desc: "立即揭示当前所有手牌的完整词性、音节与隐藏英文提示。" },
-      { id: "c_upgrade", name: "词魂升阶药水", icon: "🧪", cost: 3, desc: "随机将手中 2 张单词卡直接提升 1 个熟练度等级（最高 Lv.5）。" },
-      { id: "c_purify", name: "圣光净化卷轴", icon: "📜", cost: 3, desc: "立即清除手中所有诅咒错题卡的负面惩罚，并转化为 +80 筹码。" },
-      { id: "c_extra_hand", name: "时间沙漏", icon: "⏳", cost: 3, desc: "本关剩余出牌次数 (HANDS) 立即 +1，弃牌次数 +1。" }
-    ];
-
-    const BOSS_MODIFIERS = [
-      { id: "no_lv1", name: "BOSS限制：禁止单独打出 Lv.1 灰卡（必须与其他卡组牌型）" },
-      { id: "min_3", name: "BOSS限制：每次出牌至少包含 3 张词牌" },
-      { id: "tax_discard", name: "BOSS限制：每次弃牌消耗 $1 霓虹币（不足则无法弃牌）" }
-    ];
-
-    // =========================================================================
-    // 4. PERSISTENT PROGRESS STORE & LOBBY / PLAN STATE
-    // =========================================================================
-    const bookProgressStore = {}; // { [bookId]: { learnedWords: Set, wordStats: { [word]: { tier, curseLevel } } } }
-    let selectedBookId = 'cet4';
-    let dailyQuota = 6;
-    let currentDifficulty = 'normal';
-    let gameMode = 'plan'; // 'plan' | 'challenge'
-    let state = null;
-
-    function getBookProgress(bookId) {
-      if (!bookProgressStore[bookId]) {
-        bookProgressStore[bookId] = { learnedWords: new Set(), wordStats: {} };
-      }
-      return bookProgressStore[bookId];
+      setTimeout(() => el.remove(), 1180);
     }
 
     function shuffleArray(arr) {
@@ -1944,1184 +1461,1513 @@
       return copy;
     }
 
-    function switchLobbyMode(mode) {
-      const tabPlan = document.getElementById('lobby-tab-plan');
-      const tabChal = document.getElementById('lobby-tab-challenge');
-      const panelPlan = document.getElementById('lobby-panel-plan');
-      const panelChal = document.getElementById('lobby-panel-challenge');
+    // =========================================================================
+    // 3. GAME STATE & PERSISTENCE (localStorage + Save Codes + Custom Decks)
+    // =========================================================================
+    const gameState = {
+      difficulty: "normal",
+      mode: "plan", // "plan" | "challenge"
+      activeBookId: "cet4",
+      dailyQuota: 6,
+      downloadedBooks: {}, // { [bookId]: true }
+      bookProgress: {},    // { [bookId]: { [wordLower]: { tier: 1..5, curse: 0..3, learned: bool } } }
+      customBooks: [],     // User imported custom decks
+      round: 1,
+      score: 0,
+      targetScore: 300,
+      handsLeft: 4,
+      discardsLeft: 3,
+      money: 6,
+      handUpgradeBonus: 0,
+      bossRule: null,
+      deck: [],
+      hand: [],
+      selectedIds: [],
+      jokers: [],
+      consumables: [],
+      bestHandScore: 0,
+      totalUpgrades: 0,
+      sessionWords: [],
+      isGameActive: false
+    };
 
-      if (mode === 'plan') {
-        tabPlan.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-cyan-500/25 text-cyan-200 border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,243,255,0.2)] transition cursor-pointer";
-        tabChal.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-amber-400/50 transition cursor-pointer";
-        panelPlan.classList.remove('hidden');
-        panelChal.classList.add('hidden');
-      } else {
-        tabChal.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-amber-500/25 text-amber-200 border-2 border-amber-400 shadow-[0_0_20px_rgba(255,215,0,0.2)] transition cursor-pointer";
-        tabPlan.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-cyan-400/50 transition cursor-pointer";
-        panelChal.classList.remove('hidden');
-        panelPlan.classList.add('hidden');
+    function getAllBooks() {
+      return [...gameState.customBooks, ...VOCAB_BOOKS];
+    }
+
+    function getActiveBook() {
+      return getAllBooks().find(b => b.id === gameState.activeBookId) || VOCAB_BOOKS[3];
+    }
+
+    function getWordRecord(bookId, wordStr) {
+      const key = wordStr.toLowerCase();
+      if (!gameState.bookProgress[bookId]) gameState.bookProgress[bookId] = {};
+      if (!gameState.bookProgress[bookId][key]) {
+        gameState.bookProgress[bookId][key] = { tier: 1, curse: 0, learned: false };
       }
-      sfxSelect(true);
+      return gameState.bookProgress[bookId][key];
     }
 
-    function renderActiveBookCard() {
-      const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[0];
-      restoreCachedBookFromStorage(book.id);
-      const prog = getBookProgress(book.id);
-      const isCached = downloadedBookIds.has(book.id);
-      const cloudMeta = CLOUD_DECK_FILES[book.id];
-
-      const totalCount = isCached ? book.words.length : (cloudMeta ? cloudMeta.estWords : book.words.length);
-      const learnedCount = prog.learnedWords.size;
-      const pct = totalCount > 0 ? Math.min(100, Math.round((learnedCount / totalCount) * 100)) : 0;
-
-      document.getElementById('active-book-icon').textContent = book.icon;
-      document.getElementById('active-book-name').textContent = book.name;
-      document.getElementById('active-book-tag').textContent = book.tag;
-      document.getElementById('active-book-desc').textContent = book.desc;
-
-      const cacheBadge = document.getElementById('active-book-cache-badge');
-      if (isCached) {
-        cacheBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
-        cacheBadge.textContent = "✅ 已离线缓存";
-      } else {
-        cacheBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40";
-        cacheBadge.textContent = `☁️ 待下载资源包 (${cloudMeta ? cloudMeta.estSize : '200 KB'})`;
-      }
-
-      document.getElementById('active-book-learned').textContent = learnedCount;
-      document.getElementById('active-book-total').textContent = `${totalCount} 词`;
-      document.getElementById('active-book-pct').textContent = `(${pct}%)`;
-      document.getElementById('active-book-bar').style.width = `${pct}%`;
-    }
-
-    function renderLobbyDeckGrid() {
-      const grid = document.getElementById('deck-grid');
-      if (!grid) return;
-      grid.innerHTML = VOCAB_BOOKS.map(book => {
-        restoreCachedBookFromStorage(book.id);
-        const isSelected = book.id === selectedBookId;
-        const isCached = downloadedBookIds.has(book.id);
-        const cloudMeta = CLOUD_DECK_FILES[book.id];
-        const sizeLabel = isCached ? `${book.words.length}词 · 已缓存` : `📥 ${cloudMeta ? cloudMeta.estSize : '200KB'}`;
-
-        return `
-          <button onclick="selectLobbyBook('${book.id}')"
-            class="text-left p-2.5 rounded-xl border transition cursor-pointer flex items-center gap-2.5 ${isSelected ? 'bg-cyan-950/80 border-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.25)]' : 'bg-black/60 border-white/10 hover:border-cyan-400/50'}">
-            <span class="text-xl shrink-0">${book.icon}</span>
-            <div class="min-w-0 flex-1">
-              <div class="font-black text-xs text-white truncate">${book.name}</div>
-              <div class="text-[10px] font-mono-num ${isCached ? 'text-emerald-300' : 'text-amber-300'} truncate mt-0.5">${sizeLabel}</div>
-            </div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function updatePlanCalculator() {
-      const slider = document.getElementById('plan-daily-slider');
-      dailyQuota = parseInt(slider.value, 10) || 6;
-      document.getElementById('plan-daily-val').textContent = dailyQuota;
-      saveAllToLocalStorage();
-
-      const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[0];
-      const prog = getBookProgress(book.id);
-      const isCached = downloadedBookIds.has(book.id);
-      const cloudMeta = CLOUD_DECK_FILES[book.id];
-      const totalCount = isCached ? book.words.length : (cloudMeta ? cloudMeta.estWords : book.words.length);
-      const remaining = Math.max(0, totalCount - prog.learnedWords.size);
-      const daysEst = remaining === 0 ? 1 : Math.ceil(remaining / dailyQuota);
-
-      document.getElementById('plan-days-est').textContent = daysEst;
-      document.getElementById('plan-mix-hint').textContent = `今日牌库: ${Math.min(dailyQuota, Math.max(3, remaining))}新词 + 复习/错题`;
-    }
-
-    function openDeckLobby() {
-      restoreCachedBookFromStorage(selectedBookId);
-      const drawer = document.getElementById('inline-book-drawer');
-      if (drawer) drawer.classList.add('hidden');
-      const toggleBtn = document.getElementById('btn-toggle-drawer');
-      if (toggleBtn) toggleBtn.textContent = '📚 更换词书 ▾';
-      renderActiveBookCard();
-      updatePlanCalculator();
-      const closeBtn = document.getElementById('btn-close-lobby');
-      if (state && state.deck) closeBtn.classList.remove('hidden');
-      else closeBtn.classList.add('hidden');
-      document.getElementById('lobby-modal').classList.remove('hidden');
-    }
-
-    function closeDeckLobby() {
-      document.getElementById('lobby-modal').classList.add('hidden');
-    }
-
-    function toggleBookDrawer() {
-      const drawer = document.getElementById('inline-book-drawer');
-      const btn = document.getElementById('btn-toggle-drawer');
-      const isHidden = drawer.classList.contains('hidden');
-      if (isHidden) {
-        renderLobbyDeckGrid();
-        document.getElementById('download-progress-box').classList.add('hidden');
-        drawer.classList.remove('hidden');
-        btn.textContent = '📚 收起词书列表 ▴';
-      } else {
-        drawer.classList.add('hidden');
-        btn.textContent = '📚 更换词书 ▾';
-      }
-      sfxSelect(true);
-    }
-
-    async function selectLobbyBook(bookId) {
-      if (isDownloadingDeck) return;
-      selectedBookId = bookId;
-      saveAllToLocalStorage();
-      sfxSelect(true);
-
-      if (!restoreCachedBookFromStorage(bookId)) {
-        await downloadSingleBookResource(bookId, true);
-      }
-
-      const drawer = document.getElementById('inline-book-drawer');
-      if (drawer) drawer.classList.add('hidden');
-      const btn = document.getElementById('btn-toggle-drawer');
-      if (btn) btn.textContent = '📚 更换词书 ▾';
-
-      renderActiveBookCard();
-      updatePlanCalculator();
-    }
-
-    // Build a daily plan session: New Words + Previous Review Words + Stacked Curse Mistakes
-    async function launchPlanSession(reviewOnly = false) {
-      gameMode = 'plan';
-      if (!restoreCachedBookFromStorage(selectedBookId)) {
-        const drawer = document.getElementById('inline-book-drawer');
-        if (drawer) drawer.classList.remove('hidden');
-        const ok = await downloadSingleBookResource(selectedBookId, true);
-        if (!ok) return;
-        if (drawer) drawer.classList.add('hidden');
-        renderActiveBookCard();
-      }
-      closeDeckLobby();
-      document.getElementById('end-modal').classList.add('hidden');
-
-      const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[0];
-      const prog = getBookProgress(book.id);
-
-      const unlearned = book.words.filter(w => !prog.learnedWords.has(w.word));
-      const learned = book.words.filter(w => prog.learnedWords.has(w.word));
-
-      let sessionRawWords = [];
-      if (reviewOnly && learned.length > 0) {
-        const cursedFirst = [...learned].sort((a, b) => {
-          const ca = prog.wordStats[a.word]?.curseLevel || 0;
-          const cb = prog.wordStats[b.word]?.curseLevel || 0;
-          return cb - ca;
-        });
-        sessionRawWords = cursedFirst.slice(0, Math.max(8, dailyQuota + 4));
-      } else {
-        const newBatch = shuffleArray(unlearned).slice(0, dailyQuota);
-        const cursedLearned = learned.filter(w => (prog.wordStats[w.word]?.curseLevel || 0) > 0);
-        const normalLearned = learned.filter(w => !(prog.wordStats[w.word]?.curseLevel || 0));
-        const reviewBatch = [
-          ...shuffleArray(cursedLearned).slice(0, 4),
-          ...shuffleArray(normalLearned).slice(0, 4)
-        ];
-        sessionRawWords = [...newBatch, ...reviewBatch];
-        if (sessionRawWords.length < 6) {
-          const extra = shuffleArray(book.words).filter(w => !sessionRawWords.some(s => s.word === w.word));
-          sessionRawWords.push(...extra.slice(0, 8 - sessionRawWords.length));
-        }
-      }
-
-      const cards = sessionRawWords.map((w, idx) => {
-        const savedStat = prog.wordStats[w.word] || { tier: 1, curseLevel: 0 };
-        return {
-          ...w,
-          uid: `${book.id}_${w.word}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
-          bookId: book.id,
-          tier: savedStat.tier || 1,
-          curseLevel: savedStat.curseLevel || 0,
-          revealedHint: false
-        };
+    function getBookStats(book) {
+      const prog = gameState.bookProgress[book.id] || {};
+      let learnedCount = 0;
+      let curseCount = 0;
+      book.words.forEach(w => {
+        const rec = prog[w.word.toLowerCase()];
+        if (rec && rec.learned) learnedCount++;
+        if (rec && rec.curse > 0) curseCount++;
       });
-
-      initGameState(cards, book.name);
-      sfxJackpot();
-      spawnFloatingText(reviewOnly ? "🔥 错题与往期词汇专项复习开战！" : `⚡ ${book.name} · 今日词场启动！`, "#00f3ff", "28%");
-    }
-
-    function launchChallengeSession() {
-      gameMode = 'challenge';
-      closeDeckLobby();
-      document.getElementById('end-modal').classList.add('hidden');
-
-      const mixed = shuffleArray(ALL_WORDS_FLAT).slice(0, 18);
-      const cards = mixed.map((w, idx) => ({
-        ...w,
-        uid: `chal_${w.word}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
-        bookId: null,
-        tier: Math.floor(Math.random() * 4) + 1,
-        curseLevel: Math.random() < 0.18 ? 1 : 0,
-        revealedHint: false
-      }));
-
-      initGameState(cards, "👑 大佬无尽挑战");
-      sfxJackpot();
-      spawnFloatingText("👑 大佬无尽词汇大乱斗 · 启动！", "#ffd700", "28%");
-    }
-
-    // =========================================================================
-    // 5. CORE ROGUELIKE STATE & DECK MANAGEMENT
-    // =========================================================================
-    function initGameState(deckCards, bookTitle) {
-      const diff = DIFFICULTY_CONFIG[currentDifficulty];
-      const baseTarget = Math.round(300 * diff.targetMult);
-
-      state = {
-        bookTitle,
-        stage: 1,
-        score: 0,
-        targetScore: baseTarget,
-        handsLeft: 4,
-        discardsLeft: 3,
-        money: 6,
-        deck: shuffleArray(deckCards),
-        drawPile: [],
-        hand: [],
-        discardPile: [],
-        selectedUids: new Set(),
-        jokers: [],
-        consumables: [],
-        handBonusChips: 0,
-        handBonusMult: 0,
-        bossModifier: null,
-        stats: {
-          bestHandScore: 0,
-          upgradesCount: 0
-        }
+      return {
+        total: book.words.length,
+        learned: learnedCount,
+        remaining: Math.max(0, book.words.length - learnedCount),
+        curses: curseCount,
+        pct: book.words.length > 0 ? Math.round((learnedCount / book.words.length) * 100) : 0
       };
-
-      state.drawPile = shuffleArray([...state.deck]);
-      drawUpToHandLimit();
-      renderAll();
     }
 
-    function drawUpToHandLimit() {
-      while (state.hand.length < 7) {
-        if (state.drawPile.length === 0) {
-          if (state.discardPile.length === 0) break;
-          state.drawPile = shuffleArray([...state.discardPile]);
-          state.discardPile = [];
+    function saveAllToLocalStorage() {
+      try {
+        const payload = {
+          difficulty: gameState.difficulty,
+          activeBookId: gameState.activeBookId,
+          dailyQuota: gameState.dailyQuota,
+          downloadedBooks: gameState.downloadedBooks,
+          bookProgress: gameState.bookProgress,
+          customBooks: gameState.customBooks,
+          cachedDeckWords: {}
+        };
+        VOCAB_BOOKS.forEach(b => {
+          if (gameState.downloadedBooks[b.id]) {
+            payload.cachedDeckWords[b.id] = b.words;
+          }
+        });
+        localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function loadAllFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.difficulty && DIFFICULTY_CONFIG[data.difficulty]) gameState.difficulty = data.difficulty;
+        if (data.activeBookId) gameState.activeBookId = data.activeBookId;
+        if (data.dailyQuota) gameState.dailyQuota = data.dailyQuota;
+        if (data.downloadedBooks) gameState.downloadedBooks = data.downloadedBooks;
+        if (data.bookProgress) gameState.bookProgress = data.bookProgress;
+        if (Array.isArray(data.customBooks)) gameState.customBooks = data.customBooks;
+        if (data.cachedDeckWords) {
+          VOCAB_BOOKS.forEach(b => {
+            if (Array.isArray(data.cachedDeckWords[b.id]) && data.cachedDeckWords[b.id].length > 0) {
+              b.words = data.cachedDeckWords[b.id];
+            }
+          });
         }
-        const nextCard = state.drawPile.pop();
-        if (nextCard) state.hand.push(nextCard);
-      }
+      } catch (e) {}
     }
 
-    function toggleCardSelection(uid) {
-      if (!state) return;
-      if (state.selectedUids.has(uid)) {
-        state.selectedUids.delete(uid);
-        sfxSelect(false);
-      } else {
-        if (state.selectedUids.size >= 5) {
-          sfxError();
-          spawnFloatingText("最多同时选中 5 张词牌！", "#ff0055", "42%");
-          return;
-        }
-        state.selectedUids.add(uid);
-        sfxSelect(true);
-      }
-      renderHand();
-      updateHandPreview();
-      updateActionButtons();
+    // Cross-Device Save Code Export / Restore
+    function exportSaveCode() {
+      saveAllToLocalStorage();
+      const raw = localStorage.getItem(SAVE_STORAGE_KEY) || "{}";
+      const code = "WB_SAVE_" + btoa(unescape(encodeURIComponent(raw)));
+      const tempInput = document.createElement("textarea");
+      tempInput.value = code;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      tempInput.remove();
+      showFloatBanner("✅ 存档码已复制到剪贴板！", "#00ff66");
+      playSfx("buy");
     }
 
-    function sortHand(mode) {
-      if (!state) return;
-      if (mode === 'tier') {
-        state.hand.sort((a, b) => (b.curseLevel * 10 + b.tier) - (a.curseLevel * 10 + a.tier));
-      } else {
-        state.hand.sort((a, b) => a.word.localeCompare(b.word));
+    function openRestoreModal() {
+      document.getElementById("restore-error-msg").classList.add("hidden");
+      document.getElementById("restore-code-input").value = "";
+      document.getElementById("restore-modal").classList.remove("hidden");
+    }
+
+    function closeRestoreModal() {
+      document.getElementById("restore-modal").classList.add("hidden");
+    }
+
+    function applyRestoreCode() {
+      const val = document.getElementById("restore-code-input").value.trim();
+      const errEl = document.getElementById("restore-error-msg");
+      if (!val.startsWith("WB_SAVE_")) {
+        errEl.textContent = "存档码格式错误，必须以 WB_SAVE_ 开头";
+        errEl.classList.remove("hidden");
+        return;
       }
-      sfxSelect(true);
-      renderHand();
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(val.replace("WB_SAVE_", ""))));
+        const parsed = JSON.parse(jsonStr);
+        localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(parsed));
+        loadAllFromLocalStorage();
+        closeRestoreModal();
+        renderLobbyState();
+        showFloatBanner("🎉 进度已成功恢复！", "#00ff66");
+      } catch (e) {
+        errEl.textContent = "存档码解析失败，请检查是否复制完整";
+        errEl.classList.remove("hidden");
+      }
     }
 
     // =========================================================================
-    // 6. POKER-WORD HAND EVALUATOR (8 PATTERNS)
+    // 4. ON-DEMAND CLOUD / SELF-HOSTED DECK LOADER & CUSTOM IMPORTER
     // =========================================================================
-    function getCommonAffix(words) {
-      if (words.length < 3) return null;
-      const prefixes = ['ab', 'ad', 'con', 'com', 'de', 'dis', 'ex', 'in', 'im', 'pre', 'pro', 're', 'sub', 'un'];
-      for (const p of prefixes) {
-        if (words.every(w => w.toLowerCase().startsWith(p) && w.length > p.length + 2)) {
-          return `前缀 ${p}-`;
+    function estimateSyllables(word) {
+      const clean = word.toLowerCase().replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "");
+      const m = clean.match(/[aeiouy]{1,2}/g);
+      return m ? Math.max(1, m.length) : 1;
+    }
+
+    function estimatePos(word, meaning) {
+      if (meaning.includes("的") && !meaning.includes("地")) return "adj.";
+      if (meaning.includes("地")) return "adv.";
+      if (word.endsWith("tion") || word.endsWith("ment") || word.endsWith("ness") || word.endsWith("ity")) return "n.";
+      if (word.endsWith("ate") || word.endsWith("ize") || word.endsWith("ify")) return "v.";
+      return "v.";
+    }
+
+    async function fetchLocalRepoDeck(bookId) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(`${LOCAL_DECK_BASE}${bookId}.json`, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) return data;
         }
-      }
-      const suffixes = ['ate', 'tion', 'sion', 'ment', 'able', 'ible', 'ous', 'ive', 'al', 'ic', 'ly', 'ness', 'ity'];
-      for (const s of suffixes) {
-        if (words.every(w => w.toLowerCase().endsWith(s) && w.length > s.length + 2)) {
-          return `后缀 -${s}`;
-        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function fetchDeckFromMirrors(fileName) {
+      for (const base of CLOUD_DECK_MIRRORS) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 5500);
+          const res = await fetch(base + encodeURIComponent(fileName), { signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) return data;
+          }
+        } catch (e) {}
       }
       return null;
     }
 
-    function isConsecutive(nums) {
-      if (nums.length < 3) return false;
-      const sorted = [...nums].sort((a, b) => a - b);
-      for (let i = 1; i < sorted.length; i++) {
-        if (sorted[i] !== sorted[i - 1] + 1) return false;
+    async function downloadBookOnDemand(bookId) {
+      const book = getAllBooks().find(b => b.id === bookId);
+      if (!book) return;
+
+      const deckMeta = CLOUD_DECK_SOURCES[bookId];
+      if (!deckMeta || gameState.downloadedBooks[bookId]) {
+        gameState.downloadedBooks[bookId] = true;
+        saveAllToLocalStorage();
+        return;
       }
-      return true;
+
+      const progBox = document.getElementById("download-progress-box");
+      const statusText = document.getElementById("download-status-text");
+      const pctText = document.getElementById("download-pct-text");
+      const barFill = document.getElementById("download-bar-fill");
+
+      progBox.classList.remove("hidden");
+      statusText.textContent = `📥 正在下载《${book.name}》词库资源包...`;
+      pctText.textContent = "15%";
+      barFill.style.width = "15%";
+
+      let fakePct = 15;
+      const timer = setInterval(() => {
+        if (fakePct < 85) {
+          fakePct += 7;
+          pctText.textContent = `${fakePct}%`;
+          barFill.style.width = `${fakePct}%`;
+        }
+      }, 180);
+
+      try {
+        const localCustomJson = await fetchLocalRepoDeck(bookId);
+        const rawList = localCustomJson || await fetchDeckFromMirrors(deckMeta.file);
+        clearInterval(timer);
+
+        if (rawList) {
+          const existingSet = new Set(book.words.map(w => w.word.toLowerCase()));
+          const fallbackMeanings = VOCAB_BOOKS.flatMap(b => b.words.map(w => w.meaning));
+          const parsedBatch = [];
+
+          for (let i = 0; i < rawList.length; i++) {
+            const entry = rawList[i];
+            const w = (entry.word || "").trim();
+            if (!w || !/^[a-zA-Z\-']+$/.test(w) || existingSet.has(w.toLowerCase())) continue;
+
+            const transArr = Array.isArray(entry.translations) ? entry.translations : [];
+            const firstTrans = transArr[0] || {};
+            const meaning = (entry.meaning || firstTrans.translation || "").trim();
+            if (!meaning) continue;
+
+            const rawPos = (entry.pos || firstTrans.type || "").trim();
+            const pos = rawPos ? (rawPos.endsWith(".") ? rawPos : `${rawPos}.`) : estimatePos(w.toLowerCase(), meaning);
+            const syllables = Number(entry.syllables) || estimateSyllables(w);
+            const mnemonic = entry.mnemonic || ((Array.isArray(entry.phrases) && entry.phrases[0])
+              ? `${entry.phrases[0].phrase} (${entry.phrases[0].translation})`
+              : `${book.name}核心词汇 · ${syllables} 音节`);
+            const distractors = (Array.isArray(entry.distractors) && entry.distractors.length >= 3)
+              ? entry.distractors.slice(0, 3)
+              : shuffleArray(fallbackMeanings).filter(m => m !== meaning).slice(0, 3);
+            const cloze = entry.cloze || `To master this ${book.tag} topic, you need to understand _____ (${pos}).`;
+
+            existingSet.add(w.toLowerCase());
+            parsedBatch.push({
+              word: w,
+              phonetic: entry.phonetic || (entry.us ? `/${entry.us}/` : `/${w.toLowerCase()}/`),
+              pos,
+              syllables,
+              meaning,
+              distractors,
+              mnemonic,
+              cloze
+            });
+          }
+
+          if (parsedBatch.length > 0) {
+            book.words = book.words.concat(parsedBatch);
+          }
+        }
+
+        gameState.downloadedBooks[bookId] = true;
+        saveAllToLocalStorage();
+        pctText.textContent = "100%";
+        barFill.style.width = "100%";
+        statusText.textContent = `✅ 《${book.name}》加载完成（共 ${book.words.length} 词）`;
+        playSfx("buy");
+        setTimeout(() => progBox.classList.add("hidden"), 700);
+      } catch (e) {
+        clearInterval(timer);
+        gameState.downloadedBooks[bookId] = true;
+        saveAllToLocalStorage();
+        progBox.classList.add("hidden");
+      }
     }
 
-    function evaluateHandPattern(cards) {
-      if (!cards || cards.length === 0) {
-        return { name: "选择 1~5 张词牌出击", desc: "凑齐首字母、词性、音节、词缀或五阶顺子", baseChips: 0, baseMult: 0 };
-      }
-
-      const words = cards.map(c => c.word);
-      const initials = cards.map(c => c.word[0].toLowerCase());
-      const initialCounts = {};
-      initials.forEach(ch => initialCounts[ch] = (initialCounts[ch] || 0) + 1);
-      const maxSameInitial = Math.max(...Object.values(initialCounts));
-
-      const tiers = cards.map(c => c.tier);
-      const syllables = cards.map(c => c.syllables);
-      const posSet = new Set(cards.map(c => c.pos));
-      const affixMatch = getCommonAffix(words);
-      const hasCurse = cards.some(c => c.curseLevel > 0);
-
-      if (cards.length >= 3 && isConsecutive(tiers)) {
-        return { name: "🔥 五阶进阶顺子", desc: "熟练度等级连续递增！", baseChips: 80, baseMult: 6 };
-      }
-      if (maxSameInitial >= 3) {
-        return { name: "💎 首字母三条", desc: "3 张以上单词首字母相同！", baseChips: 65, baseMult: 5 };
-      }
-      if (affixMatch) {
-        return { name: `🧬 词缀同源 (${affixMatch})`, desc: "共享词根词缀同源爆发！", baseChips: 60, baseMult: 4.5 };
-      }
-      if (cards.length >= 3 && isConsecutive(syllables)) {
-        return { name: "🎵 音节顺子", desc: "音节数量连续递增！", baseChips: 50, baseMult: 4 };
-      }
-      if (cards.length >= 3 && posSet.size === 1) {
-        return { name: `⚡ 词性同花 (${cards[0].pos})`, desc: "3 张以上词性完全一致！", baseChips: 40, baseMult: 3 };
-      }
-      if (hasCurse) {
-        return { name: "💥 破咒重击", desc: "净化黑化错题卡触发高倍反击！", baseChips: 35, baseMult: 2 };
-      }
-      if (maxSameInitial === 2) {
-        return { name: "✨ 首字母对子", desc: "2 张单词首字母相同", baseChips: 25, baseMult: 2 };
-      }
-      return { name: "🃏 单张词牌", desc: "基础单牌出击", baseChips: 10, baseMult: 1 };
+    // Custom Deck Importer
+    function openCustomImportModal() {
+      document.getElementById("custom-import-error").classList.add("hidden");
+      document.getElementById("custom-import-modal").classList.remove("hidden");
     }
 
-    function calculateProjectedScore(cards) {
-      if (!cards || cards.length === 0) return { chips: 0, mult: 0, pattern: evaluateHandPattern([]) };
-      const pattern = evaluateHandPattern(cards);
-      const diff = DIFFICULTY_CONFIG[currentDifficulty];
+    function closeCustomImportModal() {
+      document.getElementById("custom-import-modal").classList.add("hidden");
+    }
 
-      let chips = pattern.baseChips + state.handBonusChips;
-      let mult = (pattern.baseMult + state.handBonusMult) * diff.baseMultScale;
+    function fillSampleCustomWords() {
+      document.getElementById("custom-deck-name").value = "我的专属核心生词本";
+      document.getElementById("custom-deck-textarea").value =
+        "scrutinize 仔细检查，审视\n" +
+        "resilient 有弹性的，适应力强的\n" +
+        "pragmatic 务实的，实用主义的\n" +
+        "ambivalent 矛盾的，犹豫不决的\n" +
+        "lucrative 有利可图的，赚钱的\n" +
+        "meticulous 一丝不苟的，极仔细的";
+    }
 
-      cards.forEach(c => {
-        const tierInfo = TIER_META[c.tier] || TIER_META[1];
-        chips += tierInfo.chips;
-        mult += tierInfo.mult;
+    function submitCustomDeckImport() {
+      const name = document.getElementById("custom-deck-name").value.trim() || "自定义词书";
+      const rawText = document.getElementById("custom-deck-textarea").value.trim();
+      const errEl = document.getElementById("custom-import-error");
 
-        if (c.curseLevel > 0) {
-          const curseInfo = CURSE_META[c.curseLevel] || CURSE_META[1];
-          mult *= curseInfo.mult;
-        }
-        if (diff.hideRule(c) && currentDifficulty === 'normal') {
-          mult += 2;
-        }
-      });
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const fallbackMeanings = VOCAB_BOOKS.flatMap(b => b.words.map(w => w.meaning));
+      const parsedWords = [];
 
-      // Apply Joker passive modifiers
-      state.jokers.forEach(j => {
-        if (j.id === 'j_vowel') {
-          const vowels = cards.reduce((sum, c) => sum + (c.word.match(/[aeiou]/gi) || []).length, 0);
-          chips += vowels * 6;
-        } else if (j.id === 'j_affix' && (pattern.name.includes('词缀') || pattern.name.includes('词性'))) {
-          mult *= 1.8;
-        } else if (j.id === 'j_curse_hunter' && cards.some(c => c.curseLevel > 0)) {
-          chips += 100;
-          mult += 4;
-        } else if (j.id === 'j_gold_rush') {
-          const highCards = cards.filter(c => c.tier >= 4).length;
-          if (highCards > 0) mult *= Math.pow(1.35, highCards);
-        } else if (j.id === 'j_long_word') {
-          cards.forEach(c => {
-            if (c.word.length > 6) chips += (c.word.length - 6) * 12;
+      lines.forEach(line => {
+        const match = line.match(/^([a-zA-Z\-']+)[\s\-:：\t]+(.+)$/);
+        if (match) {
+          const w = match[1].trim();
+          const m = match[2].trim();
+          const pos = estimatePos(w.toLowerCase(), m);
+          const syllables = estimateSyllables(w);
+          parsedWords.push({
+            word: w,
+            phonetic: `/${w.toLowerCase()}/`,
+            pos,
+            syllables,
+            meaning: m,
+            distractors: shuffleArray(fallbackMeanings).filter(x => x !== m).slice(0, 3),
+            mnemonic: `自定义词条 · ${syllables} 音节`,
+            cloze: `Please pay attention to the usage of _____ (${pos}) in this context.`
           });
-        } else if (j.id === 'j_pair_master' && pattern.name.includes('首字母')) {
-          chips += pattern.baseChips;
         }
       });
 
-      return {
-        chips: Math.round(chips),
-        mult: Math.round(mult * 10) / 10,
-        pattern
+      if (parsedWords.length < 3) {
+        errEl.textContent = "请至少输入 3 个有效格式单词（每行：英文单词 + 空格/横杠 + 中文释义）";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const newId = "custom_" + Date.now();
+      const newBook = {
+        id: newId,
+        name,
+        tag: "CUSTOM",
+        icon: "📓",
+        desc: `玩家自建词书 · 共 ${parsedWords.length} 词`,
+        words: parsedWords
       };
+
+      gameState.customBooks.unshift(newBook);
+      gameState.activeBookId = newId;
+      gameState.downloadedBooks[newId] = true;
+      saveAllToLocalStorage();
+      closeCustomImportModal();
+      document.getElementById("inline-book-drawer").classList.add("hidden");
+      renderLobbyState();
+      showFloatBanner(`🎉 已创建《${name}》(${parsedWords.length}词)`, "#00ff66");
     }
 
     // =========================================================================
-    // 7. QTE COMBAT VERIFICATION SEQUENCE (出牌验证与暴击结算)
+    // 5. LOBBY UI & BOOK SWITCHING (Single Focused Card + Inline Drawer)
     // =========================================================================
-    let qteSession = null;
+    function openDeckLobby() {
+      const closeBtn = document.getElementById("btn-close-lobby");
+      if (gameState.isGameActive) closeBtn.classList.remove("hidden");
+      else closeBtn.classList.add("hidden");
+      renderLobbyState();
+      document.getElementById("lobby-modal").classList.remove("hidden");
+    }
+
+    function closeDeckLobby() {
+      document.getElementById("lobby-modal").classList.add("hidden");
+    }
+
+    function switchLobbyMode(mode) {
+      gameState.mode = mode;
+      const tabPlan = document.getElementById("lobby-tab-plan");
+      const tabChal = document.getElementById("lobby-tab-challenge");
+      const panelPlan = document.getElementById("lobby-panel-plan");
+      const panelChal = document.getElementById("lobby-panel-challenge");
+
+      if (mode === "plan") {
+        tabPlan.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-cyan-500/25 text-cyan-200 border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,243,255,0.2)] transition cursor-pointer";
+        tabChal.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-amber-400/50 transition cursor-pointer";
+        panelPlan.classList.remove("hidden");
+        panelChal.classList.add("hidden");
+      } else {
+        tabChal.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-amber-500/25 text-amber-200 border-2 border-amber-400 shadow-[0_0_20px_rgba(255,215,0,0.2)] transition cursor-pointer";
+        tabPlan.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-cyan-400/50 transition cursor-pointer";
+        panelChal.classList.remove("hidden");
+        panelPlan.classList.add("hidden");
+      }
+    }
+
+    function toggleBookDrawer() {
+      const drawer = document.getElementById("inline-book-drawer");
+      drawer.classList.toggle("hidden");
+      if (!drawer.classList.contains("hidden")) {
+        renderDeckGrid();
+      }
+    }
+
+    function renderDeckGrid() {
+      const grid = document.getElementById("deck-grid");
+      grid.innerHTML = "";
+      getAllBooks().forEach(book => {
+        const isSelected = book.id === gameState.activeBookId;
+        const isCached = !CLOUD_DECK_SOURCES[book.id] || !!gameState.downloadedBooks[book.id];
+        const btn = document.createElement("button");
+        btn.className = `p-2.5 rounded-xl text-left border transition cursor-pointer flex items-center justify-between gap-2 ${
+          isSelected
+            ? "bg-cyan-500/25 border-cyan-400 text-white"
+            : "bg-slate-950/90 hover:bg-slate-900 border-white/10 text-slate-300"
+        }`;
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-black text-xs truncate">${book.icon} ${book.name}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${isCached ? `✅ 已就绪 (${book.words.length}词)` : `☁️ 点击下载 (${CLOUD_DECK_SOURCES[book.id].sizeLabel})`}</div>
+          </div>
+          ${isSelected ? '<span class="text-cyan-300 font-black text-xs">✓</span>' : ""}
+        `;
+        btn.onclick = async () => {
+          gameState.activeBookId = book.id;
+          saveAllToLocalStorage();
+          renderLobbyState();
+          await downloadBookOnDemand(book.id);
+          renderLobbyState();
+          document.getElementById("inline-book-drawer").classList.add("hidden");
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderLobbyState() {
+      const book = getActiveBook();
+      const stats = getBookStats(book);
+      const isCached = !CLOUD_DECK_SOURCES[book.id] || !!gameState.downloadedBooks[book.id];
+
+      document.getElementById("active-book-icon").textContent = book.icon;
+      document.getElementById("active-book-name").textContent = book.name;
+      document.getElementById("active-book-tag").textContent = book.tag;
+      document.getElementById("active-book-desc").textContent = book.desc;
+
+      const cacheBadge = document.getElementById("active-book-cache-badge");
+      if (isCached) {
+        cacheBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+        cacheBadge.textContent = "✅ 词库已就绪";
+      } else {
+        cacheBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40";
+        cacheBadge.textContent = `☁️ 首次开局自动下载 (${CLOUD_DECK_SOURCES[book.id].sizeLabel})`;
+      }
+
+      document.getElementById("active-book-learned").textContent = stats.learned;
+      document.getElementById("active-book-total").textContent = `${stats.total} 词`;
+      document.getElementById("active-book-pct").textContent = `(${stats.pct}%)`;
+      document.getElementById("active-book-bar").style.width = `${stats.pct}%`;
+
+      document.getElementById("plan-daily-slider").value = gameState.dailyQuota;
+      updatePlanCalculator();
+      renderDeckGrid();
+    }
+
+    function updatePlanCalculator() {
+      const val = Number(document.getElementById("plan-daily-slider").value);
+      gameState.dailyQuota = val;
+      document.getElementById("plan-daily-val").textContent = val;
+
+      const book = getActiveBook();
+      const stats = getBookStats(book);
+      const rem = stats.remaining > 0 ? stats.remaining : stats.total;
+      const days = Math.max(1, Math.ceil(rem / val));
+      document.getElementById("plan-days-est").textContent = days;
+      document.getElementById("plan-mix-hint").textContent = `今日牌库: ${val}新词 + 复习/错题`;
+      saveAllToLocalStorage();
+    }
+
+    // =========================================================================
+    // 6. SESSION LAUNCHERS (Plan Mode, Review Mode, Master Challenge)
+    // =========================================================================
+    async function launchPlanSession(reviewOnly = false) {
+      const book = getActiveBook();
+      await downloadBookOnDemand(book.id);
+
+      const quota = gameState.dailyQuota;
+      const unlearned = [];
+      const learnedPool = [];
+      const cursedPool = [];
+
+      book.words.forEach(w => {
+        const rec = getWordRecord(book.id, w.word);
+        if (rec.curse > 0) cursedPool.push(w);
+        else if (rec.learned) learnedPool.push(w);
+        else unlearned.push(w);
+      });
+
+      let chosen = [];
+      if (reviewOnly) {
+        chosen = [...shuffleArray(cursedPool), ...shuffleArray(learnedPool)].slice(0, Math.max(quota + 4, 8));
+        if (chosen.length < 6) {
+          chosen = chosen.concat(shuffleArray(book.words).slice(0, 8 - chosen.length));
+        }
+      } else {
+        const newBatch = shuffleArray(unlearned).slice(0, quota);
+        const curseBatch = shuffleArray(cursedPool).slice(0, 4);
+        const reviewBatch = shuffleArray(learnedPool).slice(0, Math.max(2, Math.floor(quota / 2)));
+        chosen = [...newBatch, ...curseBatch, ...reviewBatch];
+        if (chosen.length < 7) {
+          const extra = shuffleArray(book.words).filter(w => !chosen.some(c => c.word === w.word));
+          chosen = chosen.concat(extra.slice(0, 8 - chosen.length));
+        }
+      }
+
+      gameState.mode = "plan";
+      gameState.sessionWords = chosen;
+      startFreshRun();
+      closeDeckLobby();
+    }
+
+    function continueLearningNewWords() {
+      document.getElementById("end-modal").classList.add("hidden");
+      launchPlanSession(false);
+    }
+
+    function startReviewOnlySession() {
+      document.getElementById("end-modal").classList.add("hidden");
+      launchPlanSession(true);
+    }
+
+    function retryCurrentSession() {
+      document.getElementById("end-modal").classList.add("hidden");
+      startFreshRun();
+    }
+
+    function launchChallengeSession() {
+      const allPool = VOCAB_BOOKS.flatMap(b => b.words.map(w => ({ ...w, sourceBookId: b.id })));
+      gameState.mode = "challenge";
+      gameState.sessionWords = shuffleArray(allPool).slice(0, 24);
+      startFreshRun();
+      closeDeckLobby();
+    }
+
+    function startFreshRun() {
+      gameState.round = 1;
+      gameState.score = 0;
+      gameState.money = 6;
+      gameState.handUpgradeBonus = 0;
+      gameState.jokers = [];
+      gameState.consumables = [{ ...CONSUMABLE_CATALOG[0] }];
+      gameState.bestHandScore = 0;
+      gameState.totalUpgrades = 0;
+      gameState.isGameActive = true;
+      setupRound(1);
+    }
+
+    function setupRound(roundNum) {
+      gameState.round = roundNum;
+      gameState.score = 0;
+      gameState.handsLeft = 4;
+      gameState.discardsLeft = 3;
+      gameState.selectedIds = [];
+
+      const baseTargets = [300, 680, 1350];
+      const base = roundNum <= 3 ? baseTargets[roundNum - 1] : Math.round(1350 * Math.pow(1.65, roundNum - 3));
+      const diffMult = DIFFICULTY_CONFIG[gameState.difficulty].targetMult;
+      gameState.targetScore = Math.round(base * diffMult);
+
+      if (roundNum % 3 === 0) {
+        gameState.bossRule = BOSS_MODIFIERS[Math.floor(Math.random() * BOSS_MODIFIERS.length)];
+      } else {
+        gameState.bossRule = null;
+      }
+
+      // Build Draw Deck from sessionWords
+      const bookId = gameState.activeBookId;
+      gameState.deck = shuffleArray(gameState.sessionWords).map((w, idx) => {
+        const bId = w.sourceBookId || bookId;
+        const rec = getWordRecord(bId, w.word);
+        return {
+          ...w,
+          uid: `card_${roundNum}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          sourceBookId: bId,
+          tier: gameState.mode === "challenge" ? Math.min(5, Math.max(2, Math.ceil(Math.random() * 4))) : rec.tier,
+          curse: rec.curse
+        };
+      });
+
+      gameState.hand = [];
+      drawCardsToHand(7);
+      updateAllUI();
+    }
+
+    function drawCardsToHand(targetCount = 7) {
+      while (gameState.hand.length < targetCount && gameState.deck.length > 0) {
+        gameState.hand.push(gameState.deck.pop());
+      }
+    }
+
+    // =========================================================================
+    // 7. HAND PATTERN EVALUATION & CARD RENDERING
+    // =========================================================================
+    function evaluateSelectedHand(cards) {
+      if (!cards || cards.length === 0) {
+        return { name: "选择 1~5 张词牌出击", desc: "凑齐首字母、词性、音节、词缀或五阶顺子", chips: 0, mult: 0, patternId: "none" };
+      }
+
+      let baseChips = 10 + gameState.handUpgradeBonus;
+      let baseMult = 1;
+      let name = "🃏 单张词牌 (High Word)";
+      let desc = "基础单牌出击";
+      let patternId = "high";
+
+      const initials = {};
+      const posCounts = {};
+      cards.forEach(c => {
+        const ch = c.word[0].toLowerCase();
+        initials[ch] = (initials[ch] || 0) + 1;
+        posCounts[c.pos] = (posCounts[c.pos] || 0) + 1;
+      });
+
+      const maxInitial = Math.max(...Object.values(initials));
+      const maxPos = Math.max(...Object.values(posCounts));
+
+      // Check Tier Evolution Straight (3+ consecutive tiers)
+      const uniqueTiers = [...new Set(cards.map(c => c.tier))].sort((a, b) => a - b);
+      let maxTierRun = 1, curTierRun = 1;
+      for (let i = 1; i < uniqueTiers.length; i++) {
+        if (uniqueTiers[i] === uniqueTiers[i - 1] + 1) {
+          curTierRun++;
+          maxTierRun = Math.max(maxTierRun, curTierRun);
+        } else curTierRun = 1;
+      }
+
+      // Check Syllable Straight (3+ consecutive syllable counts)
+      const uniqueSyls = [...new Set(cards.map(c => c.syllables))].sort((a, b) => a - b);
+      let maxSylRun = 1, curSylRun = 1;
+      for (let i = 1; i < uniqueSyls.length; i++) {
+        if (uniqueSyls[i] === uniqueSyls[i - 1] + 1) {
+          curSylRun++;
+          maxSylRun = Math.max(maxSylRun, curSylRun);
+        } else curSylRun = 1;
+      }
+
+      // Check Affix Flush (3+ sharing 2-letter prefix or suffix)
+      const affixes = {};
+      cards.forEach(c => {
+        const w = c.word.toLowerCase();
+        if (w.length >= 4) {
+          const pre = "pre_" + w.slice(0, 2);
+          const suf = "suf_" + w.slice(-2);
+          affixes[pre] = (affixes[pre] || 0) + 1;
+          affixes[suf] = (affixes[suf] || 0) + 1;
+        }
+      });
+      const maxAffix = Object.values(affixes).length ? Math.max(...Object.values(affixes)) : 0;
+      const hasCurse = cards.some(c => c.curse > 0);
+
+      if (maxTierRun >= 3) {
+        name = "🔥 五阶进阶顺子 (Evolution Straight)";
+        desc = "熟练度等级连续递增！";
+        baseChips = 80 + gameState.handUpgradeBonus;
+        baseMult = 6;
+        patternId = "evo_straight";
+      } else if (maxInitial >= 3) {
+        name = "💎 首字母三条 (Initial Three)";
+        desc = "3张以上首字母相同！";
+        baseChips = 65 + gameState.handUpgradeBonus;
+        baseMult = 5;
+        patternId = "three_kind";
+      } else if (maxAffix >= 3) {
+        name = "🧬 词缀同源 (Affix Flush)";
+        desc = "3张以上共享相同词缀！";
+        baseChips = 60 + gameState.handUpgradeBonus;
+        baseMult = 4.5;
+        patternId = "affix_flush";
+      } else if (maxSylRun >= 3) {
+        name = "🎵 音节顺子 (Syllable Straight)";
+        desc = "音节长度连续递增！";
+        baseChips = 50 + gameState.handUpgradeBonus;
+        baseMult = 4;
+        patternId = "syl_straight";
+      } else if (maxPos >= 3) {
+        name = "⚡ 词性同花 (POS Flush)";
+        desc = "3张以上相同词性！";
+        baseChips = 40 + gameState.handUpgradeBonus;
+        baseMult = 3;
+        patternId = "pos_flush";
+      } else if (maxInitial >= 2) {
+        name = "✨ 首字母对子 (Initial Pair)";
+        desc = "2张首字母相同的单词";
+        baseChips = 25 + gameState.handUpgradeBonus;
+        baseMult = 2;
+        patternId = "pair";
+      } else if (hasCurse) {
+        name = "💥 破咒重击 (Curse Breaker)";
+        desc = "挑战诅咒错词卡，答对触发暴击倍率！";
+        baseChips = 35 + gameState.handUpgradeBonus;
+        baseMult = 2;
+        patternId = "curse";
+      }
+
+      // Add Card Base Stats & Curse Multipliers
+      let blindCardsBonus = 0;
+      cards.forEach(c => {
+        const tm = TIER_META[c.tier] || TIER_META[1];
+        let cChips = tm.chips;
+        if (gameState.bossRule && gameState.bossRule.id === "no_verb" && c.pos.includes("v.")) {
+          cChips = Math.floor(cChips / 2);
+        }
+        baseChips += cChips;
+
+        if (!(gameState.bossRule && gameState.bossRule.id === "short_only" && c.syllables <= 2)) {
+          baseMult += tm.mult;
+        }
+
+        if (c.curse > 0) {
+          const cm = CURSE_META[c.curse] || CURSE_META[1];
+          baseChips += cm.bonusChips;
+          baseMult = Number((baseMult * cm.mult).toFixed(1));
+        }
+
+        if (gameState.difficulty === "normal" && c.tier >= 3) {
+          blindCardsBonus += 2;
+        }
+
+        // Joker passive previews
+        if (hasJoker("vowel_hunter")) {
+          const vowels = (c.word.match(/[aeiou]/gi) || []).length;
+          baseChips += vowels * 8;
+        }
+        if (hasJoker("poly_scholar") && c.syllables >= 3) {
+          baseMult += 3;
+        }
+      });
+
+      baseMult += blindCardsBonus;
+
+      if (hasJoker("pos_alchemist") && (patternId === "pos_flush" || patternId === "pair")) {
+        baseMult = Number((baseMult * 1.5).toFixed(1));
+      }
+
+      baseMult = Number((baseMult * DIFFICULTY_CONFIG[gameState.difficulty].baseMultFactor).toFixed(1));
+
+      return { name, desc, chips: baseChips, mult: baseMult, patternId };
+    }
+
+    function hasJoker(id) {
+      return gameState.jokers.some(j => j.id === id);
+    }
+
+    function shouldHideHint(card) {
+      if (gameState.bossRule && gameState.bossRule.id === "blind_pos") return true;
+      if (gameState.difficulty === "nightmare") return true;
+      if (gameState.difficulty === "normal" && card.tier >= 4) return true;
+      return false;
+    }
+
+    function renderHandCards() {
+      const container = document.getElementById("hand-container");
+      container.innerHTML = "";
+
+      gameState.hand.forEach(card => {
+        const isSelected = gameState.selectedIds.includes(card.uid);
+        const tm = TIER_META[card.tier] || TIER_META[1];
+        const hideHint = shouldHideHint(card);
+
+        let cardClass = `tier-${card.tier}`;
+        if (card.curse === 1) cardClass = "tier-curse-1";
+        else if (card.curse === 2) cardClass = "tier-curse-2";
+        else if (card.curse >= 3) cardClass = "tier-curse-3";
+
+        let faceMain = card.word;
+        let faceSub = card.phonetic;
+        if (card.tier === 3) {
+          faceMain = card.meaning;
+          faceSub = "回想英文拼写";
+        } else if (card.tier === 4) {
+          faceMain = card.cloze;
+          faceSub = "语境完形填空";
+        } else if (card.tier === 5) {
+          faceMain = card.meaning;
+          faceSub = `首字母: ${card.word[0].toUpperCase()}___`;
+        }
+
+        const diamonds = hideHint ? "?" : "◆".repeat(Math.min(6, card.syllables));
+        const posLabel = hideHint ? "?" : card.pos;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "card-wrapper";
+        wrapper.innerHTML = `
+          <div onclick="toggleCardSelect('${card.uid}')"
+            class="word-card ${cardClass} ${isSelected ? "selected" : ""} rounded-2xl p-3 h-[192px] flex flex-col justify-between cursor-pointer select-none">
+            <div class="flex justify-between items-center gap-1">
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded border ${tm.badgeClass}">
+                ${card.curse > 0 ? CURSE_META[card.curse].label : tm.name}
+              </span>
+              <span class="font-mono-num text-[11px] font-black text-cyan-300">+${tm.chips}</span>
+            </div>
+
+            <div class="my-auto text-center px-1">
+              <div class="${card.tier === 4 ? "text-xs leading-snug text-purple-100" : "text-base sm:text-lg text-white"} font-black break-words">
+                ${faceMain}
+              </div>
+              <div class="text-[11px] font-mono-num text-slate-300/80 mt-1 truncate">${faceSub}</div>
+            </div>
+
+            <div class="flex justify-between items-center pt-1.5 border-t border-white/10 text-[10px] font-mono-num">
+              <span class="px-1.5 py-0.5 rounded bg-black/50 text-amber-300 font-bold">${posLabel}</span>
+              <span class="text-cyan-300 tracking-tighter" title="音节数">${diamonds}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(wrapper);
+      });
+
+      document.getElementById("hand-count").textContent = gameState.hand.length;
+    }
+
+    function toggleCardSelect(uid) {
+      const idx = gameState.selectedIds.indexOf(uid);
+      if (idx >= 0) {
+        gameState.selectedIds.splice(idx, 1);
+        playSfx("deselect");
+      } else {
+        if (gameState.selectedIds.length >= 5) {
+          showFloatBanner("最多同时选择 5 张词牌！", "#ff0055");
+          return;
+        }
+        gameState.selectedIds.push(uid);
+        playSfx("select");
+      }
+      updateAllUI();
+    }
+
+    function sortHand(by) {
+      if (by === "tier") {
+        gameState.hand.sort((a, b) => (b.curse - a.curse) || (b.tier - a.tier));
+      } else {
+        gameState.hand.sort((a, b) => a.word.localeCompare(b.word));
+      }
+      playSfx("select");
+      renderHandCards();
+    }
+
+    function updateAllUI() {
+      // HUD Top
+      const book = getActiveBook();
+      const stats = getBookStats(book);
+      document.getElementById("hud-book-badge").textContent = gameState.mode === "challenge"
+        ? "👑 大佬无尽挑战 ▾"
+        : `${book.icon} ${book.name} ▾`;
+
+      const stakeBadge = document.getElementById("hud-stake-badge");
+      stakeBadge.textContent = DIFFICULTY_CONFIG[gameState.difficulty].label;
+      stakeBadge.className = DIFFICULTY_CONFIG[gameState.difficulty].badgeClass;
+
+      const stageNames = ["小盲注", "大盲注", "BOSS 决战"];
+      const stageLabel = stageNames[(gameState.round - 1) % 3];
+      document.getElementById("hud-blind-badge").textContent = `STAGE ${gameState.round} · ${stageLabel}`;
+
+      const bossEl = document.getElementById("hud-boss-rule");
+      if (gameState.bossRule) {
+        bossEl.textContent = gameState.bossRule.text;
+        bossEl.classList.remove("hidden");
+      } else {
+        bossEl.classList.add("hidden");
+      }
+
+      document.getElementById("hud-book-progress").innerHTML = `词书进度: <b class="text-emerald-300 font-mono-num">${stats.learned}/${stats.total}</b> (剩余 ${stats.remaining})`;
+      document.getElementById("hud-deck-count").textContent = gameState.deck.length;
+      document.getElementById("hud-curse-count").textContent = stats.curses;
+
+      document.getElementById("hud-score").textContent = gameState.score;
+      document.getElementById("hud-target").textContent = gameState.targetScore;
+      const pct = Math.min(100, Math.round((gameState.score / Math.max(1, gameState.targetScore)) * 100));
+      document.getElementById("hud-score-bar").style.width = `${pct}%`;
+
+      document.getElementById("hud-hands").textContent = gameState.handsLeft;
+      document.getElementById("hud-discards").textContent = gameState.discardsLeft;
+      document.getElementById("hud-money").textContent = `$${gameState.money}`;
+
+      // Jokers & Consumables
+      renderJokersAndItems();
+
+      // Hand & Preview
+      renderHandCards();
+      const selectedCards = gameState.hand.filter(c => gameState.selectedIds.includes(c.uid));
+      const evalRes = evaluateSelectedHand(selectedCards);
+
+      document.getElementById("preview-hand-name").textContent = evalRes.name;
+      document.getElementById("preview-hand-desc").textContent = evalRes.desc;
+      document.getElementById("preview-chips").textContent = evalRes.chips;
+      document.getElementById("preview-mult").textContent = evalRes.mult;
+
+      document.getElementById("selected-count").textContent = selectedCards.length;
+      document.getElementById("btn-play-hand").disabled = selectedCards.length === 0 || gameState.handsLeft <= 0;
+      document.getElementById("btn-discard").disabled = selectedCards.length === 0 || gameState.discardsLeft <= 0;
+      document.getElementById("btn-peek-unknown").disabled = !(selectedCards.length === 1 && selectedCards[0].tier === 1 && selectedCards[0].curse === 0);
+    }
+
+    function renderJokersAndItems() {
+      const jContainer = document.getElementById("joker-slots");
+      jContainer.innerHTML = "";
+      document.getElementById("joker-slot-count").textContent = `(${gameState.jokers.length}/4)`;
+
+      for (let i = 0; i < 4; i++) {
+        const j = gameState.jokers[i];
+        if (j) {
+          jContainer.innerHTML += `
+            <div class="joker-card rounded-xl p-2.5 flex flex-col justify-between">
+              <div class="flex items-center gap-1.5 font-black text-xs text-amber-300">
+                <span class="text-base">${j.icon}</span>
+                <span class="truncate">${j.name}</span>
+              </div>
+              <p class="text-[10px] text-slate-300 leading-tight mt-1 line-clamp-2">${j.desc}</p>
+            </div>
+          `;
+        } else {
+          jContainer.innerHTML += `
+            <div class="rounded-xl border border-dashed border-amber-500/25 bg-black/30 flex items-center justify-center text-[11px] text-slate-600 font-bold">
+              空小丑槽
+            </div>
+          `;
+        }
+      }
+
+      const cContainer = document.getElementById("consumable-slots");
+      cContainer.innerHTML = "";
+      document.getElementById("item-slot-count").textContent = `(${gameState.consumables.length}/2)`;
+
+      for (let i = 0; i < 2; i++) {
+        const item = gameState.consumables[i];
+        if (item) {
+          cContainer.innerHTML += `
+            <button onclick="useConsumable(${i})" class="rounded-xl p-2.5 bg-purple-950/60 hover:bg-purple-900/80 border border-purple-400/60 text-left flex flex-col justify-between cursor-pointer transition">
+              <div class="flex items-center gap-1.5 font-black text-xs text-purple-200">
+                <span>${item.icon}</span>
+                <span class="truncate">${item.name}</span>
+              </div>
+              <p class="text-[10px] text-purple-200/75 leading-tight mt-1 line-clamp-2">${item.desc}</p>
+            </button>
+          `;
+        } else {
+          cContainer.innerHTML += `
+            <div class="rounded-xl border border-dashed border-purple-500/25 bg-black/30 flex items-center justify-center text-[11px] text-slate-600 font-bold">
+              空文具槽
+            </div>
+          `;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. CONSUMABLES, SAFE PEEK & DISCARD
+    // =========================================================================
+    function useConsumable(slotIdx) {
+      const item = gameState.consumables[slotIdx];
+      if (!item) return;
+
+      if (item.id === "highlighter") {
+        gameState.hand.forEach(c => {
+          if (c.tier === 1) c.tier = 2;
+        });
+        showFloatBanner("🖍️ 全手牌 Lv.1 升阶为 Lv.2！", "#00ff66");
+      } else if (item.id === "purifier") {
+        gameState.hand.forEach(c => {
+          if (c.curse > 0) c.curse = Math.max(0, c.curse - 1);
+        });
+        showFloatBanner("🧴 手牌诅咒层数已净化！", "#00f3ff");
+      } else if (item.id === "reroll_hand") {
+        const keep = gameState.hand.filter(c => gameState.selectedIds.includes(c.uid));
+        const dump = gameState.hand.filter(c => !gameState.selectedIds.includes(c.uid));
+        gameState.deck = shuffleArray([...gameState.deck, ...dump]);
+        gameState.hand = keep;
+        drawCardsToHand(7);
+        showFloatBanner("🔄 量子重抽完成！", "#b829ff");
+      } else if (item.id === "overclock") {
+        gameState.handsLeft += 1;
+        gameState.discardsLeft += 1;
+        showFloatBanner("🔋 出牌与弃牌次数 +1！", "#ffd700");
+      }
+
+      gameState.consumables.splice(slotIdx, 1);
+      playSfx("buy");
+      updateAllUI();
+    }
+
+    function peekSelectedUnknown() {
+      if (gameState.selectedIds.length !== 1) return;
+      const uid = gameState.selectedIds[0];
+      const idx = gameState.hand.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const card = gameState.hand[idx];
+
+      document.getElementById("peek-word").textContent = card.word;
+      document.getElementById("peek-phonetic").textContent = `${card.phonetic} · ${card.pos}`;
+      document.getElementById("peek-meaning").textContent = card.meaning;
+      document.getElementById("peek-mnemonic").textContent = card.mnemonic;
+      document.getElementById("peek-example").textContent = card.cloze.replace("_____", card.word);
+
+      // Shuffle card safely back to draw deck and draw a replacement
+      gameState.hand.splice(idx, 1);
+      gameState.selectedIds = [];
+      gameState.deck.unshift(card);
+      gameState.deck = shuffleArray(gameState.deck);
+      drawCardsToHand(7);
+
+      playSfx("select");
+      updateAllUI();
+      document.getElementById("peek-modal").classList.remove("hidden");
+    }
+
+    function closePeekModal() {
+      document.getElementById("peek-modal").classList.add("hidden");
+    }
+
+    function discardSelectedCards() {
+      if (gameState.selectedIds.length === 0 || gameState.discardsLeft <= 0) return;
+      gameState.discardsLeft--;
+      gameState.hand = gameState.hand.filter(c => !gameState.selectedIds.includes(c.uid));
+      gameState.selectedIds = [];
+      drawCardsToHand(7);
+      playSfx("deselect");
+      updateAllUI();
+    }
+
+    // =========================================================================
+    // 9. FEVER QTE COMBAT SEQUENCE & SCORING
+    // =========================================================================
+    let qteContext = null;
     let qteTimerInterval = null;
 
     function startPlayHandSequence() {
-      if (!state || state.handsLeft <= 0) return;
-      const selectedCards = state.hand.filter(c => state.selectedUids.has(c.uid));
-      if (selectedCards.length === 0) return;
+      const selectedCards = gameState.hand.filter(c => gameState.selectedIds.includes(c.uid));
+      if (selectedCards.length === 0 || gameState.handsLeft <= 0) return;
 
-      // Boss Modifier Check
-      if (state.bossModifier) {
-        if (state.bossModifier.id === 'min_3' && selectedCards.length < 3) {
-          sfxError();
-          spawnFloatingText("BOSS 限制：至少打出 3 张词牌！", "#ff0055", "40%");
-          return;
-        }
-        if (state.bossModifier.id === 'no_lv1' && selectedCards.length === 1 && selectedCards[0].tier === 1) {
-          sfxError();
-          spawnFloatingText("BOSS 限制：禁止单独打出 Lv.1 灰卡！", "#ff0055", "40%");
-          return;
-        }
-      }
+      gameState.handsLeft--;
+      const evalRes = evaluateSelectedHand(selectedCards);
 
-      const proj = calculateProjectedScore(selectedCards);
-      // Filter cards that need QTE check (Lv.2+ or cursed, plus 35% spot check on Lv.1)
-      const qteQueue = selectedCards.filter(c => c.tier >= 2 || c.curseLevel > 0 || Math.random() < 0.35);
+      // Determine which cards require QTE check
+      const queue = selectedCards.filter(c => {
+        if (c.curse > 0) return true;
+        if (c.tier >= 2) return true;
+        return Math.random() < 0.35; // Lv.1 surprise check
+      });
 
-      qteSession = {
-        selectedCards,
-        queue: qteQueue,
-        currentIndex: 0,
-        runningChips: proj.chips,
-        runningMult: proj.mult,
-        patternName: proj.pattern.name,
+      qteContext = {
+        playedCards: selectedCards,
+        queue,
+        stepIndex: 0,
+        liveChips: evalRes.chips,
+        liveMult: evalRes.mult,
+        wrongCount: 0,
         startTime: 0
       };
 
-      if (qteQueue.length === 0) {
-        finalizeHandScoring();
+      if (queue.length === 0) {
+        finalizePlayedHand();
       } else {
         openNextQteStep();
       }
     }
 
     function openNextQteStep() {
-      if (!qteSession || qteSession.currentIndex >= qteSession.queue.length) {
-        document.getElementById('qte-modal').classList.add('hidden');
-        finalizeHandScoring();
+      if (!qteContext || qteContext.stepIndex >= qteContext.queue.length) {
+        document.getElementById("qte-modal").classList.add("hidden");
+        finalizePlayedHand();
         return;
       }
 
-      const card = qteSession.queue[qteSession.currentIndex];
-      const modal = document.getElementById('qte-modal');
-      modal.classList.remove('hidden');
+      const card = qteContext.queue[qteContext.stepIndex];
+      const modal = document.getElementById("qte-modal");
+      const optionsGrid = document.getElementById("qte-options-grid");
+      const spellArea = document.getElementById("qte-spelling-area");
+      const feedbackEl = document.getElementById("qte-feedback");
 
-      document.getElementById('qte-step-badge').textContent = `COMBO ${qteSession.currentIndex + 1} / ${qteSession.queue.length}`;
-      document.getElementById('qte-tier-badge').textContent = card.curseLevel > 0
-        ? CURSE_META[card.curseLevel].name
-        : TIER_META[card.tier].label;
-      document.getElementById('qte-live-chips').textContent = qteSession.runningChips;
-      document.getElementById('qte-live-mult').textContent = qteSession.runningMult;
-      document.getElementById('qte-feedback').classList.add('hidden');
+      feedbackEl.classList.add("hidden");
+      optionsGrid.innerHTML = "";
+      optionsGrid.classList.remove("hidden");
+      spellArea.classList.add("hidden");
+      spellArea.classList.remove("flex");
 
-      const optionsGrid = document.getElementById('qte-options-grid');
-      const spellingArea = document.getElementById('qte-spelling-area');
-      optionsGrid.innerHTML = '';
-      optionsGrid.classList.remove('hidden');
-      spellingArea.classList.add('hidden');
+      document.getElementById("qte-step-badge").textContent = `COMBO ${qteContext.stepIndex + 1} / ${qteContext.queue.length}`;
+      document.getElementById("qte-tier-badge").textContent = card.curse > 0 ? CURSE_META[card.curse].label : TIER_META[card.tier].name;
+      document.getElementById("qte-live-chips").textContent = qteContext.liveChips;
+      document.getElementById("qte-live-mult").textContent = qteContext.liveMult;
 
-      if (card.tier === 5) {
-        // Lv.5 Spelling Challenge
-        optionsGrid.classList.add('hidden');
-        spellingArea.classList.remove('hidden');
-        spellingArea.classList.add('flex');
-        document.getElementById('qte-sub-hint').textContent = "终极拼写考验：请根据中文释义输入完整英文单词";
-        document.getElementById('qte-main-prompt').textContent = card.meaning;
-        document.getElementById('qte-phonetic').textContent = `${card.pos} · 首字母提示: ${card.word[0].toUpperCase()} (${card.word.length} 个字母)`;
-        document.getElementById('qte-spelling-hint').textContent = `${card.word[0].toUpperCase()} ${'_ '.repeat(card.word.length - 1)}`;
-        const inputEl = document.getElementById('qte-spelling-input');
-        inputEl.value = '';
-        setTimeout(() => inputEl.focus(), 60);
-      } else if (card.tier === 4) {
-        // Lv.4 Cloze Context (NO Chinese meaning shown to keep it challenging!)
-        document.getElementById('qte-sub-hint').textContent = "语境填空：请结合英文上下文选出最契合的单词";
-        document.getElementById('qte-main-prompt').textContent = card.cloze;
-        document.getElementById('qte-phonetic').textContent = `词性提示: ${card.pos}`;
-        renderWordOptions(card);
-      } else if (card.tier === 3) {
-        // Lv.3 Chinese -> English recall
-        document.getElementById('qte-sub-hint').textContent = "主动回想：请选择与中文释义对应的英文单词";
-        document.getElementById('qte-main-prompt').textContent = card.meaning;
-        document.getElementById('qte-phonetic').textContent = `${card.pos} · ${card.syllables} 音节`;
-        renderWordOptions(card);
-      } else {
-        // Lv.1 / Lv.2 English -> Chinese recognition
-        document.getElementById('qte-sub-hint').textContent = "识义闪电战：请选择正确的中文释义";
-        document.getElementById('qte-main-prompt').textContent = card.word;
-        document.getElementById('qte-phonetic').textContent = `${card.phonetic} · ${card.pos}`;
-
-        const choices = shuffleArray([card.meaning, ...(card.distractors || ["未知释义A", "未知释义B", "未知释义C"]).slice(0, 3)]);
-        choices.forEach(choiceText => {
-          const btn = document.createElement('button');
-          btn.className = "p-3.5 rounded-xl bg-slate-900 hover:bg-cyan-950 border border-cyan-500/40 hover:border-cyan-300 text-left text-sm font-black text-white transition cursor-pointer";
-          btn.textContent = choiceText;
-          btn.onclick = () => handleQteAnswer(choiceText === card.meaning, card);
-          optionsGrid.appendChild(btn);
-        });
-      }
-
-      // Start 5.0s timer bar
+      // Start 5.0s speed timer
       clearInterval(qteTimerInterval);
-      qteSession.startTime = performance.now();
-      const bar = document.getElementById('qte-speed-bar');
-      const timerTxt = document.getElementById('qte-timer-text');
-      bar.style.width = '100%';
-      timerTxt.textContent = '5.0s';
+      qteContext.startTime = performance.now();
+      const speedBar = document.getElementById("qte-speed-bar");
+      const timerText = document.getElementById("qte-timer-text");
+      speedBar.style.width = "100%";
 
       qteTimerInterval = setInterval(() => {
-        const elapsed = (performance.now() - qteSession.startTime) / 1000;
-        const remain = Math.max(0, 5.0 - elapsed);
-        bar.style.width = `${(remain / 5.0) * 100}%`;
-        timerTxt.textContent = `${remain.toFixed(1)}s`;
-        if (remain <= 0) {
-          clearInterval(qteTimerInterval);
-          handleQteAnswer(false, card);
-        }
+        const elapsed = (performance.now() - qteContext.startTime) / 1000;
+        const left = Math.max(0, 5.0 - elapsed);
+        timerText.textContent = `${left.toFixed(1)}s`;
+        speedBar.style.width = `${(left / 5.0) * 100}%`;
+        if (left <= 0) clearInterval(qteTimerInterval);
       }, 60);
+
+      // Build Question by Tier
+      const otherWords = VOCAB_BOOKS.flatMap(b => b.words).filter(w => w.word.toLowerCase() !== card.word.toLowerCase());
+
+      if (card.tier === 5 && card.curse === 0) {
+        // Lv.5 Spelling Challenge
+        optionsGrid.classList.add("hidden");
+        spellArea.classList.remove("hidden");
+        spellArea.classList.add("flex");
+
+        document.getElementById("qte-sub-hint").textContent = "Lv.5 掌控终极试炼 · 键盘拼写出完整英文单词";
+        document.getElementById("qte-main-prompt").textContent = card.meaning;
+        document.getElementById("qte-phonetic").textContent = `${card.phonetic} · ${card.pos}`;
+        document.getElementById("qte-spelling-hint").textContent = `提示：${card.word[0].toUpperCase()} ${"_ ".repeat(card.word.length - 1)} (${card.word.length} 字母)`;
+
+        const inputEl = document.getElementById("qte-spelling-input");
+        inputEl.value = "";
+        modal.classList.remove("hidden");
+        setTimeout(() => inputEl.focus(), 60);
+      } else if (card.tier === 3) {
+        // Lv.3 Chinese -> Choose English Word
+        document.getElementById("qte-sub-hint").textContent = "Lv.3 主动回想 · 根据中文释义选出正确单词";
+        document.getElementById("qte-main-prompt").textContent = card.meaning;
+        document.getElementById("qte-phonetic").textContent = `${card.pos} · ${card.syllables} 音节`;
+
+        const choices = shuffleArray([
+          card.word,
+          ...shuffleArray(otherWords).slice(0, 3).map(w => w.word)
+        ]);
+        renderQteChoiceButtons(choices, card.word, card);
+        modal.classList.remove("hidden");
+      } else if (card.tier === 4) {
+        // Lv.4 Cloze Context -> Choose English Word (NO Chinese meaning leak!)
+        document.getElementById("qte-sub-hint").textContent = "Lv.4 语境完形 · 结合英文上下文选出最贴切的词";
+        document.getElementById("qte-main-prompt").textContent = card.cloze;
+        document.getElementById("qte-phonetic").textContent = `词性提示：${card.pos}`;
+
+        const choices = shuffleArray([
+          card.word,
+          ...shuffleArray(otherWords).slice(0, 3).map(w => w.word)
+        ]);
+        renderQteChoiceButtons(choices, card.word, card);
+        modal.classList.remove("hidden");
+      } else {
+        // Lv.1 / Lv.2 / Curse -> English -> Choose Chinese Meaning
+        document.getElementById("qte-sub-hint").textContent = "快速识别 · 请选择正确的中文释义";
+        document.getElementById("qte-main-prompt").textContent = card.word;
+        document.getElementById("qte-phonetic").textContent = `${card.phonetic} · ${card.pos}`;
+
+        const distractors = (card.distractors && card.distractors.length >= 3)
+          ? card.distractors.slice(0, 3)
+          : shuffleArray(otherWords).slice(0, 3).map(w => w.meaning);
+        const choices = shuffleArray([card.meaning, ...distractors]);
+        renderQteChoiceButtons(choices, card.meaning, card);
+        modal.classList.remove("hidden");
+      }
     }
 
-    function renderWordOptions(card) {
-      const optionsGrid = document.getElementById('qte-options-grid');
-      const pool = ALL_WORDS_FLAT.filter(w => w.word.toLowerCase() !== card.word.toLowerCase() && w.pos === card.pos);
-      const fallbackPool = ALL_WORDS_FLAT.filter(w => w.word.toLowerCase() !== card.word.toLowerCase());
-      const source = pool.length >= 3 ? pool : fallbackPool;
-      const distractors = shuffleArray(source).slice(0, 3).map(w => w.word);
-      const choices = shuffleArray([card.word, ...distractors]);
-
-      choices.forEach(wordOpt => {
-        const btn = document.createElement('button');
-        btn.className = "p-3.5 rounded-xl bg-slate-900 hover:bg-fuchsia-950 border border-fuchsia-500/40 hover:border-fuchsia-300 text-center font-mono-num text-base font-black text-white transition cursor-pointer";
-        btn.textContent = wordOpt;
-        btn.onclick = () => handleQteAnswer(wordOpt.toLowerCase() === card.word.toLowerCase(), card);
-        optionsGrid.appendChild(btn);
+    function renderQteChoiceButtons(choices, correctAnswer, card) {
+      const grid = document.getElementById("qte-options-grid");
+      choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.className = "p-3.5 rounded-2xl bg-slate-900 hover:bg-cyan-950 border-2 border-white/15 hover:border-cyan-400 text-left font-bold text-sm text-white transition cursor-pointer";
+        btn.textContent = choice;
+        btn.onclick = () => resolveQteStep(choice.toLowerCase() === correctAnswer.toLowerCase(), card);
+        grid.appendChild(btn);
       });
     }
 
     function submitSpellingAnswer() {
-      if (!qteSession) return;
-      const card = qteSession.queue[qteSession.currentIndex];
-      const val = document.getElementById('qte-spelling-input').value.trim();
+      if (!qteContext) return;
+      const card = qteContext.queue[qteContext.stepIndex];
+      const val = document.getElementById("qte-spelling-input").value.trim();
       if (!val) return;
-      handleQteAnswer(val.toLowerCase() === card.word.toLowerCase(), card);
+      resolveQteStep(val.toLowerCase() === card.word.toLowerCase(), card);
     }
 
-    function handleQteAnswer(isCorrect, card) {
+    function resolveQteStep(isCorrect, card) {
       clearInterval(qteTimerInterval);
-      const elapsed = (performance.now() - qteSession.startTime) / 1000;
-      const fb = document.getElementById('qte-feedback');
-      fb.classList.remove('hidden');
+      const elapsed = (performance.now() - qteContext.startTime) / 1000;
+      const feedbackEl = document.getElementById("qte-feedback");
+      feedbackEl.classList.remove("hidden");
+
+      const rec = getWordRecord(card.sourceBookId || gameState.activeBookId, card.word);
 
       if (isCorrect) {
-        const isSwift = elapsed <= 2.5;
-        const hasSpeedster = state.jokers.some(j => j.id === 'j_speedster');
-        const swiftBonus = isSwift ? (hasSpeedster ? 3 : 1) : 0;
-        qteSession.runningMult = Math.round((qteSession.runningMult + swiftBonus) * 10) / 10;
-
-        // Upgrade card tier & reduce curse stack
-        if (card.curseLevel > 0) {
-          card.curseLevel = Math.max(0, card.curseLevel - 1);
-        } else if (card.tier < 5) {
-          card.tier += 1;
-          state.stats.upgradesCount += 1;
+        playSfx("correct");
+        let bonusMsg = "✅ 回答正确！";
+        if (elapsed <= 2.5) {
+          const swiftAdd = hasJoker("swift_blade") ? 4 : 1;
+          qteContext.liveMult = Number((qteContext.liveMult + swiftAdd).toFixed(1));
+          bonusMsg = `⚡ SWIFT CRIT (${elapsed.toFixed(1)}s)！倍率 +${swiftAdd}`;
         }
 
-        // Sync persistent book progress
-        if (card.bookId) {
-          const prog = getBookProgress(card.bookId);
-          prog.learnedWords.add(card.word);
-          prog.wordStats[card.word] = { tier: card.tier, curseLevel: card.curseLevel };
-          saveAllToLocalStorage();
+        if (card.curse > 0) {
+          card.curse = Math.max(0, card.curse - 1);
+          rec.curse = card.curse;
+          if (hasJoker("curse_eater")) {
+            qteContext.liveChips += 60;
+            qteContext.liveMult = Number((qteContext.liveMult + 2).toFixed(1));
+          }
+          bonusMsg += card.curse === 0 ? " · 诅咒彻底净化！" : ` · 剩余 ${card.curse} 层诅咒`;
+        } else {
+          if (card.tier < 5) {
+            card.tier++;
+            rec.tier = card.tier;
+            gameState.totalUpgrades++;
+          }
+          if (rec.tier >= 2) rec.learned = true;
         }
 
-        sfxCrit();
-        fb.className = "mt-3 p-3 rounded-xl text-xs font-black text-center bg-emerald-950/90 border border-emerald-400 text-emerald-200";
-        fb.textContent = isSwift
-          ? `⚡ SWIFT CRIT! (${elapsed.toFixed(1)}s 瞬杀 · 倍率 +${swiftBonus}) → ${card.word}: ${card.meaning}`
-          : `✅ 命中！${card.word} (${card.meaning}) 已升阶至 ${TIER_META[card.tier].label}`;
+        feedbackEl.className = "mt-3 p-3 rounded-xl text-xs font-black text-center bg-emerald-950/90 border border-emerald-400 text-emerald-200";
+        feedbackEl.textContent = bonusMsg;
       } else {
-        // Escalate Curse Stack (1 -> 2 -> 3)
-        card.curseLevel = Math.min(3, (card.curseLevel || 0) + 1);
-        qteSession.runningMult = Math.max(1, Math.round(qteSession.runningMult * 0.5 * 10) / 10);
+        playSfx("wrong");
+        qteContext.wrongCount++;
+        qteContext.liveMult = Math.max(1, Number((qteContext.liveMult * 0.5).toFixed(1)));
 
-        if (card.bookId) {
-          const prog = getBookProgress(card.bookId);
-          prog.wordStats[card.word] = { tier: card.tier, curseLevel: card.curseLevel };
-          saveAllToLocalStorage();
-        }
+        card.curse = Math.min(3, (card.curse || 0) + 1);
+        rec.curse = card.curse;
 
-        sfxError();
-        fb.className = "mt-3 p-3 rounded-xl text-xs font-black text-center bg-rose-950/90 border border-rose-500 text-rose-200";
-        fb.textContent = `💥 记忆偏差！已黑化为【${CURSE_META[card.curseLevel].name}】！正确释义：${card.word} = ${card.meaning}（${card.mnemonic}）`;
+        feedbackEl.className = "mt-3 p-3 rounded-xl text-xs font-black text-center bg-rose-950/90 border border-rose-500 text-rose-200";
+        feedbackEl.textContent = `❌ 答错了！正确释义：${card.word} (${card.meaning}) · 已黑化为 ${CURSE_META[card.curse].label}`;
+
+        document.body.classList.add("shake-hard");
+        setTimeout(() => document.body.classList.remove("shake-hard"), 450);
       }
 
-      document.getElementById('qte-live-mult').textContent = qteSession.runningMult;
+      saveAllToLocalStorage();
+      document.getElementById("qte-live-chips").textContent = qteContext.liveChips;
+      document.getElementById("qte-live-mult").textContent = qteContext.liveMult;
 
       setTimeout(() => {
-        qteSession.currentIndex += 1;
+        qteContext.stepIndex++;
         openNextQteStep();
-      }, isCorrect ? 650 : 1450);
+      }, isCorrect ? 520 : 1250);
     }
 
-    function finalizeHandScoring() {
-      const { selectedCards, runningChips, runningMult, patternName } = qteSession;
-      qteSession = null;
+    function finalizePlayedHand() {
+      const handScore = Math.round(qteContext.liveChips * qteContext.liveMult);
+      gameState.score += handScore;
+      if (handScore > gameState.bestHandScore) gameState.bestHandScore = handScore;
 
-      // Also mark non-QTE Lv.1 cards as learned
-      selectedCards.forEach(c => {
-        if (c.bookId) {
-          const prog = getBookProgress(c.bookId);
-          prog.learnedWords.add(c.word);
-          prog.wordStats[c.word] = { tier: c.tier, curseLevel: c.curseLevel };
+      if (hasJoker("gold_printer") && qteContext.playedCards.some(c => c.tier >= 4)) {
+        gameState.money += 2;
+      }
+
+      // Remove played cards from hand; cursed cards recycle back into draw deck!
+      const playedIds = new Set(qteContext.playedCards.map(c => c.uid));
+      gameState.hand = gameState.hand.filter(c => !playedIds.has(c.uid));
+
+      qteContext.playedCards.forEach(c => {
+        if (c.curse > 0) {
+          gameState.deck.push({ ...c, uid: `curse_re_${Date.now()}_${Math.random().toString(36).slice(2, 5)}` });
         }
       });
-      saveAllToLocalStorage();
+      gameState.deck = shuffleArray(gameState.deck);
+      gameState.selectedIds = [];
 
-      const handTotal = Math.round(runningChips * runningMult);
-      state.score += handTotal;
-      state.handsLeft -= 1;
-      if (handTotal > state.stats.bestHandScore) state.stats.bestHandScore = handTotal;
-
-      // Move played cards to discard pile & draw new cards
-      state.hand = state.hand.filter(c => !state.selectedUids.has(c.uid));
-      state.discardPile.push(...selectedCards);
-      state.selectedUids.clear();
-
-      // Apply curse penalty if cursed cards were left unplayed in hand
-      let cursePenaltyTotal = 0;
-      state.hand.forEach(c => {
-        if (c.curseLevel > 0) cursePenaltyTotal += CURSE_META[c.curseLevel].penalty;
+      // Check Cursed Cards left in hand penalty at turn end
+      let penaltyTotal = 0;
+      gameState.hand.forEach(c => {
+        if (c.curse > 0) penaltyTotal += CURSE_META[c.curse].penalty;
       });
-      if (cursePenaltyTotal > 0) {
-        state.score = Math.max(0, state.score - cursePenaltyTotal);
+      if (penaltyTotal > 0) {
+        gameState.score = Math.max(0, gameState.score - penaltyTotal);
       }
 
-      drawUpToHandLimit();
-      renderAll();
+      drawCardsToHand(7);
+      updateAllUI();
 
-      // Visual & Audio Juice
-      if (handTotal >= 800) {
-        sfxJackpot();
-        triggerScreenShake();
-        spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.42, '#ffd700', 55);
-        spawnFloatingText(`🔥 MEGA CRIT! ${patternName} +${handTotal} 分！`, '#ffd700', '32%');
-      } else {
-        sfxCrit();
-        spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.45, '#00f3ff', 30);
-        spawnFloatingText(`${patternName} · +${handTotal} 分！`, '#00f3ff', '34%');
-      }
+      spawnBurst(handScore >= 400 ? "#ffd700" : "#00f3ff", handScore >= 400 ? 45 : 22);
+      showFloatBanner(`+${handScore} 分！${penaltyTotal > 0 ? ` (手牌诅咒 -${penaltyTotal})` : ""}`, handScore >= 400 ? "#ffd700" : "#00f3ff");
 
-      if (cursePenaltyTotal > 0) {
-        setTimeout(() => {
-          spawnFloatingText(`🩸 手牌残留诅咒反噬 -${cursePenaltyTotal} 分！`, '#ff0055', '44%');
-        }, 400);
-      }
-
-      checkRoundOutcome();
-    }
-
-    function discardSelectedCards() {
-      if (!state || state.discardsLeft <= 0) return;
-      const selectedCards = state.hand.filter(c => state.selectedUids.has(c.uid));
-      if (selectedCards.length === 0) return;
-
-      if (state.bossModifier && state.bossModifier.id === 'tax_discard') {
-        if (state.money < 1) {
-          sfxError();
-          spawnFloatingText("BOSS 限制：霓虹币不足 $1，无法弃牌！", "#ff0055", "40%");
-          return;
+      // Check Win / Loss
+      setTimeout(() => {
+        if (gameState.score >= gameState.targetScore) {
+          handleStageWin();
+        } else if (gameState.handsLeft <= 0) {
+          handleStageDefeat();
         }
-        state.money -= 1;
-      }
-
-      state.discardsLeft -= 1;
-      state.hand = state.hand.filter(c => !state.selectedUids.has(c.uid));
-      state.discardPile.push(...selectedCards);
-      state.selectedUids.clear();
-
-      drawUpToHandLimit();
-      sfxSelect(false);
-      renderAll();
-    }
-
-    function peekSelectedUnknown() {
-      if (!state || state.selectedUids.size !== 1) return;
-      const uid = Array.from(state.selectedUids)[0];
-      const card = state.hand.find(c => c.uid === uid);
-      if (!card || card.tier !== 1) return;
-
-      document.getElementById('peek-word').textContent = card.word;
-      document.getElementById('peek-phonetic').textContent = `${card.phonetic} · ${card.pos}`;
-      document.getElementById('peek-meaning').textContent = card.meaning;
-      document.getElementById('peek-mnemonic').textContent = card.mnemonic;
-      document.getElementById('peek-example').textContent = card.cloze.replace('_____', card.word);
-
-      // Safely shuffle card back into draw pile and draw a replacement
-      state.hand = state.hand.filter(c => c.uid !== uid);
-      state.selectedUids.clear();
-      state.drawPile.unshift(card);
-      state.drawPile = shuffleArray(state.drawPile);
-      drawUpToHandLimit();
-      renderAll();
-
-      sfxCoin();
-      document.getElementById('peek-modal').classList.remove('hidden');
-    }
-
-    function closePeekModal() {
-      document.getElementById('peek-modal').classList.add('hidden');
+      }, 650);
     }
 
     // =========================================================================
-    // 8. STAGE PROGRESSION, CYBER SHOP & VICTORY / DEFEAT FLOW
+    // 10. SHOP & STAGE VICTORY / DEFEAT
     // =========================================================================
-    function checkRoundOutcome() {
-      if (state.score >= state.targetScore) {
-        setTimeout(() => {
-          if (gameMode === 'plan' && state.stage >= 3) {
-            showEndModal(true);
-          } else {
-            openShopModal();
-          }
-        }, 700);
-      } else if (state.handsLeft <= 0) {
-        setTimeout(() => showEndModal(false), 700);
+    function handleStageWin() {
+      playSfx("jackpot");
+      spawnBurst("#ffd700", 60);
+
+      // Every 3 rounds completes a daily plan cycle (or endless milestone in challenge mode)
+      if (gameState.mode === "plan" && gameState.round % 3 === 0) {
+        showEndModal(true);
+        return;
       }
+
+      const reward = 4 + gameState.handsLeft;
+      gameState.money += reward;
+      document.getElementById("shop-reward-summary").textContent = `过关基础赏金 $4 + 剩余出牌奖励 $${gameState.handsLeft} = +$${reward}`;
+      openShopModal();
     }
 
     function openShopModal() {
-      const stageReward = 4 + state.handsLeft;
-      state.money += stageReward;
-      document.getElementById('shop-reward-summary').textContent = `STAGE ${state.stage} 攻克成功！获得过关赏金 +$${stageReward}（含剩余出牌奖励）`;
-      document.getElementById('shop-money').textContent = `$${state.money}`;
-      renderShopShelf();
-      sfxJackpot();
-      document.getElementById('shop-modal').classList.remove('hidden');
-    }
+      document.getElementById("shop-money").textContent = `$${gameState.money}`;
+      const grid = document.getElementById("shop-items-grid");
+      grid.innerHTML = "";
 
-    function renderShopShelf() {
-      const shelf = document.getElementById('shop-items-grid');
-      const availableJokers = JOKER_CATALOG.filter(j => !state.jokers.some(owned => owned.id === j.id));
-      const picks = [
-        ...shuffleArray(availableJokers).slice(0, 2).map(j => ({ ...j, itemType: 'joker' })),
-        ...shuffleArray(CONSUMABLE_CATALOG).slice(0, 1).map(c => ({ ...c, itemType: 'consumable' }))
-      ];
+      const availableJokers = shuffleArray(JOKER_CATALOG.filter(j => !hasJoker(j.id))).slice(0, 2);
+      const availableItems = shuffleArray(CONSUMABLE_CATALOG).slice(0, 1);
 
-      shelf.innerHTML = picks.map((item, idx) => {
-        const canAfford = state.money >= item.cost;
-        const slotFull = item.itemType === 'joker' ? state.jokers.length >= 4 : state.consumables.length >= 2;
-        const disabled = !canAfford || slotFull;
-        const tag = item.itemType === 'joker' ? '🃏 小丑牌模组' : '⚡ 骇客文具';
-
-        return `
-          <div class="p-4 rounded-2xl bg-black/75 border ${item.itemType === 'joker' ? 'border-amber-500/50' : 'border-purple-500/50'} flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex justify-between items-center text-[10px] font-black mb-1">
-                <span class="${item.itemType === 'joker' ? 'text-amber-300' : 'text-purple-300'}">${tag}</span>
-                <span class="font-mono-num text-amber-300 text-sm">$${item.cost}</span>
-              </div>
-              <div class="text-2xl my-1">${item.icon}</div>
-              <div class="font-black text-sm text-white">${item.name}</div>
-              <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">${item.desc}</p>
+      availableJokers.forEach(j => {
+        const canBuy = gameState.money >= j.cost && gameState.jokers.length < 4;
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-black/70 border border-amber-500/50 flex flex-col justify-between gap-3";
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="text-2xl">${j.icon}</span>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">小丑牌</span>
             </div>
-            <button onclick='buyShopItem(${JSON.stringify(item)}, this)' ${disabled ? 'disabled' : ''}
-              class="w-full py-2 rounded-xl font-arcade font-black text-xs bg-amber-400 hover:bg-amber-300 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition cursor-pointer disabled:cursor-not-allowed">
-              ${slotFull ? '槽位已满' : (canAfford ? `购买 ($${item.cost})` : '霓虹币不足')}
-            </button>
+            <div class="font-black text-sm text-white mt-2">${j.name}</div>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">${j.desc}</p>
           </div>
+          <button ${canBuy ? "" : "disabled"} onclick="buyJoker('${j.id}')"
+            class="font-arcade w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-xs cursor-pointer">
+            购买 ($${j.cost})
+          </button>
         `;
-      }).join('');
+        grid.appendChild(card);
+      });
 
-      document.getElementById('btn-buy-upgrade').disabled = state.money < 4;
-      document.getElementById('btn-reroll').disabled = state.money < 2;
+      availableItems.forEach(item => {
+        const canBuy = gameState.money >= item.cost && gameState.consumables.length < 2;
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-black/70 border border-purple-500/50 flex flex-col justify-between gap-3";
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="text-2xl">${item.icon}</span>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">骇客文具</span>
+            </div>
+            <div class="font-black text-sm text-white mt-2">${item.name}</div>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">${item.desc}</p>
+          </div>
+          <button ${canBuy ? "" : "disabled"} onclick="buyConsumable('${item.id}')"
+            class="font-arcade w-full py-2.5 rounded-xl bg-purple-400 hover:bg-purple-300 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-xs cursor-pointer">
+            购买 ($${item.cost})
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById("btn-buy-upgrade").disabled = gameState.money < 4;
+      document.getElementById("btn-reroll").disabled = gameState.money < 2;
+      document.getElementById("shop-modal").classList.remove("hidden");
     }
 
-    function buyShopItem(item, btnEl) {
-      if (state.money < item.cost) return;
-      if (item.itemType === 'joker' && state.jokers.length < 4) {
-        state.money -= item.cost;
-        state.jokers.push(item);
-      } else if (item.itemType === 'consumable' && state.consumables.length < 2) {
-        state.money -= item.cost;
-        state.consumables.push(item);
-      } else {
-        return;
-      }
-      sfxCoin();
-      btnEl.disabled = true;
-      btnEl.textContent = '✅ 已装备';
-      document.getElementById('shop-money').textContent = `$${state.money}`;
-      renderAll();
+    function buyJoker(id) {
+      const j = JOKER_CATALOG.find(x => x.id === id);
+      if (!j || gameState.money < j.cost || gameState.jokers.length >= 4) return;
+      gameState.money -= j.cost;
+      gameState.jokers.push({ ...j });
+      playSfx("buy");
+      updateAllUI();
+      openShopModal();
+    }
+
+    function buyConsumable(id) {
+      const item = CONSUMABLE_CATALOG.find(x => x.id === id);
+      if (!item || gameState.money < item.cost || gameState.consumables.length >= 2) return;
+      gameState.money -= item.cost;
+      gameState.consumables.push({ ...item });
+      playSfx("buy");
+      updateAllUI();
+      openShopModal();
     }
 
     function buyHandUpgrade() {
-      if (state.money < 4) return;
-      state.money -= 4;
-      state.handBonusChips += 20;
-      state.handBonusMult += 1;
-      sfxCoin();
-      document.getElementById('shop-money').textContent = `$${state.money}`;
-      renderShopShelf();
-      renderAll();
-      spawnFloatingText("⬆️ 全牌型基础 +20 筹码, +1 倍率！", "#00f3ff", "25%");
+      if (gameState.money < 4) return;
+      gameState.money -= 4;
+      gameState.handUpgradeBonus += 15;
+      playSfx("buy");
+      showFloatBanner("⬆️ 全牌型基础筹码 +15！", "#00f3ff");
+      updateAllUI();
+      openShopModal();
     }
 
     function rerollShop() {
-      if (state.money < 2) return;
-      state.money -= 2;
-      sfxSelect(true);
-      document.getElementById('shop-money').textContent = `$${state.money}`;
-      renderShopShelf();
-      renderAll();
-    }
-
-    function useConsumable(index) {
-      const item = state.consumables[index];
-      if (!item) return;
-
-      if (item.id === 'c_hint') {
-        state.hand.forEach(c => c.revealedHint = true);
-        spawnFloatingText("🔍 全息透视已激活！", "#00f3ff", "35%");
-      } else if (item.id === 'c_upgrade') {
-        const candidates = shuffleArray(state.hand.filter(c => c.tier < 5)).slice(0, 2);
-        candidates.forEach(c => {
-          c.tier += 1;
-          state.stats.upgradesCount += 1;
-        });
-        spawnFloatingText(`🧪 ${candidates.length} 张手牌升阶！`, "#00ff66", "35%");
-      } else if (item.id === 'c_purify') {
-        let purified = 0;
-        state.hand.forEach(c => {
-          if (c.curseLevel > 0) {
-            c.curseLevel = 0;
-            purified += 1;
-          }
-        });
-        state.score += purified * 80;
-        spawnFloatingText(`📜 净化 ${purified} 张诅咒卡 (+${purified * 80}分)！`, "#ffd700", "35%");
-      } else if (item.id === 'c_extra_hand') {
-        state.handsLeft += 1;
-        state.discardsLeft += 1;
-        spawnFloatingText("⏳ 出牌与弃牌次数各 +1！", "#b829ff", "35%");
-      }
-
-      state.consumables.splice(index, 1);
-      sfxCrit();
-      renderAll();
-      checkRoundOutcome();
+      if (gameState.money < 2) return;
+      gameState.money -= 2;
+      playSfx("select");
+      updateAllUI();
+      openShopModal();
     }
 
     function proceedToNextRound() {
-      document.getElementById('shop-modal').classList.add('hidden');
-      state.stage += 1;
-      state.score = 0;
-      const diff = DIFFICULTY_CONFIG[currentDifficulty];
-      state.targetScore = Math.round(300 * Math.pow(1.85, state.stage - 1) * diff.targetMult);
-      state.handsLeft = 4;
-      state.discardsLeft = 3;
-      state.bossModifier = (state.stage % 3 === 0)
-        ? BOSS_MODIFIERS[Math.floor(Math.random() * BOSS_MODIFIERS.length)]
-        : null;
+      document.getElementById("shop-modal").classList.add("hidden");
+      setupRound(gameState.round + 1);
+    }
 
-      state.drawPile = shuffleArray([...state.deck]);
-      state.hand = [];
-      state.discardPile = [];
-      state.selectedUids.clear();
-      drawUpToHandLimit();
-      renderAll();
+    function handleStageDefeat() {
+      playSfx("wrong");
+      showEndModal(false);
     }
 
     function showEndModal(isVictory) {
-      const modal = document.getElementById('end-modal');
-      modal.classList.remove('hidden');
+      const book = getActiveBook();
+      const stats = getBookStats(book);
 
-      document.getElementById('end-icon').textContent = isVictory ? '🏆' : '💀';
-      document.getElementById('end-title').textContent = isVictory
-        ? 'JACKPOT · 今日计划达成！'
-        : `STAGE ${state.stage} · 算力未达标`;
-      document.getElementById('end-subtitle').textContent = isVictory
-        ? '恭喜完成今日词场挑战！你可以继续加练一组新词推进词书进度，或专攻往期错词复习。'
-        : `目标分数 ${state.targetScore} 分，当前得分 ${state.score} 分。调整牌型组合再试一次吧！`;
+      document.getElementById("end-icon").textContent = isVictory ? "🏆" : "💀";
+      document.getElementById("end-title").textContent = isVictory
+        ? "JACKPOT · 今日学习计划达成！"
+        : "OUT OF HANDS · 本轮算力耗尽";
+      document.getElementById("end-subtitle").textContent = isVictory
+        ? `恭喜击破第 ${gameState.round} 关 Boss！所有答对的词已自动升级并计入词书进度。`
+        : `距离目标 ${gameState.targetScore} 分仅差一步！错题已自动加深黑化层数，下次答对可触发双倍暴击！`;
 
-      const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[0];
-      const prog = getBookProgress(book.id);
-      const total = book.words.length;
-      const learned = prog.learnedWords.size;
-      const pct = total > 0 ? Math.min(100, Math.round((learned / total) * 100)) : 0;
+      document.getElementById("end-book-name").textContent = `${book.icon} ${book.name} · 累计掌握进度`;
+      document.getElementById("end-book-stat").textContent = `${stats.learned} / ${stats.total} 词 (${stats.pct}%)`;
+      document.getElementById("end-book-bar").style.width = `${stats.pct}%`;
 
-      document.getElementById('end-book-name').textContent = `${book.icon} ${book.name} · 总进度`;
-      document.getElementById('end-book-stat').textContent = `${learned} / ${total} 词 (${pct}%)`;
-      document.getElementById('end-book-bar').style.width = `${pct}%`;
-
-      const cursedCount = state.deck.filter(c => c.curseLevel > 0).length;
-      document.getElementById('end-best-hand').textContent = state.stats.bestHandScore;
-      document.getElementById('end-upgrades').textContent = `${state.stats.upgradesCount} 次`;
-      document.getElementById('end-gold-cards').textContent = `${cursedCount} 词`;
+      document.getElementById("end-best-hand").textContent = gameState.bestHandScore;
+      document.getElementById("end-upgrades").textContent = `${gameState.totalUpgrades} 次`;
+      document.getElementById("end-gold-cards").textContent = `${stats.curses} 词`;
 
       if (isVictory) {
-        sfxJackpot();
-        document.getElementById('end-actions-victory').classList.remove('hidden');
-        document.getElementById('end-actions-defeat').classList.add('hidden');
+        document.getElementById("end-actions-victory").classList.remove("hidden");
+        document.getElementById("end-actions-defeat").classList.add("hidden");
       } else {
-        sfxError();
-        document.getElementById('end-actions-victory').classList.add('hidden');
-        document.getElementById('end-actions-defeat').classList.remove('hidden');
+        document.getElementById("end-actions-victory").classList.add("hidden");
+        document.getElementById("end-actions-defeat").classList.remove("hidden");
       }
-    }
 
-    function continueLearningNewWords() {
-      launchPlanSession(false);
-    }
-
-    function startReviewOnlySession() {
-      launchPlanSession(true);
-    }
-
-    function retryCurrentSession() {
-      document.getElementById('end-modal').classList.add('hidden');
-      if (gameMode === 'challenge') launchChallengeSession();
-      else launchPlanSession(false);
+      document.getElementById("end-modal").classList.remove("hidden");
     }
 
     // =========================================================================
-    // 9. MODALS & HUD / TABLE RENDERING
+    // 11. CODEX & DIFFICULTY MODALS + WINDOW BOOTSTRAP
     // =========================================================================
-    function openCodexModal(tab = 'hands') {
+    function openCodexModal(tab = "hands") {
       switchCodexTab(tab);
-      document.getElementById('rules-modal').classList.remove('hidden');
+      document.getElementById("rules-modal").classList.remove("hidden");
     }
 
     function toggleRulesModal(show) {
-      document.getElementById('rules-modal').classList.toggle('hidden', !show);
+      document.getElementById("rules-modal").classList.toggle("hidden", !show);
     }
 
     function switchCodexTab(tab) {
-      const btnHands = document.getElementById('codex-tab-hands');
-      const btnCards = document.getElementById('codex-tab-cards');
-      const panelHands = document.getElementById('codex-panel-hands');
-      const panelCards = document.getElementById('codex-panel-cards');
+      const tHands = document.getElementById("codex-tab-hands");
+      const tCards = document.getElementById("codex-tab-cards");
+      const pHands = document.getElementById("codex-panel-hands");
+      const pCards = document.getElementById("codex-panel-cards");
 
-      if (tab === 'hands') {
-        btnHands.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-cyan-500/25 text-cyan-200 border border-cyan-400 transition";
-        btnCards.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border border-white/10 transition";
-        panelHands.classList.remove('hidden');
-        panelCards.classList.add('hidden');
+      if (tab === "hands") {
+        tHands.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-cyan-500/25 text-cyan-200 border border-cyan-400 transition";
+        tCards.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border border-white/10 transition";
+        pHands.classList.remove("hidden");
+        pCards.classList.add("hidden");
       } else {
-        btnCards.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400 transition";
-        btnHands.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border border-white/10 transition";
-        panelCards.classList.remove('hidden');
-        panelHands.classList.add('hidden');
+        tCards.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400 transition";
+        tHands.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border border-white/10 transition";
+        pCards.classList.remove("hidden");
+        pHands.classList.add("hidden");
       }
     }
 
     function toggleStakeModal(show) {
-      document.getElementById('stake-modal').classList.toggle('hidden', !show);
+      document.getElementById("stake-modal").classList.toggle("hidden", !show);
     }
 
-    function selectDifficulty(diffKey) {
-      currentDifficulty = diffKey;
+    function selectDifficulty(diff) {
+      if (!DIFFICULTY_CONFIG[diff]) return;
+      gameState.difficulty = diff;
       saveAllToLocalStorage();
       toggleStakeModal(false);
-      document.getElementById('hud-stake-badge').textContent = DIFFICULTY_CONFIG[diffKey].badgeText;
-      if (state) {
-        updateHandPreview();
-        renderHand();
-      }
-      sfxSelect(true);
+      if (gameState.isGameActive) updateAllUI();
+      showFloatBanner(`难度切换为：${DIFFICULTY_CONFIG[diff].label.replace(" ▾", "")}`, "#ffd700");
     }
 
-    function renderAll() {
-      if (!state) return;
-      renderHud();
-      renderJokersAndItems();
-      renderHand();
-      updateHandPreview();
-      updateActionButtons();
-    }
-
-    function renderHud() {
-      document.getElementById('hud-book-badge').textContent = `📚 ${state.bookTitle} ▾`;
-      document.getElementById('hud-stake-badge').textContent = DIFFICULTY_CONFIG[currentDifficulty].badgeText;
-
-      const stageLabel = state.stage % 3 === 0 ? `STAGE ${state.stage} · BOSS 试炼` : `STAGE ${state.stage} · 霓虹盲注`;
-      document.getElementById('hud-blind-badge').textContent = stageLabel;
-
-      const bossEl = document.getElementById('hud-boss-rule');
-      if (state.bossModifier) {
-        bossEl.textContent = state.bossModifier.name;
-        bossEl.classList.remove('hidden');
-      } else {
-        bossEl.classList.add('hidden');
-      }
-
-      const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[0];
-      const prog = getBookProgress(book.id);
-      const total = book.words.length;
-      const learned = prog.learnedWords.size;
-      document.getElementById('hud-book-progress').innerHTML = `词书进度: <b class="text-emerald-300 font-mono-num">${learned}/${total}</b> (剩余 ${Math.max(0, total - learned)})`;
-
-      document.getElementById('hud-deck-count').textContent = state.drawPile.length + state.hand.length + state.discardPile.length;
-      document.getElementById('hud-curse-count').textContent = state.deck.filter(c => c.curseLevel > 0).length;
-
-      document.getElementById('hud-score').textContent = state.score;
-      document.getElementById('hud-target').textContent = state.targetScore;
-      const pct = Math.min(100, Math.round((state.score / state.targetScore) * 100));
-      document.getElementById('hud-score-bar').style.width = `${pct}%`;
-
-      document.getElementById('hud-hands').textContent = state.handsLeft;
-      document.getElementById('hud-discards').textContent = state.discardsLeft;
-      document.getElementById('hud-money').textContent = `$${state.money}`;
-    }
-
-    function renderJokersAndItems() {
-      document.getElementById('joker-slot-count').textContent = `(${state.jokers.length}/4)`;
-      const jokerContainer = document.getElementById('joker-slots');
-      let jokerHtml = state.jokers.map(j => `
-        <div class="joker-card rounded-2xl p-2.5 flex flex-col justify-between">
-          <div class="flex items-center gap-1.5">
-            <span class="text-lg">${j.icon}</span>
-            <span class="font-black text-xs text-amber-300 truncate">${j.name}</span>
-          </div>
-          <p class="text-[10px] text-slate-200 leading-snug mt-1 line-clamp-2">${j.desc}</p>
-        </div>
-      `).join('');
-      for (let i = state.jokers.length; i < 4; i++) {
-        jokerHtml += `<div class="rounded-2xl border border-dashed border-amber-500/20 bg-black/30 flex items-center justify-center text-[11px] text-slate-600 font-arcade">EMPTY JOKER</div>`;
-      }
-      jokerContainer.innerHTML = jokerHtml;
-
-      document.getElementById('item-slot-count').textContent = `(${state.consumables.length}/2)`;
-      const itemContainer = document.getElementById('consumable-slots');
-      let itemHtml = state.consumables.map((c, idx) => `
-        <button onclick="useConsumable(${idx})" class="text-left rounded-2xl p-2.5 bg-purple-950/70 hover:bg-purple-900/90 border border-purple-400/70 flex flex-col justify-between transition cursor-pointer">
-          <div class="flex items-center gap-1.5">
-            <span class="text-lg">${c.icon}</span>
-            <span class="font-black text-xs text-purple-200 truncate">${c.name}</span>
-          </div>
-          <p class="text-[10px] text-slate-300 leading-snug mt-1 line-clamp-2">${c.desc}</p>
-        </button>
-      `).join('');
-      for (let i = state.consumables.length; i < 2; i++) {
-        itemHtml += `<div class="rounded-2xl border border-dashed border-purple-500/20 bg-black/30 flex items-center justify-center text-[11px] text-slate-600 font-arcade">EMPTY ITEM</div>`;
-      }
-      itemContainer.innerHTML = itemHtml;
-    }
-
-    function renderHand() {
-      document.getElementById('hand-count').textContent = state.hand.length;
-      const container = document.getElementById('hand-container');
-      const diff = DIFFICULTY_CONFIG[currentDifficulty];
-
-      container.innerHTML = state.hand.map(card => {
-        const isSelected = state.selectedUids.has(card.uid);
-        const tierInfo = TIER_META[card.tier] || TIER_META[1];
-        const isCursed = card.curseLevel > 0;
-        const curseInfo = isCursed ? CURSE_META[card.curseLevel] : null;
-        const cardStyleClass = isCursed ? curseInfo.css : `tier-${card.tier}`;
-        const hideMeta = diff.hideRule(card) && !card.revealedHint;
-
-        // Card front display changes with Tier (Lv.1-2 English, Lv.3 Meaning, Lv.4 Cloze, Lv.5 Masked)
-        let frontMain = card.word;
-        let frontSub = card.phonetic;
-        if (card.tier === 3) {
-          frontMain = card.meaning;
-          frontSub = `回想拼写 (${card.word[0].toUpperCase()}...)`;
-        } else if (card.tier === 4) {
-          frontMain = card.cloze;
-          frontSub = `语境填词 (${card.word[0].toUpperCase()}...)`;
-        } else if (card.tier === 5) {
-          frontMain = card.meaning;
-          frontSub = `${card.word[0].toUpperCase()}${'_'.repeat(card.word.length - 1)}`;
-        }
-
-        const syllableDots = hideMeta ? '?' : '◆'.repeat(card.syllables);
-        const posLabel = hideMeta ? '?' : card.pos;
-
-        return `
-          <div class="card-wrapper">
-            <div onclick="toggleCardSelection('${card.uid}')"
-              class="word-card no-callout ${cardStyleClass} ${isSelected ? 'selected' : ''} rounded-2xl p-3 h-[196px] flex flex-col justify-between cursor-pointer">
-              
-              <!-- Top Badge Row -->
-              <div class="flex justify-between items-center gap-1">
-                <span class="text-[10px] font-black px-2 py-0.5 rounded-md ${isCursed ? curseInfo.badge : 'bg-black/60 ' + tierInfo.textColor}">
-                  ${isCursed ? curseInfo.name : tierInfo.label}
-                </span>
-                <span class="font-mono-num text-[11px] font-black text-cyan-300">
-                  +${tierInfo.chips}
-                </span>
-              </div>
-
-              <!-- Center Prompt -->
-              <div class="my-auto text-center px-1">
-                <div class="${card.tier === 4 ? 'text-xs leading-snug' : 'text-base sm:text-lg'} font-black text-white break-words">
-                  ${frontMain}
-                </div>
-                <div class="text-[11px] font-mono-num text-slate-300 mt-1 truncate">
-                  ${frontSub}
-                </div>
-              </div>
-
-              <!-- Bottom Meta Row (POS & Syllables) -->
-              <div class="flex justify-between items-center pt-2 border-t border-white/10 text-[10px] font-mono-num">
-                <span class="px-1.5 py-0.5 rounded bg-black/50 text-amber-300 font-bold">${posLabel}</span>
-                <span class="text-fuchsia-300 tracking-tighter" title="音节数">${syllableDots}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function updateHandPreview() {
-      const selectedCards = state.hand.filter(c => state.selectedUids.has(c.uid));
-      const { chips, mult, pattern } = calculateProjectedScore(selectedCards);
-
-      document.getElementById('preview-hand-name').textContent = pattern.name;
-      document.getElementById('preview-hand-desc').textContent = pattern.desc;
-      document.getElementById('preview-chips').textContent = chips;
-      document.getElementById('preview-mult').textContent = mult;
-    }
-
-    function updateActionButtons() {
-      const count = state.selectedUids.size;
-      document.getElementById('selected-count').textContent = count;
-      document.getElementById('btn-play-hand').disabled = count === 0 || state.handsLeft <= 0;
-      document.getElementById('btn-discard').disabled = count === 0 || state.discardsLeft <= 0;
-
-      let canPeek = false;
-      if (count === 1) {
-        const uid = Array.from(state.selectedUids)[0];
-        const card = state.hand.find(c => c.uid === uid);
-        if (card && card.tier === 1) canPeek = true;
-      }
-      document.getElementById('btn-peek-unknown').disabled = !canPeek;
-    }
-
-    // =========================================================================
-    // 10. BOOTSTRAP ON WINDOW LOAD
-    // =========================================================================
     window.onload = function () {
+      initFxCanvas();
       loadAllFromLocalStorage();
-      document.getElementById('hud-stake-badge').textContent = DIFFICULTY_CONFIG[currentDifficulty].badgeText;
+
+      const spellInput = document.getElementById("qte-spelling-input");
+      if (spellInput) {
+        spellInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            submitSpellingAnswer();
+          }
+        });
+      }
+
+      // Open the focused single-card Vocabulary Lobby on launch
       openDeckLobby();
     };
   </script>
