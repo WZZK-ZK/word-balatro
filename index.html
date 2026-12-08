@@ -334,8 +334,8 @@
     </section>
 
     <!-- Middle: Hand Cards Area -->
-    <section class="flex-1 flex flex-col justify-center bg-[#0a0518]/80 border border-slate-700/40 rounded-2xl p-2 sm:p-4">
-      <div class="flex items-center justify-between mb-1.5 sm:mb-2.5 px-0.5">
+    <section class="flex-1 flex flex-col bg-[#0a0518]/80 border border-slate-700/40 rounded-2xl p-2 sm:p-4 min-h-0">
+      <div class="flex items-center justify-between mb-1.5 sm:mb-2.5 px-0.5 shrink-0">
         <div class="flex items-center gap-1.5">
           <span class="text-[11px] sm:text-xs font-extrabold text-slate-300 tracking-wider">HAND</span>
           <span id="deck-remaining-pill" class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-600/60 text-[10px] font-mono-num text-cyan-300">
@@ -353,8 +353,8 @@
         </div>
       </div>
 
-      <!-- 7-Card Hand Grid: 4 columns on mobile (fits 7 cards in 2 compact rows with zero vertical scroll), 7 columns on desktop -->
-      <div id="hand-container" class="grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 sm:gap-2.5 py-0.5">
+      <!-- 7-Card Hand Grid: Auto-stretches vertically on tall phones (like iPhone 17 PM) while staying compact on smaller screens -->
+      <div id="hand-container" class="flex-1 grid grid-cols-4 grid-rows-2 lg:grid-cols-7 lg:grid-rows-1 gap-2 sm:gap-2.5 py-0.5 min-h-0">
         <!-- Rendered by JS -->
       </div>
     </section>
@@ -1316,7 +1316,7 @@
         const chips = getCardBaseChips(card);
         const el = document.createElement('div');
         el.dataset.cardUid = card.uid;
-        el.className = `word-card tier-${card.tier} ${isSelected ? 'selected' : ''} rounded-xl sm:rounded-2xl p-2 sm:p-3 flex flex-col justify-between min-h-[108px] sm:min-h-[154px] select-none`;
+        el.className = `word-card tier-${card.tier} ${isSelected ? 'selected' : ''} rounded-xl sm:rounded-2xl p-2 sm:p-3 flex flex-col justify-between h-full min-h-[108px] sm:min-h-[154px] select-none`;
         el.onclick = () => toggleSelectCard(card.uid);
 
         const dots = Array.from({ length: 5 }, (_, idx) =>
@@ -1330,8 +1330,8 @@
           </div>
 
           <div class="my-auto text-center py-1">
-            <div class="text-xs sm:text-base font-black text-white tracking-tight break-all leading-tight">${card.word}</div>
-            <div class="text-[9px] sm:text-[11px] font-mono-num text-slate-400 mt-0.5 truncate">${card.phonetic}</div>
+            <div class="text-[14px] sm:text-base font-black text-white tracking-tight break-all leading-tight">${card.word}</div>
+            <div class="text-[10px] sm:text-[11px] font-mono-num text-slate-400 mt-1 truncate">${card.phonetic}</div>
           </div>
 
           <div class="flex items-center justify-between pt-1 border-t border-white/10 text-[9px] sm:text-[10px]">
