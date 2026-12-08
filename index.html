@@ -1014,96 +1014,115 @@
 
     let qteContext = null;
     let qteRafId = null;
+    let qteTransitionTimer = null;
     let shopItems = [];
 
-    function cloneDeckWords(words) {
-      return words.map((w, idx) => ({
-        ...w,
-        uid: `card_${idx}_${Math.random().toString(36).slice(2, 7)}`,
-        tier: w.tier || 1
-      }));
-    }
-
-    function getCardBaseChips(card) {
-      const tierChips = [0, 20, 35, 55, 80, 120];
-      return (tierChips[card.tier] || 20) + card.word.length * 3;
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
     }
 
     function getTierLabel(tier) {
-      const labels = ['', 'Lv.1 初见', 'Lv.2 熟识', 'Lv.3 运用', 'Lv.4 语境', 'Lv.5 宗师'];
+      const labels = {
+        1: 'Lv.1 初见',
+        2: 'Lv.2 熟悉',
+        3: 'Lv.3 掌握',
+        4: 'Lv.4 语境',
+        5: 'Lv.5 宗师'
+      };
       return labels[tier] || 'Lv.1 初见';
     }
 
+    function getCardBaseChips(card) {
+      const tierChips = { 1: 15, 2: 28, 3: 45, 4: 68, 5: 100 };
+      let chips = tierChips[card.tier] || 15;
+      if (card.syllables >= 3) chips += 8;
+      return chips;
+    }
+
     function initGame(deckId = 'trial') {
-      gameState.deckId = deckId;
+      clearQteTimers();
+      qteContext = null;
+      const deckObj = PRESET_DECKS[deckId] || PRESET_DECKS.trial;
+
+      gameState.deckId = deckObj.id;
       gameState.blindIndex = 0;
       gameState.score = 0;
       gameState.totalRunScore = 0;
       gameState.wordsMasteredCount = 0;
-      gameState.handsLeft = 4;
-      gameState.discardsLeft = 3;
-      gameState.coins = 6;
+      gameState.coins = deckObj.id === 'trial' ? 8 : 6;
       gameState.selectedIds = [];
+      gameState.jokers = [];
+      gameState.consumables = [];
 
-      const preset = PRESET_DECKS[deckId] || PRESET_DECKS.trial;
-      gameState.masterDeck = cloneDeckWords(preset.words);
-
-      // In Trial Mode, grant starter Joker & Consumable so friends experience combos immediately!
-      if (deckId === 'trial') {
-        gameState.jokers = [{ ...JOKER_POOL[2] }]; // 长词炼金术
-        gameState.consumables = [{ ...CONSUMABLE_POOL[0] }]; // 荧光升阶笔
-        document.getElementById('active-deck-badge').textContent = '试玩模式';
-      } else {
-        gameState.jokers = [];
-        gameState.consumables = [];
-        document.getElementById('active-deck-badge').textContent = preset.name.slice(0, 8);
+      // Trial mode grants a starter Joker & Upgrade Pen so players immediately feel synergy
+      if (deckObj.id === 'trial') {
+        gameState.jokers.push({ ...JOKER_POOL[0] }); // 秒表幽灵
+        gameState.consumables.push({ ...CONSUMABLE_POOL[0] }); // 荧光升阶笔
       }
+
+      const badgeEl = document.getElementById('active-deck-badge');
+      if (badgeEl) badgeEl.textContent = deckObj.name;
+
+      gameState.masterDeck = deckObj.words.map((w, idx) => ({
+        ...w,
+        uid: `${deckObj.id}_${idx}_${Math.random().toString(36).slice(2, 6)}`
+      }));
 
       startBlind(0);
     }
 
-    function startBlind(index) {
-      gameState.blindIndex = Math.min(index, BLIND_STAGES.length - 1);
-      const blind = BLIND_STAGES[gameState.blindIndex];
-      const diffMult = gameState.difficulty === 'casual' ? 0.75 : gameState.difficulty === 'hard' ? 1.35 : 1.0;
-
+    function startBlind(blindIdx) {
+      gameState.blindIndex = blindIdx;
       gameState.score = 0;
       gameState.handsLeft = 4;
       gameState.discardsLeft = 3;
       gameState.selectedIds = [];
-      gameState.drawPile = shuffleArray([...gameState.masterDeck]);
+      gameState.drawPile = shuffleArray(gameState.masterDeck.map(c => ({ ...c })));
       gameState.hand = [];
+
+      const blind = BLIND_STAGES[blindIdx] || BLIND_STAGES[0];
+      const bossBanner = document.getElementById('boss-banner');
+      if (bossBanner) {
+        if (blind.bossRule) {
+          bossBanner.classList.remove('hidden');
+          document.getElementById('boss-rule-text').textContent = blind.bossRule;
+        } else {
+          bossBanner.classList.add('hidden');
+        }
+      }
 
       drawToFullHand();
       renderAll();
-
-      const bossBanner = document.getElementById('boss-banner');
-      if (blind.bossRule) {
-        bossBanner.classList.remove('hidden');
-        document.getElementById('boss-rule-text').textContent = blind.bossRule;
-      } else {
-        bossBanner.classList.add('hidden');
-      }
-      document.getElementById('target-score').textContent = Math.round(blind.target * diffMult);
-    }
-
-    function shuffleArray(arr) {
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
     }
 
     function drawToFullHand() {
       while (gameState.hand.length < gameState.handSize) {
         if (gameState.drawPile.length === 0) {
           const inHandUids = new Set(gameState.hand.map(c => c.uid));
-          const refill = gameState.masterDeck.filter(c => !inHandUids.has(c.uid));
+          const refill = gameState.masterDeck
+            .filter(c => !inHandUids.has(c.uid))
+            .map(c => ({ ...c }));
           if (refill.length === 0) break;
           gameState.drawPile = shuffleArray(refill);
         }
-        gameState.hand.push(gameState.drawPile.pop());
+        const nextCard = gameState.drawPile.pop();
+        if (nextCard) gameState.hand.push(nextCard);
+      }
+    }
+
+    function clearQteTimers() {
+      if (qteRafId) {
+        cancelAnimationFrame(qteRafId);
+        qteRafId = null;
+      }
+      if (qteTransitionTimer) {
+        clearTimeout(qteTransitionTimer);
+        qteTransitionTimer = null;
       }
     }
 
@@ -1445,10 +1464,12 @@
     // 7. FEVER QTE COMBAT SYSTEM (Generous Sentence Reading Time!)
     // =========================================================================
     function initiatePlayHand() {
+      if (qteContext) return; // Prevent double-trigger while QTE is active
       const selectedCards = gameState.hand.filter(c => gameState.selectedIds.includes(c.uid));
       if (selectedCards.length === 0 || gameState.handsLeft <= 0) return;
 
       initAudio();
+      clearQteTimers();
       gameState.handsLeft -= 1;
       const combo = evaluateSelectedCombo(selectedCards);
 
@@ -1553,6 +1574,7 @@
       grid.innerHTML = '';
       choices.forEach((optText, idx) => {
         const btn = document.createElement('button');
+        btn.dataset.optValue = optText;
         btn.className = `p-3 sm:p-3.5 rounded-2xl bg-[#150b30] hover:bg-cyan-950/80 border border-purple-400/40 hover:border-cyan-400 text-left transition flex items-center gap-2.5 active:scale-95`;
         btn.onclick = () => handleQteAnswer(optText === correctAnswer, btn, correctAnswer);
         btn.innerHTML = `
@@ -1561,6 +1583,13 @@
         `;
         grid.appendChild(btn);
       });
+    }
+
+    function advanceQteNext() {
+      if (!qteContext) return;
+      clearQteTimers();
+      qteContext.currentIndex += 1;
+      renderNextQteQuestion();
     }
 
     function submitSpellingAnswer() {
@@ -1575,7 +1604,7 @@
     });
 
     function startQteTimer() {
-      if (qteRafId) cancelAnimationFrame(qteRafId);
+      clearQteTimers();
       qteContext.questionStartTime = performance.now();
       const bar = document.getElementById('qte-timer-bar');
 
@@ -1586,15 +1615,18 @@
         bar.style.width = `${pct}%`;
         if (pct > 0) {
           qteRafId = requestAnimationFrame(tick);
+        } else {
+          // Auto-resolve on timeout so the QTE modal NEVER freezes when time runs out!
+          handleQteAnswer(false, null, null, true);
         }
       }
       qteRafId = requestAnimationFrame(tick);
     }
 
-    function handleQteAnswer(isCorrect, clickedBtn, correctAnswer) {
+    function handleQteAnswer(isCorrect, clickedBtn, correctAnswer, isTimeout = false) {
       if (!qteContext || qteContext.locked) return;
       qteContext.locked = true;
-      if (qteRafId) cancelAnimationFrame(qteRafId);
+      clearQteTimers();
 
       const card = qteContext.playedCards[qteContext.currentIndex];
       const elapsedSec = (performance.now() - qteContext.questionStartTime) / 1000;
@@ -1623,38 +1655,46 @@
           if (masterRef) masterRef.tier = card.tier;
         }
 
-        if (clickedBtn) {
-          clickedBtn.classList.add('!border-emerald-400', '!bg-emerald-950/90');
-        }
-
         playCritChime(qteContext.correctCount);
-        spawnBurst(isSwift ? '#ffd700' : '#00ff9d', isSwift ? 22 : 14, isSwift);
-        if (isSwift) triggerScreenFlash();
+        spawnBurst(isSwift ? '#ffd700' : '#00ff9d', isSwift ? 22 : 12, isSwift);
 
-        feedbackEl.className = 'mt-3 rounded-xl p-3 text-center text-xs sm:text-sm font-black border border-emerald-400 bg-emerald-950/80 text-emerald-200';
-        feedbackEl.innerHTML = `${isSwift ? '⚡ SWIFT CRIT 极速暴击！' : '✅ 回答正确！'} +${multGain.toFixed(1)}x 倍率 · 词牌升至 ${getTierLabel(card.tier)}`;
+        feedbackEl.className = 'mt-3 rounded-xl p-2.5 text-center text-xs sm:text-sm font-black border border-emerald-400 bg-emerald-950/80 text-emerald-200';
+        feedbackEl.innerHTML = `${isSwift ? '⚡ SWIFT CRIT 极速暴击！' : '✅ 回答正确！'} +${multGain.toFixed(1)}x 倍率 · 升至 ${getTierLabel(card.tier)}`;
 
-        // Give player 1.05s to comfortably read feedback & sentence context
-        setTimeout(() => {
-          qteContext.currentIndex += 1;
-          renderNextQteQuestion();
-        }, 1050);
+        // Fast, snappy 420ms auto-advance on correct answer so combo flow feels effortless
+        qteTransitionTimer = setTimeout(() => {
+          advanceQteNext();
+        }, 420);
       } else {
-        // Wrong answer: lose this card's chip contribution & reset streak bonus
+        // Wrong answer or timeout: pause here so player can read the answer & sentence, then click Next!
         qteContext.chips = Math.max(10, qteContext.chips - getCardBaseChips(card));
         if (clickedBtn) {
           clickedBtn.classList.add('!border-pink-500', '!bg-pink-950/90');
         }
+        // Highlight the correct option button in green if present
+        if (correctAnswer) {
+          document.querySelectorAll('#qte-options-grid button').forEach(b => {
+            if (b.dataset.optValue === correctAnswer) {
+              b.classList.add('!border-emerald-400', '!bg-emerald-950/85');
+            }
+          });
+        }
         playErrorBuzz();
 
-        feedbackEl.className = 'mt-3 rounded-xl p-3 text-center text-xs sm:text-sm font-bold border border-pink-500 bg-pink-950/80 text-pink-200';
-        feedbackEl.innerHTML = `❌ 记混啦！正确含义：<span class="text-amber-300 font-black">${card.word} = ${card.meaning}</span><div class="text-[11px] text-slate-300 mt-1 font-normal">${card.sentence}</div>`;
-
-        // Give 2.1s on wrong answer so player actually learns the word & example sentence!
-        setTimeout(() => {
-          qteContext.currentIndex += 1;
-          renderNextQteQuestion();
-        }, 2100);
+        feedbackEl.className = 'mt-3 rounded-2xl p-3.5 text-left text-xs sm:text-sm font-bold border-2 border-pink-500/80 bg-[#1a0818] text-pink-100 shadow-lg';
+        feedbackEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-pink-400 font-black">${isTimeout ? '⏰ 思考超时' : '❌ 记混啦'} · 正确答案如下：</span>
+            <span class="text-[11px] font-mono-num text-slate-400">${card.phonetic}</span>
+          </div>
+          <div class="text-base sm:text-lg font-black text-amber-300 mb-1">${card.word} — ${card.meaning}</div>
+          <div class="text-xs text-slate-200 bg-black/40 rounded-xl p-2.5 border border-white/10 leading-relaxed font-normal mb-3">
+            📖 ${card.sentence}
+          </div>
+          <button onclick="advanceQteNext()" class="w-full py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black text-xs sm:text-sm tracking-wider shadow-[0_0_16px_rgba(0,243,255,0.4)] hover:brightness-110 active:scale-95 transition">
+            记住了，进入下一题 ➔
+          </button>
+        `;
       }
     }
 
