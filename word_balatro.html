@@ -448,190 +448,177 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 1: FEVER QTE & SCORING MODAL (出牌连击答题弹窗)                  -->
+  <!-- MODAL 1: FEVER QTE VERIFICATION (出牌快速验证弹窗)                    -->
   <!-- ===================================================================== -->
   <div id="qte-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-[#0d0624] border-2 border-cyan-400 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(0,243,255,0.35)] relative overflow-hidden">
-      <div class="flex justify-between items-center mb-3">
-        <span id="qte-step-badge" class="font-arcade px-3 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 text-xs font-black">
-          COMBO 1 / 3
-        </span>
-        <span id="qte-tier-badge" class="font-arcade px-3 py-1 rounded-lg bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/50 text-xs font-black">
-          Lv.2 识义考验
-        </span>
+    <div class="bg-[#0d0624] border-2 border-cyan-400 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(0,243,255,0.35)]">
+      <div class="flex justify-between items-center pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span id="qte-step-badge" class="font-arcade px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 text-xs font-black">
+            COMBO 1 / 1
+          </span>
+          <span id="qte-tier-badge" class="text-xs font-black text-fuchsia-300">
+            Lv.2 识义考验
+          </span>
+        </div>
+        <div class="flex items-center gap-2 font-mono-num text-xs font-black">
+          <span class="px-2 py-1 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40">CHIPS: <b id="qte-live-chips">0</b></span>
+          <span class="px-2 py-1 rounded bg-rose-950 text-rose-300 border border-rose-500/40">MULT: <b id="qte-live-mult">0</b></span>
+        </div>
       </div>
 
       <!-- Speed Timer Bar -->
-      <div class="flex items-center gap-2 mb-4">
-        <div class="flex-1 h-2.5 bg-slate-950 rounded-full overflow-hidden border border-white/10">
+      <div class="mt-3">
+        <div class="flex justify-between text-[10px] font-mono-num text-slate-400 mb-1">
+          <span>2.5s 内答对触发 SWIFT CRIT (+1倍率)</span>
+          <span id="qte-timer-text" class="text-amber-300 font-black">5.0s</span>
+        </div>
+        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-white/10">
           <div id="qte-speed-bar" class="h-full bg-gradient-to-r from-amber-400 via-cyan-400 to-emerald-400 transition-all duration-75" style="width: 100%"></div>
         </div>
-        <span id="qte-timer-text" class="font-mono-num text-xs font-black text-amber-300 w-10 text-right">5.0s</span>
       </div>
 
-      <!-- Prompt Box -->
-      <div class="bg-black/70 border border-white/15 rounded-2xl p-4 text-center mb-4">
-        <div id="qte-sub-hint" class="text-xs text-cyan-300 font-bold mb-1">请选择正确的中文释义</div>
-        <div id="qte-main-prompt" class="text-2xl sm:text-3xl font-black text-white tracking-tight">abandon</div>
-        <div id="qte-phonetic" class="text-xs text-slate-400 font-mono-num mt-1">/əˈbændən/ · v.</div>
+      <!-- Prompt Area -->
+      <div class="my-5 text-center bg-black/50 border border-white/10 rounded-2xl p-4">
+        <div id="qte-sub-hint" class="text-xs text-slate-400 mb-1">请选择正确的中文释义</div>
+        <div id="qte-main-prompt" class="text-2xl sm:text-3xl font-black text-white tracking-tight break-words">abandon</div>
+        <div id="qte-phonetic" class="text-xs font-mono-num text-cyan-300 mt-1">/əˈbændən/ · v.</div>
       </div>
 
-      <!-- 4-Choice Grid -->
-      <div id="qte-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3"></div>
+      <!-- Multiple Choice Grid -->
+      <div id="qte-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
 
-      <!-- Spelling Input Area (Lv.5) -->
-      <div id="qte-spelling-area" class="hidden flex-col gap-2.5 mb-3">
+      <!-- Lv.5 Spelling Input Area -->
+      <div id="qte-spelling-area" class="hidden flex-col gap-2.5">
         <div id="qte-spelling-hint" class="text-center font-mono-num text-sm font-black text-amber-300"></div>
         <div class="flex gap-2">
-          <input id="qte-spelling-input" type="text" autocomplete="off" spellcheck="false" placeholder="输入完整英文拼写..."
-            class="flex-1 bg-slate-950 border-2 border-amber-400 rounded-xl px-4 py-3 text-white font-mono-num font-black text-lg focus:outline-none focus:shadow-[0_0_20px_rgba(255,215,0,0.4)]" />
-          <button onclick="submitSpellingAnswer()" class="font-arcade px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm cursor-pointer">
+          <input id="qte-spelling-input" type="text" autocomplete="off" spellcheck="false" placeholder="在此输入完整英文单词后按回车..."
+            class="flex-1 bg-slate-950 border-2 border-amber-400 rounded-xl px-4 py-3 text-white font-mono-num font-black text-base focus:outline-none" />
+          <button onclick="submitSpellingAnswer()" class="font-arcade px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm cursor-pointer">
             FIRE ⚡
           </button>
         </div>
       </div>
 
       <!-- Instant Feedback Banner -->
-      <div id="qte-feedback" class="hidden rounded-xl p-2.5 text-center text-xs font-black mb-3"></div>
-
-      <!-- Live Chips x Mult Mini Bar -->
-      <div class="flex justify-center items-center gap-3 pt-2 border-t border-white/10 font-mono-num text-sm">
-        <span class="px-3 py-1 rounded-lg bg-cyan-950/90 border border-cyan-500/50 text-cyan-300 font-black">
-          CHIPS: <b id="qte-live-chips" class="text-white">0</b>
-        </span>
-        <span class="text-fuchsia-500 font-black">×</span>
-        <span class="px-3 py-1 rounded-lg bg-rose-950/90 border border-rose-500/50 text-rose-300 font-black">
-          MULT: <b id="qte-live-mult" class="text-white">0</b>
-        </span>
-      </div>
+      <div id="qte-feedback" class="hidden mt-3 p-3 rounded-xl text-xs font-black text-center"></div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 2: SAFE MNEMONIC PEEK MODAL (诚实助记弹窗)                      -->
+  <!-- MODAL 2: SAFE PEEK MNEMONIC (诚实不认识安全助记弹窗)                  -->
   <!-- ===================================================================== -->
-  <div id="peek-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-[#081b18] border-2 border-emerald-400 rounded-3xl max-w-md w-full p-6 shadow-[0_0_50px_rgba(0,255,102,0.3)] text-center">
-      <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-black border border-emerald-400/40 mb-2">
-        💡 安全助记卡 · 已洗回牌库底
+  <div id="peek-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#0d0624] border-2 border-emerald-400 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-[0_0_50px_rgba(0,255,102,0.25)]">
+      <div class="flex justify-between items-center pb-3 border-b border-white/10">
+        <span class="font-arcade text-sm font-black text-emerald-300">💡 SAFE MEMORY · 诚实助记档案</span>
+        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold">已安全洗回牌库</span>
       </div>
-      <h3 id="peek-word" class="text-3xl font-black text-white">abandon</h3>
-      <div id="peek-phonetic" class="text-xs text-emerald-300 font-mono-num mt-1">/əˈbændən/ · v.</div>
-      <div id="peek-meaning" class="text-xl font-black text-amber-300 my-3">放弃，遗弃</div>
-
-      <div class="bg-black/60 border border-emerald-500/30 rounded-2xl p-3.5 text-left space-y-2 text-xs">
-        <div>
-          <span class="text-emerald-400 font-black">🧬 词根拆解：</span>
-          <span id="peek-mnemonic" class="text-slate-200"></span>
-        </div>
-        <div>
-          <span class="text-cyan-400 font-black">📖 语境例句：</span>
-          <span id="peek-example" class="text-slate-300 italic"></span>
-        </div>
+      <div class="my-4 text-center">
+        <div id="peek-word" class="text-3xl font-black text-white">abandon</div>
+        <div id="peek-phonetic" class="text-xs font-mono-num text-cyan-300 mt-1">/əˈbændən/ · v.</div>
+        <div id="peek-meaning" class="text-lg font-black text-emerald-300 mt-2">放弃，遗弃</div>
       </div>
-
-      <button onclick="closePeekModal()" class="font-arcade mt-5 w-full py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black tracking-wider transition cursor-pointer">
-        记住了，继续打牌 ⚡
+      <div class="space-y-2 text-xs bg-black/60 border border-white/10 rounded-2xl p-3.5">
+        <div><span class="text-amber-300 font-black">🧬 词根助记：</span><span id="peek-mnemonic" class="text-slate-200"></span></div>
+        <div><span class="text-cyan-300 font-black">📖 语境例句：</span><span id="peek-example" class="text-slate-300 italic"></span></div>
+      </div>
+      <button onclick="closePeekModal()" class="font-arcade mt-4 w-full py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm tracking-wider cursor-pointer">
+        记住了，继续对局 ⚡
       </button>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 3: CYBER BLACK-MARKET SHOP MODAL (过关霓虹黑市商店)             -->
+  <!-- MODAL 3: CYBER BLACK-MARKET SHOP (赛博黑市商店弹窗)                   -->
   <!-- ===================================================================== -->
   <div id="shop-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-[#0d0624] border-2 border-amber-400 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(255,215,0,0.3)] my-auto">
+    <div class="bg-[#0d0624] border-2 border-amber-400 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(255,215,0,0.28)] my-auto">
       <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-white/10">
         <div>
-          <h3 class="font-arcade text-xl sm:text-2xl font-black text-amber-300">🎰 CYBER BLACK MARKET · 霓虹黑市</h3>
-          <p id="shop-reward-summary" class="text-xs text-emerald-300 mt-0.5 font-bold">过关赏金已到账！</p>
+          <h3 class="font-arcade text-xl sm:text-2xl font-black text-amber-300">🛒 CYBER BLACK-MARKET · 霓虹黑市</h3>
+          <p id="shop-reward-summary" class="text-xs text-emerald-300 mt-0.5">过关赏金已发放！</p>
         </div>
-        <div class="px-4 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400 font-mono-num font-black text-amber-300 text-lg">
+        <div class="font-mono-num text-lg font-black px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-300">
           CREDITS: <span id="shop-money">$10</span>
         </div>
       </div>
 
       <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-4"></div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
-        <button id="btn-buy-upgrade" onclick="buyHandUpgrade()" class="p-3 rounded-2xl bg-cyan-950/70 hover:bg-cyan-900 border border-cyan-400/60 disabled:opacity-40 text-left flex items-center justify-between transition cursor-pointer">
-          <div>
-            <div class="font-black text-xs text-cyan-200">📘 购买《全牌型超频词典》</div>
-            <div class="text-[11px] text-slate-400">永久提升所有牌型基础筹码与倍率</div>
-          </div>
-          <span class="font-arcade font-black text-sm text-amber-300 shrink-0 ml-2">$4</span>
-        </button>
-
-        <button id="btn-reroll" onclick="rerollShop()" class="p-3 rounded-2xl bg-fuchsia-950/70 hover:bg-fuchsia-900 border border-fuchsia-400/60 disabled:opacity-40 text-left flex items-center justify-between transition cursor-pointer">
-          <div>
-            <div class="font-black text-xs text-fuchsia-200">🔄 刷新黑市货架</div>
-            <div class="text-[11px] text-slate-400">重新随机抽取小丑牌与骇客文具</div>
-          </div>
-          <span class="font-arcade font-black text-sm text-amber-300 shrink-0 ml-2">$2</span>
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-white/10">
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-buy-upgrade" onclick="buyHandUpgrade()" class="px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 disabled:opacity-40 border border-cyan-400 text-cyan-200 font-black text-xs cursor-pointer">
+            ⬆️ 升级全牌型基础分 ($4)
+          </button>
+          <button id="btn-reroll" onclick="rerollShop()" class="px-4 py-2.5 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/35 disabled:opacity-40 border border-fuchsia-400 text-fuchsia-200 font-black text-xs cursor-pointer">
+            🎲 刷新货架 ($2)
+          </button>
+        </div>
+        <button onclick="proceedToNextRound()" class="font-arcade px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-110 text-slate-950 font-black text-sm tracking-wider cursor-pointer">
+          NEXT STAGE · 下一关 ⚡
         </button>
       </div>
-
-      <button onclick="proceedToNextRound()" class="font-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-600 hover:brightness-110 text-slate-950 font-black text-base tracking-wider shadow-[0_0_25px_rgba(0,243,255,0.45)] transition cursor-pointer">
-        NEXT STAGE · 进入下一关 ⚡
-      </button>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 4: VICTORY / DEFEAT SUMMARY MODAL (结算与后续学习选择弹窗)       -->
+  <!-- MODAL 4: STAGE VICTORY / DEFEAT SUMMARY (结算与分流弹窗)              -->
   <!-- ===================================================================== -->
-  <div id="end-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-[#0d0624] border-2 border-fuchsia-500 rounded-3xl max-w-lg w-full p-6 shadow-[0_0_60px_rgba(255,0,85,0.4)] text-center">
+  <div id="end-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#0d0624] border-2 border-fuchsia-400 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-[0_0_70px_rgba(255,0,85,0.35)] text-center my-auto">
       <div id="end-icon" class="text-5xl mb-2">🏆</div>
       <h3 id="end-title" class="font-arcade text-2xl sm:text-3xl font-black text-white">JACKPOT · 今日计划达成！</h3>
-      <p id="end-subtitle" class="text-xs text-slate-300 mt-1.5">你已成功击穿每日 Boss，完成今日学习指标！</p>
+      <p id="end-subtitle" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
 
-      <!-- Book Progress Bar inside Summary -->
-      <div id="end-book-progress-box" class="mt-4 p-3 rounded-2xl bg-black/60 border border-cyan-500/30 text-left">
-        <div class="flex justify-between text-xs font-bold mb-1">
-          <span id="end-book-name" class="text-cyan-300">📚 词书总进度</span>
-          <span id="end-book-stat" class="font-mono-num text-emerald-300">0 / 12 词 (剩余 12)</span>
+      <!-- Book Progress Summary -->
+      <div id="end-book-progress-box" class="mt-4 p-3.5 rounded-2xl bg-black/60 border border-emerald-500/40 text-left">
+        <div class="flex justify-between text-xs font-black mb-1.5">
+          <span id="end-book-name" class="text-emerald-300">📚 词书进度</span>
+          <span id="end-book-stat" class="font-mono-num text-white">0 / 10 词</span>
         </div>
         <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-white/10">
-          <div id="end-book-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-500" style="width: 0%"></div>
+          <div id="end-book-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400" style="width: 0%"></div>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 my-4 bg-black/65 border border-white/10 rounded-2xl p-3 font-mono-num">
-        <div>
+      <!-- Run Stats -->
+      <div class="grid grid-cols-3 gap-2.5 my-4 font-mono-num">
+        <div class="p-3 rounded-2xl bg-black/60 border border-white/10">
           <div class="text-[10px] text-slate-400">单手最高分</div>
-          <div id="end-best-hand" class="text-base font-black text-cyan-300 mt-0.5">0</div>
+          <div id="end-best-hand" class="text-lg font-black text-cyan-300 mt-0.5">0</div>
         </div>
-        <div class="border-x border-white/10">
-          <div class="text-[10px] text-slate-400">词汇升阶</div>
-          <div id="end-upgrades" class="text-base font-black text-emerald-300 mt-0.5">0 次</div>
+        <div class="p-3 rounded-2xl bg-black/60 border border-white/10">
+          <div class="text-[10px] text-slate-400">词汇升阶次数</div>
+          <div id="end-upgrades" class="text-lg font-black text-amber-300 mt-0.5">0 次</div>
         </div>
-        <div>
+        <div class="p-3 rounded-2xl bg-black/60 border border-white/10">
           <div class="text-[10px] text-slate-400">待净化错词</div>
-          <div id="end-gold-cards" class="text-base font-black text-rose-400 mt-0.5">0 词</div>
+          <div id="end-gold-cards" class="text-lg font-black text-rose-400 mt-0.5">0 词</div>
         </div>
       </div>
 
-      <!-- Post-Day Action Choices -->
+      <!-- Victory Branch Actions -->
       <div id="end-actions-victory" class="space-y-2.5">
-        <button id="btn-continue-new" onclick="continueLearningNewWords()" class="font-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 hover:brightness-110 text-slate-950 font-black text-sm sm:text-base tracking-wider shadow-[0_0_25px_rgba(0,243,255,0.4)] transition cursor-pointer">
+        <button id="btn-continue-new" onclick="continueLearningNewWords()" class="font-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-600 hover:brightness-110 text-slate-950 font-black text-sm tracking-wider cursor-pointer">
           ⚡ 继续学习下一组新词
         </button>
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="startReviewOnlySession()" class="py-3 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-200 font-black text-xs transition cursor-pointer">
+          <button onclick="startReviewOnlySession()" class="py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400 text-rose-200 font-black text-xs cursor-pointer">
             🔥 专攻往期词与错题复习
           </button>
-          <button onclick="openDeckLobby()" class="py-3 px-3 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/60 text-fuchsia-200 font-black text-xs transition cursor-pointer">
-            📚 切换词书 / 挑战模式
+          <button onclick="openDeckLobby()" class="py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-200 font-black text-xs cursor-pointer">
+            📚 返回词书大厅
           </button>
         </div>
       </div>
 
+      <!-- Defeat Actions -->
       <div id="end-actions-defeat" class="hidden space-y-2.5">
-        <button onclick="retryCurrentSession()" class="font-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-amber-500 hover:brightness-110 text-slate-950 font-black text-base tracking-wider transition cursor-pointer">
-          🔄 重新挑战本组词汇
+        <button onclick="retryCurrentSession()" class="font-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-110 text-slate-950 font-black text-sm tracking-wider cursor-pointer">
+          🔄 RETRY · 立即重战本组词牌
         </button>
-        <button onclick="openDeckLobby()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-300 font-bold text-xs transition cursor-pointer">
+        <button onclick="openDeckLobby()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-200 font-black text-xs cursor-pointer">
           📚 返回词书大厅调整计划
         </button>
       </div>
@@ -811,35 +798,35 @@
     <div class="bg-[#0d0624] border-2 border-amber-400/80 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(255,215,0,0.25)]">
       <div class="flex justify-between items-center pb-3 border-b border-white/10">
         <div>
-          <h3 class="font-arcade text-xl font-black text-amber-300">🎚️ SELECT STAKE · 选择下注难度</h3>
-          <p class="text-xs text-slate-400 mt-0.5">切换难度将重新开启一局每日挑战，高难度享更高倍率！</p>
+          <h3 class="font-arcade text-xl font-black text-amber-300">🎚️ CHALLENGE TIER · 选择挑战难度</h3>
+          <p class="text-xs text-slate-400 mt-0.5">高难度隐藏部分词性音节提示，但基础倍率大幅提升</p>
         </div>
         <button onclick="toggleStakeModal(false)" class="text-slate-400 hover:text-white text-xl font-bold px-2.5 py-1 rounded-lg bg-white/5">✕</button>
       </div>
 
-      <div class="space-y-3 my-4">
-        <button onclick="selectDifficulty('easy')" class="w-full text-left p-4 rounded-2xl bg-emerald-950/40 hover:bg-emerald-950/70 border-2 border-emerald-500/60 transition cursor-pointer">
+      <div class="space-y-2.5 my-4">
+        <button onclick="selectDifficulty('easy')" class="w-full text-left p-3.5 rounded-2xl bg-emerald-950/50 hover:bg-emerald-900/70 border border-emerald-400/60 transition cursor-pointer">
           <div class="flex justify-between items-center">
-            <span class="font-black text-base text-emerald-300">🟢 休闲赌徒 (简单)</span>
-            <span class="font-mono-num text-xs font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">目标 300 / 900 / 2200</span>
+            <span class="font-black text-sm text-emerald-300">🟢 休闲玩家 · 全提示模式</span>
+            <span class="font-mono-num text-xs text-emerald-200">基础倍率 ×1.0</span>
           </div>
-          <p class="text-xs text-slate-300 mt-1"><b>全提示开启：</b>所有卡牌均完整显示词性 (v.) 与音节 (◆◆◆)，适合轻松上手或速刷词义。</p>
+          <p class="text-xs text-slate-300 mt-1">所有等级卡牌均完整显示词性与音节数，适合轻松背词。</p>
         </button>
 
-        <button onclick="selectDifficulty('normal')" class="w-full text-left p-4 rounded-2xl bg-amber-950/40 hover:bg-amber-950/70 border-2 border-amber-400 transition cursor-pointer shadow-[0_0_20px_rgba(255,215,0,0.15)]">
+        <button onclick="selectDifficulty('normal')" class="w-full text-left p-3.5 rounded-2xl bg-amber-950/50 hover:bg-amber-900/70 border border-amber-400/60 transition cursor-pointer">
           <div class="flex justify-between items-center">
-            <span class="font-black text-base text-amber-300">🟡 霓虹老千 (普通 · 推荐)</span>
-            <span class="font-mono-num text-xs font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-200">盲凑 +2倍率暴击</span>
+            <span class="font-black text-sm text-amber-300">🟡 霓虹牌手 · 阶梯隐藏（推荐）</span>
+            <span class="font-mono-num text-xs text-amber-200">暗牌洞察 +2 倍率</span>
           </div>
-          <p class="text-xs text-slate-300 mt-1"><b>阶梯脱拐隐藏：</b>Lv.1~2 全提示；Lv.3~4 隐藏音节；Lv.5 全息金卡隐藏词性与音节！用暗牌凑出顺子/同花触发【🧠 洞察暴击 +2倍率】。</p>
+          <p class="text-xs text-slate-300 mt-1">Lv.3 以上卡牌逐步隐藏音节与词性，凑出暗牌连击额外奖励 +2 倍率。</p>
         </button>
 
-        <button onclick="selectDifficulty('nightmare')" class="w-full text-left p-4 rounded-2xl bg-rose-950/50 hover:bg-rose-950/80 border-2 border-rose-500 transition cursor-pointer shadow-[0_0_25px_rgba(255,0,85,0.2)]">
+        <button onclick="selectDifficulty('nightmare')" class="w-full text-left p-3.5 rounded-2xl bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/70 transition cursor-pointer">
           <div class="flex justify-between items-center">
-            <span class="font-black text-base text-rose-400">🔴 赛博噩梦 (地狱全盲)</span>
-            <span class="font-mono-num text-xs font-black px-2 py-0.5 rounded bg-rose-500/25 text-rose-200">全牌型 ×1.5 倍率</span>
+            <span class="font-black text-sm text-rose-300">🔴 赛博噩梦 · 全盲试炼</span>
+            <span class="font-mono-num text-xs text-rose-200">基础倍率 ×1.5</span>
           </div>
-          <p class="text-xs text-slate-300 mt-1"><b>全盲赌局：</b>所有等级卡牌<b>全部隐藏词性与音节</b>（显示为 ?），纯凭真实词汇功底判断牌型！目标分数 ×1.5，但每次出牌基础倍率直接 <b>×1.5</b>。</p>
+          <p class="text-xs text-slate-300 mt-1"><b>全盲试炼：</b>所有等级卡牌<b>全部隐藏词性与音节</b>（显示为 ?），纯凭真实词汇功底判断牌型！目标分数 ×1.5，但每次出牌基础倍率直接 <b>×1.5</b>。</p>
         </button>
       </div>
     </div>
@@ -848,18 +835,16 @@
   <!-- ===================================================================== -->
   <!-- MODAL 7: VOCABULARY DECK LOBBY & CHALLENGE MODE (词书大厅与挑战模式)   -->
   <!-- ===================================================================== -->
-  <div id="lobby-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-[#0d0624] border-2 border-cyan-400/80 rounded-3xl max-w-4xl w-full p-5 sm:p-6 shadow-[0_0_70px_rgba(0,243,255,0.28)] my-auto">
+  <div id="lobby-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#0d0624] border-2 border-fuchsia-500/80 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-[0_0_70px_rgba(184,41,255,0.3)] my-auto">
       <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-white/10">
         <div>
-          <div class="flex items-center gap-2">
-            <span class="font-arcade text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-400">
-              🎰 WORD BALATRO · 霓虹词场大厅
-            </span>
-          </div>
-          <p class="text-xs text-slate-400 mt-0.5">选择词库与每日学习计划，或直接开启【大佬无尽词汇挑战】</p>
+          <h3 class="font-arcade text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-400">
+            📚 WORD BALATRO · 词书与对局大厅
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">聚焦当前攻克词书，点击更换词书，随后直接开启今日词场对局</p>
         </div>
-        <button id="btn-close-lobby" onclick="closeDeckLobby()" class="hidden text-slate-400 hover:text-white text-sm font-bold px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
+        <button id="btn-close-lobby" onclick="closeDeckLobby()" class="hidden text-slate-400 hover:text-white text-sm font-black px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
           返回当前牌局 ✕
         </button>
       </div>
@@ -867,25 +852,92 @@
       <!-- Mode Switcher Tabs -->
       <div class="grid grid-cols-2 gap-2.5 my-4">
         <button id="lobby-tab-plan" onclick="switchLobbyMode('plan')" class="py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-cyan-500/25 text-cyan-200 border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,243,255,0.2)] transition cursor-pointer">
-          📅 每日词书计划模式 (新词 + 复习 + 错题追击)
+          📅 词库计划学习 (新词 + 复习 + 错词追击)
         </button>
         <button id="lobby-tab-challenge" onclick="switchLobbyMode('challenge')" class="py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-amber-400/50 transition cursor-pointer">
-          👑 大佬无尽词汇挑战 (免计划 · 跨级大乱斗)
+          👑 大佬无尽词汇挑战 (全词库混合测试)
         </button>
       </div>
 
-      <!-- PANEL A: STRUCTURED VOCABULARY PLAN MODE -->
+      <!-- PANEL A: STRUCTURED VOCABULARY PLAN MODE (Single Focused Book + Inline Drawer) -->
       <div id="lobby-panel-plan" class="space-y-4">
-        <div>
-          <div class="text-xs font-black text-cyan-300 uppercase tracking-wider mb-2">1. 选择目标词库 (实时追踪学习进度)</div>
-          <div id="deck-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+        <!-- Focused Active Book Card (Only shows the currently selected book & its progress) -->
+        <div class="bg-gradient-to-br from-cyan-950/60 via-[#120833] to-fuchsia-950/50 border-2 border-cyan-400/70 rounded-2xl p-4 sm:p-5 shadow-[0_0_25px_rgba(0,243,255,0.18)]">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              <div id="active-book-icon" class="w-14 h-14 rounded-2xl bg-black/60 border border-cyan-400/50 flex items-center justify-center text-3xl shadow-inner">
+                🎓
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="active-book-name" class="font-black text-lg sm:text-xl text-white">四级核心词</span>
+                  <span id="active-book-tag" class="font-arcade text-[10px] font-black px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">CET-4</span>
+                  <span id="active-book-cache-badge" class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                    ☁️ 待下载资源包
+                  </span>
+                </div>
+                <p id="active-book-desc" class="text-xs text-slate-300 mt-1">大学英语四级高频真题词，稳过 550+</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-toggle-drawer" onclick="toggleBookDrawer()" class="px-3.5 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400 text-cyan-200 font-black text-xs transition cursor-pointer shadow-[0_0_15px_rgba(0,243,255,0.2)]">
+                📚 更换词书 ▾
+              </button>
+              <button onclick="exportSaveCode()" class="px-2.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/60 text-emerald-200 font-black text-xs transition cursor-pointer" title="导出进度码防止清缓存丢失">
+                📤 存档码
+              </button>
+              <button onclick="openRestoreModal()" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-300 font-black text-xs transition cursor-pointer" title="恢复进度">
+                📥 恢复
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Collapsible Book Switcher Drawer (Hidden by default!) -->
+          <div id="inline-book-drawer" class="hidden mt-4 pt-3.5 border-t border-cyan-500/30 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <span class="text-xs font-black text-cyan-200">选择要切换的词书（未下载的词库点击即按需下载）：</span>
+              <button onclick="openCustomImportModal()" class="px-2.5 py-1 rounded-lg bg-fuchsia-500/25 hover:bg-fuchsia-500/40 border border-fuchsia-400 text-fuchsia-200 font-black text-[11px] transition cursor-pointer">
+                📋 粘贴导入自定义生词本
+              </button>
+            </div>
+
+            <div id="deck-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[220px] overflow-y-auto pr-1"></div>
+
+            <!-- On-Demand Download Progress Overlay Bar -->
+            <div id="download-progress-box" class="hidden p-3 rounded-xl bg-cyan-950/80 border border-cyan-400/70 space-y-1.5">
+              <div class="flex justify-between items-center text-xs font-black">
+                <span id="download-status-text" class="text-cyan-200">📥 正在下载词库资源包...</span>
+                <span id="download-pct-text" class="font-mono-num text-amber-300">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-white/10">
+                <div id="download-bar-fill" class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Book Progress Bar (Only shown for this active book) -->
+          <div class="mt-4 pt-3.5 border-t border-white/10">
+            <div class="flex justify-between items-baseline text-xs font-mono-num mb-1.5">
+              <span class="text-slate-300 font-sans font-bold">当前词书掌握进度</span>
+              <div>
+                <b id="active-book-learned" class="text-emerald-300 text-sm">0</b>
+                <span class="text-slate-500"> / </span>
+                <span id="active-book-total" class="text-white font-bold">10 词</span>
+                <span id="active-book-pct" class="ml-1.5 text-cyan-300">(0%)</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-white/10 p-0.5">
+              <div id="active-book-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
         </div>
 
         <!-- Daily Quota & Days Calculator -->
         <div class="bg-black/65 border border-fuchsia-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div class="flex-1 w-full">
             <div class="flex justify-between items-center text-xs font-black mb-1.5">
-              <span class="text-fuchsia-300">2. 设定每日学习新词量</span>
+              <span class="text-fuchsia-300">设定每日学习新词量</span>
               <span class="font-mono-num text-base text-amber-300"><b id="plan-daily-val">6</b> 词 / 天</span>
             </div>
             <input id="plan-daily-slider" type="range" min="3" max="15" value="6" oninput="updatePlanCalculator()"
@@ -904,8 +956,8 @@
           </div>
         </div>
 
-        <button onclick="launchPlanSession()" class="font-arcade w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-600 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg tracking-wider shadow-[0_0_30px_rgba(0,243,255,0.45)] transition cursor-pointer">
-          ⚡ START TODAY'S DECK · 开启今日学习赌局
+        <button id="btn-launch-plan" onclick="launchPlanSession()" class="font-arcade w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-600 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg tracking-wider shadow-[0_0_30px_rgba(0,243,255,0.45)] transition cursor-pointer">
+          ⚡ START TODAY'S DECK · 开启今日词场对局
         </button>
       </div>
 
@@ -943,10 +995,129 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 10: BOOK PICKER & ON-DEMAND RESOURCE DOWNLOADER (词书选择与下载)  -->
+  <!-- ===================================================================== -->
+  <div id="book-picker-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#0d0624] border-2 border-cyan-400 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(0,243,255,0.3)] my-auto">
+      <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-arcade text-xl font-black text-cyan-300">📚 VOCABULARY STORE · 选择与下载词书</h3>
+          <p class="text-xs text-slate-400 mt-0.5">按需下载单本词库资源包（仅占用极小缓存，下载后支持离线背词）</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openCustomImportModal()" class="px-3 py-1.5 rounded-xl bg-fuchsia-500/25 hover:bg-fuchsia-500/40 border border-fuchsia-400 text-fuchsia-200 font-black text-xs transition cursor-pointer">
+            📋 自定义导入生词本
+          </button>
+          <button onclick="closeBookSelectorModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2.5 py-1 rounded-lg bg-white/5">✕</button>
+        </div>
+      </div>
+
+      <!-- Clean Book Catalog Grid (No cluttered progress bars until selected) -->
+      <div id="deck-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 my-4 max-h-[50vh] overflow-y-auto pr-1"></div>
+
+      <!-- On-Demand Download Progress Overlay Bar -->
+      <div id="download-progress-box" class="hidden p-4 rounded-2xl bg-cyan-950/60 border border-cyan-400/70 space-y-2">
+        <div class="flex justify-between items-center text-xs font-black">
+          <span id="download-status-text" class="text-cyan-200">📥 正在下载词库资源包...</span>
+          <span id="download-pct-text" class="font-mono-num text-amber-300">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-white/10">
+          <div id="download-bar-fill" class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 8: CUSTOM VOCABULARY DECK IMPORTER (粘贴导入自定义生词本)         -->
+  <!-- ===================================================================== -->
+  <div id="custom-import-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#0d0624] border-2 border-fuchsia-400 rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(255,0,85,0.3)] my-auto">
+      <div class="flex justify-between items-center pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-arcade text-xl font-black text-fuchsia-300">📋 CUSTOM DECK · 一键粘贴导入生词本</h3>
+          <p class="text-xs text-slate-400 mt-0.5">支持从 Excel / 笔记 / 考研资料直接复制粘贴，自动生成赛博卡组并永久本地保存</p>
+        </div>
+        <button onclick="closeCustomImportModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2.5 py-1 rounded-lg bg-white/5">✕</button>
+      </div>
+
+      <div class="space-y-3 my-4">
+        <div>
+          <label class="block text-xs font-black text-cyan-300 mb-1">词书名称</label>
+          <input id="custom-deck-name" type="text" placeholder="例如：考研真题阅读生词 / 雅思高频替换词"
+            class="w-full bg-slate-950 border border-cyan-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white font-bold focus:border-cyan-400 focus:outline-none" />
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-black text-cyan-300">粘贴单词列表（每行一个：英文单词 + 空格/制表符/横杠 + 中文释义）</label>
+            <button onclick="fillSampleCustomWords()" class="text-[11px] font-bold text-amber-300 hover:underline cursor-pointer">填入示例文本</button>
+          </div>
+          <textarea id="custom-deck-textarea" rows="7" placeholder="abandon 放弃，遗弃&#10;scrutinize - 仔细检查，审视&#10;resilient	有弹性的，适应力强的&#10;ephemeral 朝生暮死的，短暂的"
+            class="w-full bg-slate-950 border border-fuchsia-500/40 rounded-xl p-3.5 text-xs sm:text-sm text-slate-100 font-mono-num focus:border-fuchsia-400 focus:outline-none leading-relaxed"></textarea>
+        </div>
+
+        <div id="custom-import-error" class="hidden text-xs font-bold text-rose-400 bg-rose-950/70 border border-rose-500/50 rounded-xl p-2.5"></div>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button onclick="closeCustomImportModal()" class="flex-1 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-300 font-black text-xs cursor-pointer">
+          取消
+        </button>
+        <button onclick="submitCustomDeckImport()" class="font-arcade flex-[2] py-3 rounded-xl bg-gradient-to-r from-fuchsia-500 to-cyan-400 hover:brightness-110 text-slate-950 font-black text-sm tracking-wider cursor-pointer">
+          ⚡ 生成专属赛博词书并保存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 9: RESTORE SAVE CODE MODAL (跨设备存档码恢复弹窗)               -->
+  <!-- ===================================================================== -->
+  <div id="restore-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#0d0624] border-2 border-emerald-400 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-[0_0_50px_rgba(0,255,102,0.25)]">
+      <div class="flex justify-between items-center pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-arcade text-lg font-black text-emerald-300">📥 RESTORE PROGRESS · 粘贴存档码恢复</h3>
+          <p class="text-xs text-slate-400 mt-0.5">将之前导出的存档码粘贴在下方，即可跨设备完美恢复词书与错题进度</p>
+        </div>
+        <button onclick="closeRestoreModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2.5 py-1 rounded-lg bg-white/5">✕</button>
+      </div>
+      <div class="my-4 space-y-2.5">
+        <textarea id="restore-code-input" rows="5" placeholder="在此粘贴以 WB_SAVE_ 开头的存档码..."
+          class="w-full bg-slate-950 border border-emerald-500/40 rounded-xl p-3 text-xs text-emerald-100 font-mono-num focus:border-emerald-400 focus:outline-none"></textarea>
+        <div id="restore-error-msg" class="hidden text-xs font-bold text-rose-400 bg-rose-950/70 border border-rose-500/50 rounded-xl p-2"></div>
+      </div>
+      <div class="flex gap-2.5">
+        <button onclick="closeRestoreModal()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-slate-300 font-black text-xs border border-white/10 cursor-pointer">取消</button>
+        <button onclick="applyRestoreCode()" class="font-arcade flex-[2] py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm cursor-pointer">⚡ 立即恢复全部进度</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. MULTI-TIER VOCABULARY BOOKS (小学/初中/高考/四级/六级/考研/雅思/托福/GRE/商务)
     // =========================================================================
+    // Multi-Mirror Cloud Open-Source Dictionary Sources (Auto-fallback for fast loading)
+    const CLOUD_DECK_MIRRORS = [
+      "https://cdn.jsdelivr.net/gh/KyleBing/english-vocabulary@master/json/",
+      "https://fastly.jsdelivr.net/gh/KyleBing/english-vocabulary@master/json/",
+      "https://raw.githubusercontent.com/KyleBing/english-vocabulary/master/json/"
+    ];
+
+    const CLOUD_DECK_FILES = {
+      middle: { file: "1-%E5%88%9D%E4%B8%AD-%E9%A1%BA%E5%BA%8F.json", estSize: "180 KB", estWords: 1600 },
+      gaokao: { file: "2-%E9%AB%98%E4%B8%AD-%E9%A1%BA%E5%BA%8F.json", estSize: "340 KB", estWords: 3500 },
+      cet4: { file: "3-%E5%9B%9B%E7%BA%A7-%E9%A1%BA%E5%BA%8F.json", estSize: "380 KB", estWords: 3800 },
+      cet6: { file: "4-%E5%85%AD%E7%BA%A7-%E9%A1%BA%E5%BA%8F.json", estSize: "260 KB", estWords: 2100 },
+      kaoyan: { file: "5-%E8%80%83%E7%A0%94-%E9%A1%BA%E5%BA%8F.json", estSize: "450 KB", estWords: 4500 },
+      toefl: { file: "6-%E6%89%98%E7%A6%8F-%E9%A1%BA%E5%BA%8F.json", estSize: "420 KB", estWords: 4200 },
+      ielts: { file: "6-%E6%89%98%E7%A6%8F-%E9%A1%BA%E5%BA%8F.json", estSize: "420 KB", estWords: 4200 },
+      gre: { file: "7-SAT-%E9%A1%BA%E5%BA%8F.json", estSize: "390 KB", estWords: 3600 }
+    };
+
     const VOCAB_BOOKS = [
       {
         id: "primary",
@@ -964,7 +1135,17 @@
           { word: "gentle", phonetic: "/ˈdʒentl/", pos: "adj.", syllables: 2, meaning: "温柔的，温和的", distractors: ["粗暴的", "骄傲的", "紧张的"], mnemonic: "gent + le → 举止优雅温和的", cloze: "She spoke in a soft and _____ voice." },
           { word: "honest", phonetic: "/ˈɑːnɪst/", pos: "adj.", syllables: 2, meaning: "诚实的，正直的", distractors: ["自私的", "狡猾的", "胆小的"], mnemonic: "h不发音 + onest → 诚实守信的", cloze: "An _____ person never tells lies to friends." },
           { word: "island", phonetic: "/ˈaɪlənd/", pos: "n.", syllables: 2, meaning: "岛屿", distractors: ["大陆", "河流", "桥梁"], mnemonic: "is + land(陆地) → 水中的陆地 → 岛屿", cloze: "They took a boat to visit the tropical _____." },
-          { word: "journey", phonetic: "/ˈdʒɜːrni/", pos: "n.", syllables: 2, meaning: "旅行，旅程", distractors: ["终点", "教室", "机器"], mnemonic: "journ(日) + ey → 每日行走的路程 → 旅程", cloze: "Life is a long and exciting _____." }
+          { word: "journey", phonetic: "/ˈdʒɜːrni/", pos: "n.", syllables: 2, meaning: "旅行，旅程", distractors: ["终点", "教室", "机器"], mnemonic: "journ(日) + ey → 每日行走的路程 → 旅程", cloze: "Life is a long and exciting _____." },
+          { word: "kindness", phonetic: "/ˈkaɪndnəs/", pos: "n.", syllables: 2, meaning: "善良，仁慈", distractors: ["愤怒", "骄傲", "悲伤"], mnemonic: "kind(善良的) + ness(名词后缀) → 善良", cloze: "Thank you for your _____ and warm welcome." },
+          { word: "library", phonetic: "/ˈlaɪbreri/", pos: "n.", syllables: 3, meaning: "图书馆", distractors: ["博物馆", "电影院", "体育馆"], mnemonic: "libr(书) + ary(场所) → 藏书的地方 → 图书馆", cloze: "Students often read quietly in the school _____." },
+          { word: "mountain", phonetic: "/ˈmaʊntn/", pos: "n.", syllables: 2, meaning: "高山，山脉", distractors: ["平原", "湖泊", "草原"], mnemonic: "mount(登高) + ain → 高耸的山", cloze: "They climbed to the top of the snow-covered _____." },
+          { word: "nature", phonetic: "/ˈneɪtʃər/", pos: "n.", syllables: 2, meaning: "大自然，天性", distractors: ["科学", "历史", "文化"], mnemonic: "nat(出生) + ure → 天生万物 → 大自然", cloze: "We should love and protect _____." },
+          { word: "ocean", phonetic: "/ˈoʊʃn/", pos: "n.", syllables: 2, meaning: "海洋，大海", distractors: ["小溪", "池塘", "瀑布"], mnemonic: "o + cean → 广阔无垠的大海", cloze: "Blue whales are the largest animals in the _____." },
+          { word: "planet", phonetic: "/ˈplænɪt/", pos: "n.", syllables: 2, meaning: "行星", distractors: ["恒星", "卫星", "彗星"], mnemonic: "plan(漫游) + et → 在太空漫游的星体 → 行星", cloze: "Earth is the third _____ from the sun." },
+          { word: "quiet", phonetic: "/ˈkwaɪət/", pos: "adj.", syllables: 2, meaning: "安静的，平静的", distractors: ["吵闹的", "忙碌的", "危险的"], mnemonic: "qui + et → 静悄悄的", cloze: "Please keep _____ when you are in the reading room." },
+          { word: "rainbow", phonetic: "/ˈreɪnboʊ/", pos: "n.", syllables: 2, meaning: "彩虹", distractors: ["乌云", "闪电", "暴风"], mnemonic: "rain(雨) + bow(弓) → 雨后的彩色长弓 → 彩虹", cloze: "A colorful _____ appeared in the sky after the rain." },
+          { word: "season", phonetic: "/ˈsiːzn/", pos: "n.", syllables: 2, meaning: "季节", distractors: ["世纪", "星期", "天气"], mnemonic: "sea + son → 春夏秋冬四季", cloze: "Autumn is my favorite _____ of the year." },
+          { word: "treasure", phonetic: "/ˈtreʒər/", pos: "n.", syllables: 2, meaning: "宝藏，珍宝", distractors: ["垃圾", "石头", "贝壳"], mnemonic: "treas + ure → 珍贵的财宝", cloze: "The pirates searched the island for hidden _____." }
         ]
       },
       {
@@ -1129,91 +1310,476 @@
           { word: "leverage", phonetic: "/ˈlevərɪdʒ/", pos: "v.", syllables: 3, meaning: "充分利用，撬动", distractors: ["平均", "交付", "削减"], mnemonic: "lever(杠杆) + age → 用杠杆撬动资源", cloze: "Small teams can _____ AI tools to build games fast." },
           { word: "niche", phonetic: "/niːʃ/", pos: "n.", syllables: 1, meaning: "小众市场，细分领域", distractors: ["大众", "巨头", "泡沫"], mnemonic: "法语借词 → 精准的小众利基市场", cloze: "Focusing on a passionate _____ builds loyal customers." },
           { word: "prototype", phonetic: "/ˈproʊtətaɪp/", pos: "n.", syllables: 3, meaning: "原型，样机", distractors: ["专利", "海报", "利润"], mnemonic: "proto(原始) + type(模型) → 最初的模型 → 原型", cloze: "We built a playable _____ in just one afternoon." },
-          { word: "retention", phonetic: "/rɪˈtenʃn/", pos: "n.", syllables: 3, meaning: "留存率，记忆保持", distractors: ["注意力", "意图", "扩张"], mnemonic: "re(回) + tent(握) + ion → 留住用户/记忆 → 留存", cloze: "Gamification dramatically improves user _____." }
+          { word: "retention", phonetic: "/rɪˈtenʃn/", pos: "n.", syllables: 3, meaning: "留存率，记忆保持", distractors: ["注意力", "意图", "扩张"], mnemonic: "re(回) + tent(握) + ion → 留住用户/记忆 → 留存", cloze: "Gamification dramatically improves user _____." },
+          { word: "scalability", phonetic: "/ˌskeɪləˈbɪləti/", pos: "n.", syllables: 5, meaning: "可扩展性，规模化能力", distractors: ["稳定性", "安全性", "兼容性"], mnemonic: "scale(规模) + ability(能力) → 业务快速扩张的能力", cloze: "Cloud databases provide high _____ for growing apps." },
+          { word: "monetize", phonetic: "/ˈmɑːnɪtaɪz/", pos: "v.", syllables: 3, meaning: "变现，商业化", distractors: ["垄断", "监控", "现代化"], mnemonic: "monet(钱币) + ize(使) → 把流量转化为收入 → 变现", cloze: "Indie developers can _____ apps through subscriptions." },
+          { word: "iteration", phonetic: "/ˌɪtəˈreɪʃn/", pos: "n.", syllables: 4, meaning: "迭代，版本更新", distractors: ["互动", "模仿", "中断"], mnemonic: "iter(重复/再) + ation → 不断打磨升级 → 迭代", cloze: "Rapid _____ based on user feedback is key to success." },
+          { word: "conversion", phonetic: "/kənˈvɜːrʒn/", pos: "n.", syllables: 3, meaning: "转化率，转变", distractors: ["对话", "保守", "便利"], mnemonic: "con + vers(转) + ion → 访客转化为付费用户", cloze: "A clear onboarding flow boosts user _____." }
         ]
       }
     ];
 
     // Flatten all words for Challenge Mode & Distractor generation
-    const ALL_WORDS_FLAT = VOCAB_BOOKS.flatMap(b => b.words.map(w => ({ ...w, bookName: b.name })));
-
-    const DIFFICULTY_CONFIG = {
-      easy: {
-        name: "休闲赌徒",
-        badge: "🟢 简单·全提示 ▾",
-        badgeClass: "px-2.5 py-0.5 text-xs font-black rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/60 hover:brightness-125 transition cursor-pointer",
-        targets: [300, 900, 2200],
-        multFactor: 1.0
-      },
-      normal: {
-        name: "霓虹老千",
-        badge: "🟡 普通·阶梯隐藏 ▾",
-        badgeClass: "px-2.5 py-0.5 text-xs font-black rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/60 hover:brightness-125 transition cursor-pointer",
-        targets: [360, 1080, 2640],
-        multFactor: 1.0
-      },
-      nightmare: {
-        name: "赛博噩梦",
-        badge: "🔴 噩梦·全盲赌局 ▾",
-        badgeClass: "px-2.5 py-0.5 text-xs font-black rounded-md bg-rose-500/25 text-rose-300 border border-rose-500 hover:brightness-125 transition cursor-pointer",
-        targets: [450, 1350, 3300],
-        multFactor: 1.5
-      }
-    };
-
-    const TIER_META = {
-      1: { label: "Lv.1 初见", chips: 10, mult: 0, colorClass: "tier-1", badgeBg: "bg-slate-700 text-slate-200" },
-      2: { label: "Lv.2 识义", chips: 25, mult: 0, colorClass: "tier-2", badgeBg: "bg-emerald-500/30 text-emerald-300 border border-emerald-400/40" },
-      3: { label: "Lv.3 回想", chips: 45, mult: 2, colorClass: "tier-3", badgeBg: "bg-cyan-500/30 text-cyan-200 border border-cyan-400/40" },
-      4: { label: "Lv.4 语境", chips: 75, mult: 4, colorClass: "tier-4", badgeBg: "bg-purple-500/30 text-purple-200 border border-purple-400/40" },
-      5: { label: "Lv.5 全息金", chips: 130, mult: 8, colorClass: "tier-5", badgeBg: "bg-amber-400 text-slate-950" }
-    };
-
-    const CURSE_META = {
-      1: { name: "🩸 1层·猩红诅咒", short: "🩸 错1次", mult: 2.0, bonusChips: 0, penalty: 30, css: "tier-curse-1", badge: "bg-rose-600 text-white" },
-      2: { name: "🔮 2层·暗紫深渊", short: "🔮 错2次", mult: 3.5, bonusChips: 40, penalty: 50, css: "tier-curse-2", badge: "bg-fuchsia-600 text-white animate-pulse" },
-      3: { name: "🌋 3层·黑金地狱火", short: "🌋 宿敌MAX", mult: 6.0, bonusChips: 120, penalty: 80, css: "tier-curse-3", badge: "bg-amber-400 text-slate-950 font-black animate-bounce" }
-    };
-
-    const JOKER_CATALOG = [
-      { id: "j_xray", icon: "👓", name: "X光词典镜", price: 5, desc: "透视所有被隐藏的词性与音节，且所有牌型额外 +25 筹码" },
-      { id: "j_root", icon: "🧬", name: "长词重炮手", price: 5, desc: "打出的单词长度 ≥ 7 个字母时，每张额外 +30 筹码" },
-      { id: "j_spell", icon: "👑", name: "拼写狂魔", price: 6, desc: "每答对一张 Lv.5 全息金卡，额外 +5 倍率" },
-      { id: "j_swift", icon: "⚡", name: "神经超频", price: 5, desc: "2.5秒内瞬杀答对 (SWIFT CRIT) 时，额外再 +3 倍率" },
-      { id: "j_initial", icon: "🎯", name: "首字母共振器", price: 4, desc: "打出首字母对子或三条时，初始牌型倍率 ×2" },
-      { id: "j_climb", icon: "🚀", name: "五阶跃迁引擎", price: 6, desc: "打出五阶进阶顺子时，初始倍率额外 +8" },
-      { id: "j_curse", icon: "🔥", name: "复仇女神", price: 5, desc: "成功净化红色诅咒错题卡时，整手牌最终倍率 ×2.5" },
-      { id: "j_honest", icon: "💎", name: "诚实红利卡", price: 4, desc: "点击【💡 不认识】查看安全助记时，立即获得 +$2 霓虹币" },
-      { id: "j_vowel", icon: "🎰", name: "元音老虎机", price: 4, desc: "打出的每个单词中，每包含 1 个元音字母 (a/e/i/o/u) +8 筹码" },
-      { id: "j_verb", icon: "⚔️", name: "动作狂热", price: 5, desc: "每打出一张动词 (v.) 词牌，额外 +25 筹码与 +1 倍率" },
-      { id: "j_heavy", icon: "💣", name: "五连重击", price: 6, desc: "单手打出 4 张或 5 张牌并全对时，最终倍率 ×1.5" }
-    ];
-
-    const CONSUMABLE_CATALOG = [
-      { id: "c_sticky", icon: "📌", name: "量子速记贴", price: 3, desc: "选中 1 张手牌使其熟练度直接 +2 级并解除诅咒" },
-      { id: "c_eraser", icon: "🧽", name: "霓虹净化橡皮", price: 3, desc: "选中 1 张红色诅咒卡，立即净化为 Lv.3 蓝卡" },
-      { id: "c_marker", icon: "🖍️", name: "黄金荧光笔", price: 3, desc: "立即获得 +$5 霓虹币并从牌库额外抽取 2 张牌" }
-    ];
-
-    const BOSS_MODIFIERS = [
-      { id: "boss_audit", name: "👁️ 测谎雷达：所有 Lv.1 灰卡 100% 触发突击抽查！" },
-      { id: "boss_verb", name: "⛓️ 动词封锁：所有动词 (v.) 基础筹码减半！" },
-      { id: "boss_curse", name: "💀 诅咒加倍：回合结束留在手里的诅咒卡扣 60 分！" }
-    ];
+    let ALL_WORDS_FLAT = VOCAB_BOOKS.flatMap(b => b.words.map(w => ({ ...w, bookName: b.name })));
 
     // =========================================================================
-    // 2. WEB AUDIO SYNTHESIZER (街机电子合成音效)
+    // 1A. ON-DEMAND SINGLE-BOOK RESOURCE DOWNLOADER & LOCAL CACHE (按需下载单本词库)
+    // =========================================================================
+    const DECK_CACHE_PREFIX = 'wb_deck_cache_v1_';
+    const downloadedBookIds = new Set(['primary', 'business']); // Built-in complete decks
+    let isDownloadingDeck = false;
+
+    function restoreCachedBookFromStorage(bookId) {
+      if (downloadedBookIds.has(bookId)) return true;
+      const book = VOCAB_BOOKS.find(b => b.id === bookId);
+      if (!book) return false;
+      if (book.isCustom) {
+        downloadedBookIds.add(bookId);
+        return true;
+      }
+      try {
+        const cachedRaw = localStorage.getItem(DECK_CACHE_PREFIX + bookId);
+        if (cachedRaw) {
+          const parsedWords = JSON.parse(cachedRaw);
+          if (Array.isArray(parsedWords) && parsedWords.length > 0) {
+            const existingSet = new Set(book.words.map(w => w.word.toLowerCase()));
+            parsedWords.forEach(item => {
+              if (!existingSet.has(item.word.toLowerCase())) {
+                book.words.push(item);
+                existingSet.add(item.word.toLowerCase());
+              }
+            });
+            downloadedBookIds.add(bookId);
+            ALL_WORDS_FLAT = VOCAB_BOOKS.flatMap(b => b.words.map(w => ({ ...w, bookName: b.name })));
+            return true;
+          }
+        }
+      } catch (e) {
+        console.warn('Cache read failed:', e);
+      }
+      return false;
+    }
+
+    async function fetchDeckFromMirrors(fileName) {
+      for (const base of CLOUD_DECK_MIRRORS) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 5500);
+          const res = await fetch(base + fileName, { signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 20) return data;
+          }
+        } catch (e) {
+          // Try next CDN mirror
+        }
+      }
+      return null;
+    }
+
+    async function downloadSingleBookResource(bookId, showProgressUI = true) {
+      if (restoreCachedBookFromStorage(bookId)) return true;
+      const deckMeta = CLOUD_DECK_FILES[bookId];
+      const book = VOCAB_BOOKS.find(b => b.id === bookId);
+      if (!deckMeta || !book) {
+        downloadedBookIds.add(bookId);
+        return true;
+      }
+
+      if (isDownloadingDeck) return false;
+      isDownloadingDeck = true;
+
+      const progBox = document.getElementById('download-progress-box');
+      const statusTxt = document.getElementById('download-status-text');
+      const pctTxt = document.getElementById('download-pct-text');
+      const barFill = document.getElementById('download-bar-fill');
+
+      let fakePct = 8;
+      let progressTimer = null;
+
+      if (showProgressUI && progBox) {
+        progBox.classList.remove('hidden');
+        statusTxt.textContent = `📥 正在下载《${book.name}》资源包 (${deckMeta.estSize})...`;
+        pctTxt.textContent = `${fakePct}%`;
+        barFill.style.width = `${fakePct}%`;
+
+        progressTimer = setInterval(() => {
+          if (fakePct < 88) {
+            fakePct += Math.floor(Math.random() * 9) + 3;
+            fakePct = Math.min(88, fakePct);
+            pctTxt.textContent = `${fakePct}%`;
+            barFill.style.width = `${fakePct}%`;
+          }
+        }, 140);
+      }
+
+      try {
+        const rawList = await fetchDeckFromMirrors(deckMeta.file);
+        if (rawList) {
+          const existingSet = new Set(book.words.map(w => w.word.toLowerCase()));
+          const fallbackMeanings = ALL_WORDS_FLAT.map(w => w.meaning);
+          const parsedBatch = [];
+
+          for (let i = 0; i < rawList.length; i++) {
+            const entry = rawList[i];
+            const w = (entry.word || '').trim();
+            if (!w || !/^[a-zA-Z\-']+$/.test(w) || existingSet.has(w.toLowerCase())) continue;
+
+            const transArr = Array.isArray(entry.translations) ? entry.translations : [];
+            const firstTrans = transArr[0] || {};
+            const meaning = (firstTrans.translation || entry.meaning || '').trim();
+            if (!meaning) continue;
+
+            const rawPos = (firstTrans.type || '').trim();
+            const pos = rawPos ? (rawPos.endsWith('.') ? rawPos : `${rawPos}.`) : estimatePos(w.toLowerCase(), meaning);
+            const syllables = estimateSyllables(w);
+            const phrase = (Array.isArray(entry.phrases) && entry.phrases[0])
+              ? `${entry.phrases[0].phrase} (${entry.phrases[0].translation})`
+              : `${book.name}核心词汇 · ${syllables} 音节`;
+
+            existingSet.add(w.toLowerCase());
+            parsedBatch.push({
+              word: w,
+              phonetic: entry.us ? `/${entry.us}/` : `/${w.toLowerCase()}/`,
+              pos,
+              syllables,
+              meaning,
+              distractors: shuffleArray(fallbackMeanings).filter(m => m !== meaning).slice(0, 3),
+              mnemonic: phrase,
+              cloze: `To master this ${book.tag} topic, you need to understand _____ (${pos}).`
+            });
+          }
+
+          if (parsedBatch.length > 0) {
+            book.words.push(...parsedBatch);
+            try {
+              localStorage.setItem(DECK_CACHE_PREFIX + bookId, JSON.stringify(parsedBatch));
+            } catch (storageErr) {
+              console.warn('Storage quota exceeded, keeping in memory:', storageErr);
+            }
+          }
+        }
+        downloadedBookIds.add(bookId);
+        ALL_WORDS_FLAT = VOCAB_BOOKS.flatMap(b => b.words.map(item => ({ ...item, bookName: b.name })));
+
+        if (progressTimer) clearInterval(progressTimer);
+        if (showProgressUI && progBox) {
+          statusTxt.textContent = `✅ 《${book.name}》下载完成！已存入本地离线词库 (${book.words.length} 词)`;
+          pctTxt.textContent = '100%';
+          barFill.style.width = '100%';
+          sfxCoin();
+          await new Promise(r => setTimeout(r, 450));
+          progBox.classList.add('hidden');
+        }
+        return true;
+      } finally {
+        if (progressTimer) clearInterval(progressTimer);
+        isDownloadingDeck = false;
+      }
+    }
+
+    // =========================================================================
+    // 1B. LOCAL STORAGE AUTO-SAVE, CROSS-DEVICE SAVE CODE & CUSTOM DECK PARSER
+    // =========================================================================
+    const STORAGE_KEYS = {
+      PROGRESS: 'wb_vocab_progress_v1',
+      CUSTOM_BOOKS: 'wb_custom_books_v1',
+      SETTINGS: 'wb_user_settings_v1'
+    };
+
+    function saveAllToLocalStorage() {
+      try {
+        const serializedProgress = {};
+        Object.keys(bookProgressStore).forEach(bookId => {
+          const entry = bookProgressStore[bookId];
+          serializedProgress[bookId] = {
+            learnedWords: Array.from(entry.learnedWords || []),
+            wordStats: entry.wordStats || {}
+          };
+        });
+        localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(serializedProgress));
+
+        const customBooks = VOCAB_BOOKS.filter(b => b.isCustom);
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_BOOKS, JSON.stringify(customBooks));
+
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({
+          selectedBookId,
+          dailyQuota,
+          currentDifficulty
+        }));
+      } catch (err) {
+        console.warn('LocalStorage save failed:', err);
+      }
+    }
+
+    function loadAllFromLocalStorage() {
+      try {
+        const savedCustom = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_BOOKS) || '[]');
+        if (Array.isArray(savedCustom) && savedCustom.length > 0) {
+          savedCustom.forEach(cb => {
+            if (!VOCAB_BOOKS.some(b => b.id === cb.id)) {
+              VOCAB_BOOKS.unshift(cb);
+              downloadedBookIds.add(cb.id);
+            }
+          });
+          ALL_WORDS_FLAT = VOCAB_BOOKS.flatMap(b => b.words.map(w => ({ ...w, bookName: b.name })));
+        }
+
+        const savedProg = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || '{}');
+        Object.keys(savedProg).forEach(bookId => {
+          bookProgressStore[bookId] = {
+            learnedWords: new Set(savedProg[bookId].learnedWords || []),
+            wordStats: savedProg[bookId].wordStats || {}
+          };
+        });
+
+        const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+        if (savedSettings.selectedBookId && VOCAB_BOOKS.some(b => b.id === savedSettings.selectedBookId)) {
+          selectedBookId = savedSettings.selectedBookId;
+        }
+        if (savedSettings.dailyQuota) {
+          dailyQuota = savedSettings.dailyQuota;
+          const slider = document.getElementById('plan-daily-slider');
+          if (slider) slider.value = dailyQuota;
+        }
+        if (savedSettings.currentDifficulty && DIFFICULTY_CONFIG[savedSettings.currentDifficulty]) {
+          currentDifficulty = savedSettings.currentDifficulty;
+        }
+      } catch (err) {
+        console.warn('LocalStorage load failed:', err);
+      }
+    }
+
+    function exportSaveCode() {
+      saveAllToLocalStorage();
+      const payload = {
+        v: 1,
+        t: Date.now(),
+        p: JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || '{}'),
+        c: JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_BOOKS) || '[]'),
+        s: JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}')
+      };
+      const encoded = 'WB_SAVE_' + btoa(encodeURIComponent(JSON.stringify(payload)));
+      const tempInput = document.createElement('textarea');
+      tempInput.value = encoded;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      sfxCoin();
+      spawnFloatingText("📤 存档码已复制！快粘贴保存到微信收藏", "#00ff66", "28%");
+    }
+
+    function openRestoreModal() {
+      document.getElementById('restore-code-input').value = '';
+      document.getElementById('restore-error-msg').classList.add('hidden');
+      document.getElementById('restore-modal').classList.remove('hidden');
+    }
+
+    function closeRestoreModal() {
+      document.getElementById('restore-modal').classList.add('hidden');
+    }
+
+    function applyRestoreCode() {
+      const raw = document.getElementById('restore-code-input').value.trim();
+      const errEl = document.getElementById('restore-error-msg');
+      if (!raw.startsWith('WB_SAVE_')) {
+        errEl.textContent = '存档码格式错误，请确保完整复制了以 WB_SAVE_ 开头的文本！';
+        errEl.classList.remove('hidden');
+        sfxError();
+        return;
+      }
+      try {
+        const jsonStr = decodeURIComponent(atob(raw.replace('WB_SAVE_', '')));
+        const payload = JSON.parse(jsonStr);
+        if (payload.p) localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(payload.p));
+        if (payload.c) localStorage.setItem(STORAGE_KEYS.CUSTOM_BOOKS, JSON.stringify(payload.c));
+        if (payload.s) localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(payload.s));
+
+        loadAllFromLocalStorage();
+        renderActiveBookCard();
+        updatePlanCalculator();
+        closeRestoreModal();
+        sfxJackpot();
+        spawnFloatingText("⚡ 全部词书与错题进度已跨设备恢复！", "#00f3ff", "30%");
+      } catch (e) {
+        errEl.textContent = '存档码解析失败，可能复制时遗漏了部分字符。';
+        errEl.classList.remove('hidden');
+        sfxError();
+      }
+    }
+
+    function estimateSyllables(word) {
+      const clean = word.toLowerCase().replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '');
+      const matches = clean.match(/[aeiouy]{1,2}/g);
+      return Math.max(1, Math.min(6, matches ? matches.length : 1));
+    }
+
+    function estimatePos(word, meaning) {
+      if (meaning.includes('地') && word.endsWith('ly')) return 'adv.';
+      if (meaning.includes('的') || /(ful|less|ous|ive|able|ible|al|ic)$/.test(word)) return 'adj.';
+      if (/(tion|sion|ment|ness|ity|ance|ence)$/.test(word)) return 'n.';
+      if (/(ate|ize|ify|en)$/.test(word)) return 'v.';
+      return 'n.';
+    }
+
+    function openCustomImportModal() {
+      document.getElementById('custom-import-error').classList.add('hidden');
+      document.getElementById('custom-import-modal').classList.remove('hidden');
+    }
+
+    function closeCustomImportModal() {
+      document.getElementById('custom-import-modal').classList.add('hidden');
+    }
+
+    function fillSampleCustomWords() {
+      document.getElementById('custom-deck-name').value = '考前突击高频生词本';
+      document.getElementById('custom-deck-textarea').value = [
+        'scrutinize 仔细检查，审视',
+        'resilient 有弹性的，适应力强的',
+        'ephemeral 朝生暮死的，短暂的',
+        'pragmatic 务实的，实用主义的',
+        'ubiquitous 无处不在的',
+        'alleviate 减轻，缓和',
+        'ambiguous 模棱两可的',
+        'catalyst 催化剂，促成因素'
+      ].join('\n');
+    }
+
+    function submitCustomDeckImport() {
+      const nameInput = document.getElementById('custom-deck-name').value.trim() || '自定义生词本';
+      const rawText = document.getElementById('custom-deck-textarea').value.trim();
+      const errEl = document.getElementById('custom-import-error');
+
+      if (!rawText) {
+        errEl.textContent = '请先粘贴至少 3 个英文单词与中文释义！';
+        errEl.classList.remove('hidden');
+        sfxError();
+        return;
+      }
+
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsedWords = [];
+      const fallbackDistractors = ALL_WORDS_FLAT.map(w => w.meaning);
+
+      for (const line of lines) {
+        const match = line.match(/^([a-zA-Z\-']+)\s*(?:[\t\-–—:：|]+|\s+)\s*(.+)$/);
+        if (match) {
+          const word = match[1].trim();
+          const meaning = match[2].trim();
+          const pos = estimatePos(word.toLowerCase(), meaning);
+          const syllables = estimateSyllables(word);
+          const distractors = shuffleArray(fallbackDistractors).filter(m => m !== meaning).slice(0, 3);
+          parsedWords.push({
+            word,
+            phonetic: `/${word.toLowerCase()}/`,
+            pos,
+            syllables,
+            meaning,
+            distractors,
+            mnemonic: `自建词库核心词 · ${syllables} 音节`,
+            cloze: `Please complete the sentence with the word _____ (${pos}).`
+          });
+        }
+      }
+
+      if (parsedWords.length < 3) {
+        errEl.textContent = `仅成功识别出 ${parsedWords.length} 个有效单词，请确保每行格式为“英文单词 空格 中文释义”（至少 3 个）。`;
+        errEl.classList.remove('hidden');
+        sfxError();
+        return;
+      }
+
+      const newBookId = 'custom_' + Date.now();
+      VOCAB_BOOKS.unshift({
+        id: newBookId,
+        name: nameInput,
+        icon: '⭐',
+        tag: '自建',
+        desc: `玩家自定义导入词书（共 ${parsedWords.length} 词）`,
+        isCustom: true,
+        words: parsedWords
+      });
+
+      downloadedBookIds.add(newBookId);
+      ALL_WORDS_FLAT = VOCAB_BOOKS.flatMap(b => b.words.map(w => ({ ...w, bookName: b.name })));
+      selectedBookId = newBookId;
+      saveAllToLocalStorage();
+
+      closeCustomImportModal();
+      const drawer = document.getElementById('inline-book-drawer');
+      if (drawer) drawer.classList.add('hidden');
+      const toggleBtn = document.getElementById('btn-toggle-drawer');
+      if (toggleBtn) toggleBtn.textContent = '📚 更换词书 ▾';
+      renderActiveBookCard();
+      updatePlanCalculator();
+      sfxJackpot();
+      spawnFloatingText(`⭐ 成功导入 ${parsedWords.length} 个自建单词！`, '#ffd700', '30%');
+    }
+
+    // =========================================================================
+    // 2. RETRO ARCADE WEB AUDIO SYNTHESIZER & FULLSCREEN PARTICLE ENGINE
     // =========================================================================
     let soundEnabled = true;
     let audioCtx = null;
 
     function getAudioCtx() {
       if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
       }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12, slideTo = null) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function sfxSelect(isSelecting) {
+      playTone(isSelecting ? 520 : 340, 'triangle', 0.08, 0.1, isSelecting ? 780 : 240);
+    }
+
+    function sfxTick(step = 0) {
+      playTone(420 + step * 75, 'square', 0.09, 0.08, 520 + step * 95);
+    }
+
+    function sfxCrit() {
+      playTone(587.33, 'sawtooth', 0.12, 0.11, 880);
+      setTimeout(() => playTone(1174.66, 'triangle', 0.18, 0.13), 65);
+    }
+
+    function sfxJackpot() {
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playTone(n, 'triangle', 0.22, 0.14), idx * 65);
+      });
+    }
+
+    function sfxError() {
+      playTone(190, 'sawtooth', 0.25, 0.15, 95);
+    }
+
+    function sfxCoin() {
+      playTone(987.77, 'sine', 0.08, 0.12);
+      setTimeout(() => playTone(1318.51, 'sine', 0.18, 0.12), 70);
     }
 
     function toggleSound() {
@@ -1221,45 +1787,7 @@
       document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
     }
 
-    function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12) {
-      if (!soundEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(gainVal, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
-    }
-
-    function sfxSelect(up = true) { playTone(up ? 520 : 340, 'triangle', 0.08, 0.09); }
-    function sfxSlotTick() { playTone(760 + Math.random() * 240, 'square', 0.04, 0.05); }
-    function sfxCoin() {
-      playTone(987, 'sine', 0.09, 0.12);
-      setTimeout(() => playTone(1318, 'sine', 0.16, 0.12), 75);
-    }
-    function sfxComboHit(step = 0) {
-      const scale = [523.25, 587.33, 659.25, 783.99, 1046.5];
-      playTone(scale[Math.min(step, scale.length - 1)], 'sawtooth', 0.16, 0.11);
-    }
-    function sfxError() {
-      playTone(165, 'sawtooth', 0.22, 0.16);
-      setTimeout(() => playTone(125, 'sawtooth', 0.28, 0.16), 110);
-    }
-    function sfxJackpot() {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-        setTimeout(() => playTone(f, 'triangle', 0.22, 0.13), i * 65);
-      });
-    }
-
-    // =========================================================================
-    // 3. CANVAS PARTICLE ENGINE & FLOATING TEXT (霓虹粒子与浮动伤害字)
-    // =========================================================================
+    // Particle FX Canvas
     const fxCanvas = document.getElementById('fx-canvas');
     const fxCtx = fxCanvas.getContext('2d');
     let particles = [];
@@ -1271,7 +1799,7 @@
     window.addEventListener('resize', resizeFxCanvas);
     resizeFxCanvas();
 
-    function spawnNeonBurst(x, y, colors = ['#00f3ff', '#ff0055', '#ffd700'], count = 30) {
+    function spawnParticles(x, y, color = '#00f3ff', count = 28) {
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = 2 + Math.random() * 7;
@@ -1279,9 +1807,9 @@
           x,
           y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 2,
-          size: 3 + Math.random() * 4,
-          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 2.5 + Math.random() * 4,
+          color,
           alpha: 1,
           decay: 0.018 + Math.random() * 0.02
         });
@@ -1300,146 +1828,111 @@
           particles.splice(i, 1);
           continue;
         }
-        fxCtx.globalAlpha = p.alpha;
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.alpha);
         fxCtx.fillStyle = p.color;
-        fxCtx.shadowBlur = 10;
         fxCtx.shadowColor = p.color;
+        fxCtx.shadowBlur = 10;
         fxCtx.fillRect(p.x, p.y, p.size, p.size);
+        fxCtx.restore();
       }
-      fxCtx.globalAlpha = 1;
-      fxCtx.shadowBlur = 0;
       requestAnimationFrame(animateParticles);
     }
+    animateParticles();
 
-    function spawnFloatingText(text, color = '#00f3ff', topPct = '40%') {
+    function spawnFloatingText(text, color = '#00f3ff', topPct = '36%') {
       const el = document.createElement('div');
-      el.className = 'damage-float font-arcade font-black text-xl sm:text-2xl tracking-wider';
-      el.style.color = color;
+      el.className = 'damage-float font-arcade font-black text-xl sm:text-3xl tracking-wider text-center px-3';
       el.style.top = topPct;
+      el.style.color = color;
       el.textContent = text;
       document.body.appendChild(el);
       setTimeout(() => el.remove(), 1150);
     }
 
+    function triggerScreenShake() {
+      const body = document.body;
+      body.classList.remove('shake-hard');
+      void body.offsetWidth;
+      body.classList.add('shake-hard');
+    }
+
     // =========================================================================
-    // 4. PERSISTENT VOCAB PROGRESS, LOBBY PLANNER & CHALLENGE MODE
+    // 3. GAME CONSTANTS: TIERS, CURSE LEVELS, JOKERS, CONSUMABLES & STAKES
     // =========================================================================
-    let currentDifficulty = 'normal';
+    const TIER_META = {
+      1: { label: "Lv.1 初见", chips: 10, mult: 0, textColor: "text-slate-300" },
+      2: { label: "Lv.2 识义", chips: 25, mult: 0, textColor: "text-emerald-300" },
+      3: { label: "Lv.3 回想", chips: 45, mult: 2, textColor: "text-cyan-300" },
+      4: { label: "Lv.4 语境", chips: 75, mult: 4, textColor: "text-purple-300" },
+      5: { label: "Lv.5 掌控", chips: 130, mult: 8, textColor: "text-amber-300" }
+    };
+
+    const CURSE_META = {
+      1: { name: "🩸 1层·猩红诅咒", mult: 2.0, penalty: 30, css: "tier-curse-1", badge: "bg-rose-600 text-white" },
+      2: { name: "🔮 2层·暗紫深渊", mult: 3.5, penalty: 50, css: "tier-curse-2", badge: "bg-fuchsia-600 text-white" },
+      3: { name: "🌋 3层·黑金地狱火", mult: 6.0, penalty: 80, css: "tier-curse-3", badge: "bg-amber-400 text-slate-950" }
+    };
+
+    const DIFFICULTY_CONFIG = {
+      easy: {
+        badgeText: "🟢 休闲玩家·全提示 ▾",
+        targetMult: 0.85,
+        baseMultScale: 1.0,
+        hideRule: () => false
+      },
+      normal: {
+        badgeText: "🟡 霓虹牌手·阶梯隐藏 ▾",
+        targetMult: 1.0,
+        baseMultScale: 1.0,
+        hideRule: (card) => card.tier >= 3 && !card.curseLevel
+      },
+      nightmare: {
+        badgeText: "🔴 赛博噩梦·全盲试炼 ▾",
+        targetMult: 1.45,
+        baseMultScale: 1.5,
+        hideRule: () => true
+      }
+    };
+
+    const JOKER_CATALOG = [
+      { id: "j_vowel", name: "元音共振器", icon: "🎰", cost: 4, desc: "打出的每张单词卡中，每包含 1 个元音字母 (a/e/i/o/u)，额外 +6 筹码。" },
+      { id: "j_affix", name: "词根炼金术士", icon: "⚗️", cost: 5, desc: "打出【词缀同源】或【词性同花】时，最终倍率额外 ×1.8。" },
+      { id: "j_curse_hunter", name: "深渊猎魔人", icon: "🗡️", cost: 6, desc: "成功净化任意诅咒错题卡时，额外 +100 筹码且倍率再 +4。" },
+      { id: "j_speedster", name: "神经超频芯片", icon: "⚡", cost: 5, desc: "2.5 秒内快速答对的 SWIFT CRIT 奖励从 +1 倍率提升为 +3 倍率！" },
+      { id: "j_gold_rush", name: "全息印钞机", icon: "💎", cost: 6, desc: "手牌中每包含 1 张 Lv.4 紫卡或 Lv.5 金卡，最终倍率 ×1.35。" },
+      { id: "j_long_word", name: "长难词重炮", icon: "🚀", cost: 4, desc: "打出的单词字母总长度每超过 6 个字母，每多 1 个字母 +12 筹码。" },
+      { id: "j_pair_master", name: "首字母双子星", icon: "👯", cost: 4, desc: "打出【首字母对子】或【首字母三条】时，基础筹码翻倍！" }
+    ];
+
+    const CONSUMABLE_CATALOG = [
+      { id: "c_hint", name: "全息透视镜", icon: "🔍", cost: 2, desc: "立即揭示当前所有手牌的完整词性、音节与隐藏英文提示。" },
+      { id: "c_upgrade", name: "词魂升阶药水", icon: "🧪", cost: 3, desc: "随机将手中 2 张单词卡直接提升 1 个熟练度等级（最高 Lv.5）。" },
+      { id: "c_purify", name: "圣光净化卷轴", icon: "📜", cost: 3, desc: "立即清除手中所有诅咒错题卡的负面惩罚，并转化为 +80 筹码。" },
+      { id: "c_extra_hand", name: "时间沙漏", icon: "⏳", cost: 3, desc: "本关剩余出牌次数 (HANDS) 立即 +1，弃牌次数 +1。" }
+    ];
+
+    const BOSS_MODIFIERS = [
+      { id: "no_lv1", name: "BOSS限制：禁止单独打出 Lv.1 灰卡（必须与其他卡组牌型）" },
+      { id: "min_3", name: "BOSS限制：每次出牌至少包含 3 张词牌" },
+      { id: "tax_discard", name: "BOSS限制：每次弃牌消耗 $1 霓虹币（不足则无法弃牌）" }
+    ];
+
+    // =========================================================================
+    // 4. PERSISTENT PROGRESS STORE & LOBBY / PLAN STATE
+    // =========================================================================
+    const bookProgressStore = {}; // { [bookId]: { learnedWords: Set, wordStats: { [word]: { tier, curseLevel } } } }
     let selectedBookId = 'cet4';
     let dailyQuota = 6;
+    let currentDifficulty = 'normal';
     let gameMode = 'plan'; // 'plan' | 'challenge'
-    let challengeWave = 1;
-    let state = {};
-
-    // Persistent Book Progress Memory: { [bookId]: { learnedWords: Set, wordStats: { [word]: { tier, curseLevel } } } }
-    const bookProgressStore = {};
+    let state = null;
 
     function getBookProgress(bookId) {
       if (!bookProgressStore[bookId]) {
-        bookProgressStore[bookId] = {
-          learnedWords: new Set(),
-          wordStats: {}
-        };
+        bookProgressStore[bookId] = { learnedWords: new Set(), wordStats: {} };
       }
       return bookProgressStore[bookId];
-    }
-
-    function openDeckLobby() {
-      renderLobbyDeckGrid();
-      updatePlanCalculator();
-      const closeBtn = document.getElementById('btn-close-lobby');
-      if (state && state.deck) closeBtn.classList.remove('hidden');
-      else closeBtn.classList.add('hidden');
-      document.getElementById('lobby-modal').classList.remove('hidden');
-    }
-
-    function closeDeckLobby() {
-      document.getElementById('lobby-modal').classList.add('hidden');
-    }
-
-    function switchLobbyMode(mode) {
-      const isPlan = mode === 'plan';
-      const tabPlan = document.getElementById('lobby-tab-plan');
-      const tabChal = document.getElementById('lobby-tab-challenge');
-      const panelPlan = document.getElementById('lobby-panel-plan');
-      const panelChal = document.getElementById('lobby-panel-challenge');
-
-      if (isPlan) {
-        tabPlan.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-cyan-500/25 text-cyan-200 border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,243,255,0.2)] transition cursor-pointer";
-        tabChal.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-amber-400/50 transition cursor-pointer";
-        panelPlan.classList.remove('hidden');
-        panelChal.classList.add('hidden');
-      } else {
-        tabChal.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-amber-500/25 text-amber-200 border-2 border-amber-400 shadow-[0_0_20px_rgba(255,215,0,0.25)] transition cursor-pointer";
-        tabPlan.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-cyan-400/50 transition cursor-pointer";
-        panelChal.classList.remove('hidden');
-        panelPlan.classList.add('hidden');
-      }
-      sfxSelect(true);
-    }
-
-    function renderLobbyDeckGrid() {
-      const grid = document.getElementById('deck-grid');
-      grid.innerHTML = '';
-
-      VOCAB_BOOKS.forEach(book => {
-        const prog = getBookProgress(book.id);
-        const total = book.words.length;
-        const learned = prog.learnedWords.size;
-        const pct = Math.round((learned / total) * 100);
-        const isSelected = book.id === selectedBookId;
-
-        grid.innerHTML += `
-          <button onclick="selectLobbyBook('${book.id}')"
-            class="text-left p-3 rounded-2xl border-2 transition cursor-pointer flex flex-col justify-between ${
-              isSelected
-                ? 'bg-cyan-950/60 border-cyan-400 shadow-[0_0_20px_rgba(0,243,255,0.3)]'
-                : 'bg-black/60 border-white/10 hover:border-cyan-500/50'
-            }">
-            <div>
-              <div class="flex items-center justify-between">
-                <span class="text-xl">${book.icon}</span>
-                <span class="font-arcade text-[10px] font-black px-1.5 py-0.5 rounded bg-white/10 text-cyan-200">${book.tag}</span>
-              </div>
-              <div class="font-black text-xs sm:text-sm text-white mt-1.5">${book.name}</div>
-              <div class="text-[10px] text-slate-400 line-clamp-2 mt-0.5 leading-tight">${book.desc}</div>
-            </div>
-            <div class="mt-2.5 pt-2 border-t border-white/10">
-              <div class="flex justify-between text-[10px] font-mono-num mb-1">
-                <span class="text-emerald-300 font-bold">${learned}/${total} 词</span>
-                <span class="text-slate-400">${pct}%</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400" style="width: ${pct}%"></div>
-              </div>
-            </div>
-          </button>
-        `;
-      });
-    }
-
-    function selectLobbyBook(bookId) {
-      selectedBookId = bookId;
-      sfxSelect(true);
-      renderLobbyDeckGrid();
-      updatePlanCalculator();
-    }
-
-    function updatePlanCalculator() {
-      const slider = document.getElementById('plan-daily-slider');
-      dailyQuota = parseInt(slider.value, 10);
-      document.getElementById('plan-daily-val').textContent = dailyQuota;
-
-      const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[3];
-      const prog = getBookProgress(book.id);
-      const remaining = Math.max(0, book.words.length - prog.learnedWords.size);
-      const daysEst = remaining === 0 ? 1 : Math.ceil(remaining / dailyQuota);
-      const prevCount = Math.min(prog.learnedWords.size, Math.ceil(dailyQuota * 0.8));
-
-      document.getElementById('plan-days-est').textContent = daysEst;
-      document.getElementById('plan-mix-hint').textContent = remaining > 0
-        ? `今日牌库: ${Math.min(remaining, dailyQuota)}新词 + ${prevCount}往期/错题`
-        : `词库已全解锁！进入全量复习强化模式`;
     }
 
     function shuffleArray(arr) {
@@ -1451,155 +1944,951 @@
       return copy;
     }
 
-    function toggleStakeModal(show) {
-      const el = document.getElementById('stake-modal');
-      if (show) el.classList.remove('hidden');
-      else el.classList.add('hidden');
+    function switchLobbyMode(mode) {
+      const tabPlan = document.getElementById('lobby-tab-plan');
+      const tabChal = document.getElementById('lobby-tab-challenge');
+      const panelPlan = document.getElementById('lobby-panel-plan');
+      const panelChal = document.getElementById('lobby-panel-challenge');
+
+      if (mode === 'plan') {
+        tabPlan.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-cyan-500/25 text-cyan-200 border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,243,255,0.2)] transition cursor-pointer";
+        tabChal.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-amber-400/50 transition cursor-pointer";
+        panelPlan.classList.remove('hidden');
+        panelChal.classList.add('hidden');
+      } else {
+        tabChal.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-amber-500/25 text-amber-200 border-2 border-amber-400 shadow-[0_0_20px_rgba(255,215,0,0.2)] transition cursor-pointer";
+        tabPlan.className = "py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border-2 border-white/10 hover:border-cyan-400/50 transition cursor-pointer";
+        panelChal.classList.remove('hidden');
+        panelPlan.classList.add('hidden');
+      }
+      sfxSelect(true);
     }
 
-    function selectDifficulty(level) {
-      currentDifficulty = level;
-      toggleStakeModal(false);
-      sfxJackpot();
-      if (gameMode === 'challenge') launchChallengeSession();
-      else launchPlanSession();
-      spawnFloatingText(`已切换: ${DIFFICULTY_CONFIG[level].name}`, "#ffd700", "32%");
+    function renderActiveBookCard() {
+      const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[0];
+      restoreCachedBookFromStorage(book.id);
+      const prog = getBookProgress(book.id);
+      const isCached = downloadedBookIds.has(book.id);
+      const cloudMeta = CLOUD_DECK_FILES[book.id];
+
+      const totalCount = isCached ? book.words.length : (cloudMeta ? cloudMeta.estWords : book.words.length);
+      const learnedCount = prog.learnedWords.size;
+      const pct = totalCount > 0 ? Math.min(100, Math.round((learnedCount / totalCount) * 100)) : 0;
+
+      document.getElementById('active-book-icon').textContent = book.icon;
+      document.getElementById('active-book-name').textContent = book.name;
+      document.getElementById('active-book-tag').textContent = book.tag;
+      document.getElementById('active-book-desc').textContent = book.desc;
+
+      const cacheBadge = document.getElementById('active-book-cache-badge');
+      if (isCached) {
+        cacheBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+        cacheBadge.textContent = "✅ 已离线缓存";
+      } else {
+        cacheBadge.className = "text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40";
+        cacheBadge.textContent = `☁️ 待下载资源包 (${cloudMeta ? cloudMeta.estSize : '200 KB'})`;
+      }
+
+      document.getElementById('active-book-learned').textContent = learnedCount;
+      document.getElementById('active-book-total').textContent = `${totalCount} 词`;
+      document.getElementById('active-book-pct').textContent = `(${pct}%)`;
+      document.getElementById('active-book-bar').style.width = `${pct}%`;
     }
 
-    function getCardVisibility(card) {
-      if (hasJoker('j_xray') || currentDifficulty === 'easy') {
-        return { showPos: true, showSyllables: true, isBlindCard: false };
+    function renderLobbyDeckGrid() {
+      const grid = document.getElementById('deck-grid');
+      if (!grid) return;
+      grid.innerHTML = VOCAB_BOOKS.map(book => {
+        restoreCachedBookFromStorage(book.id);
+        const isSelected = book.id === selectedBookId;
+        const isCached = downloadedBookIds.has(book.id);
+        const cloudMeta = CLOUD_DECK_FILES[book.id];
+        const sizeLabel = isCached ? `${book.words.length}词 · 已缓存` : `📥 ${cloudMeta ? cloudMeta.estSize : '200KB'}`;
+
+        return `
+          <button onclick="selectLobbyBook('${book.id}')"
+            class="text-left p-2.5 rounded-xl border transition cursor-pointer flex items-center gap-2.5 ${isSelected ? 'bg-cyan-950/80 border-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.25)]' : 'bg-black/60 border-white/10 hover:border-cyan-400/50'}">
+            <span class="text-xl shrink-0">${book.icon}</span>
+            <div class="min-w-0 flex-1">
+              <div class="font-black text-xs text-white truncate">${book.name}</div>
+              <div class="text-[10px] font-mono-num ${isCached ? 'text-emerald-300' : 'text-amber-300'} truncate mt-0.5">${sizeLabel}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updatePlanCalculator() {
+      const slider = document.getElementById('plan-daily-slider');
+      dailyQuota = parseInt(slider.value, 10) || 6;
+      document.getElementById('plan-daily-val').textContent = dailyQuota;
+      saveAllToLocalStorage();
+
+      const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[0];
+      const prog = getBookProgress(book.id);
+      const isCached = downloadedBookIds.has(book.id);
+      const cloudMeta = CLOUD_DECK_FILES[book.id];
+      const totalCount = isCached ? book.words.length : (cloudMeta ? cloudMeta.estWords : book.words.length);
+      const remaining = Math.max(0, totalCount - prog.learnedWords.size);
+      const daysEst = remaining === 0 ? 1 : Math.ceil(remaining / dailyQuota);
+
+      document.getElementById('plan-days-est').textContent = daysEst;
+      document.getElementById('plan-mix-hint').textContent = `今日牌库: ${Math.min(dailyQuota, Math.max(3, remaining))}新词 + 复习/错题`;
+    }
+
+    function openDeckLobby() {
+      restoreCachedBookFromStorage(selectedBookId);
+      const drawer = document.getElementById('inline-book-drawer');
+      if (drawer) drawer.classList.add('hidden');
+      const toggleBtn = document.getElementById('btn-toggle-drawer');
+      if (toggleBtn) toggleBtn.textContent = '📚 更换词书 ▾';
+      renderActiveBookCard();
+      updatePlanCalculator();
+      const closeBtn = document.getElementById('btn-close-lobby');
+      if (state && state.deck) closeBtn.classList.remove('hidden');
+      else closeBtn.classList.add('hidden');
+      document.getElementById('lobby-modal').classList.remove('hidden');
+    }
+
+    function closeDeckLobby() {
+      document.getElementById('lobby-modal').classList.add('hidden');
+    }
+
+    function toggleBookDrawer() {
+      const drawer = document.getElementById('inline-book-drawer');
+      const btn = document.getElementById('btn-toggle-drawer');
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        renderLobbyDeckGrid();
+        document.getElementById('download-progress-box').classList.add('hidden');
+        drawer.classList.remove('hidden');
+        btn.textContent = '📚 收起词书列表 ▴';
+      } else {
+        drawer.classList.add('hidden');
+        btn.textContent = '📚 更换词书 ▾';
       }
-      if (currentDifficulty === 'nightmare') {
-        return { showPos: false, showSyllables: false, isBlindCard: true };
+      sfxSelect(true);
+    }
+
+    async function selectLobbyBook(bookId) {
+      if (isDownloadingDeck) return;
+      selectedBookId = bookId;
+      saveAllToLocalStorage();
+      sfxSelect(true);
+
+      if (!restoreCachedBookFromStorage(bookId)) {
+        await downloadSingleBookResource(bookId, true);
       }
-      if (card.tier <= 2) return { showPos: true, showSyllables: true, isBlindCard: false };
-      if (card.tier <= 4) return { showPos: true, showSyllables: false, isBlindCard: true };
-      return { showPos: false, showSyllables: false, isBlindCard: true };
+
+      const drawer = document.getElementById('inline-book-drawer');
+      if (drawer) drawer.classList.add('hidden');
+      const btn = document.getElementById('btn-toggle-drawer');
+      if (btn) btn.textContent = '📚 更换词书 ▾';
+
+      renderActiveBookCard();
+      updatePlanCalculator();
     }
 
     // Build a daily plan session: New Words + Previous Review Words + Stacked Curse Mistakes
-    function launchPlanSession(reviewOnly = false) {
+    async function launchPlanSession(reviewOnly = false) {
       gameMode = 'plan';
+      if (!restoreCachedBookFromStorage(selectedBookId)) {
+        const drawer = document.getElementById('inline-book-drawer');
+        if (drawer) drawer.classList.remove('hidden');
+        const ok = await downloadSingleBookResource(selectedBookId, true);
+        if (!ok) return;
+        if (drawer) drawer.classList.add('hidden');
+        renderActiveBookCard();
+      }
       closeDeckLobby();
       document.getElementById('end-modal').classList.add('hidden');
 
-      const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[3];
+      const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[0];
       const prog = getBookProgress(book.id);
 
       const unlearned = book.words.filter(w => !prog.learnedWords.has(w.word));
       const learned = book.words.filter(w => prog.learnedWords.has(w.word));
 
-      let sessionWords = [];
-
-      if (reviewOnly || unlearned.length === 0) {
-        // Focus on previously learned & cursed words
-        const pool = learned.length > 0 ? learned : book.words;
-        // Prioritize cursed words first!
-        const sortedByCurse = [...pool].sort((a, b) => {
+      let sessionRawWords = [];
+      if (reviewOnly && learned.length > 0) {
+        const cursedFirst = [...learned].sort((a, b) => {
           const ca = prog.wordStats[a.word]?.curseLevel || 0;
           const cb = prog.wordStats[b.word]?.curseLevel || 0;
           return cb - ca;
         });
-        sessionWords = sortedByCurse.slice(0, Math.max(8, dailyQuota + 4));
+        sessionRawWords = cursedFirst.slice(0, Math.max(8, dailyQuota + 4));
       } else {
-        // Pick today's new words
-        const newBatch = unlearned.slice(0, dailyQuota);
-        newBatch.forEach(w => prog.learnedWords.add(w.word));
-
-        // Pick previous review words & prioritize cursed mistakes!
-        const prevSorted = [...learned].sort((a, b) => {
-          const ca = prog.wordStats[a.word]?.curseLevel || 0;
-          const cb = prog.wordStats[b.word]?.curseLevel || 0;
-          return cb - ca;
-        });
-        const reviewBatch = prevSorted.slice(0, Math.max(3, Math.ceil(dailyQuota * 0.8)));
-
-        sessionWords = [...newBatch, ...reviewBatch];
+        const newBatch = shuffleArray(unlearned).slice(0, dailyQuota);
+        const cursedLearned = learned.filter(w => (prog.wordStats[w.word]?.curseLevel || 0) > 0);
+        const normalLearned = learned.filter(w => !(prog.wordStats[w.word]?.curseLevel || 0));
+        const reviewBatch = [
+          ...shuffleArray(cursedLearned).slice(0, 4),
+          ...shuffleArray(normalLearned).slice(0, 4)
+        ];
+        sessionRawWords = [...newBatch, ...reviewBatch];
+        if (sessionRawWords.length < 6) {
+          const extra = shuffleArray(book.words).filter(w => !sessionRawWords.some(s => s.word === w.word));
+          sessionRawWords.push(...extra.slice(0, 8 - sessionRawWords.length));
+        }
       }
 
-      // Ensure at least 8 cards in deck so hand never runs dry
-      if (sessionWords.length < 8) {
-        const extra = shuffleArray(book.words.filter(w => !sessionWords.some(s => s.word === w.word))).slice(0, 8 - sessionWords.length);
-        extra.forEach(w => prog.learnedWords.add(w.word));
-        sessionWords = [...sessionWords, ...extra];
-      }
-
-      const deckCards = sessionWords.map((w, idx) => {
-        const saved = prog.wordStats[w.word] || { tier: 1, curseLevel: 0 };
+      const cards = sessionRawWords.map((w, idx) => {
+        const savedStat = prog.wordStats[w.word] || { tier: 1, curseLevel: 0 };
         return {
           ...w,
-          uid: `card_${idx}_${Math.random().toString(36).slice(2, 6)}`,
-          tier: saved.tier || 1,
-          curseLevel: saved.curseLevel || 0
+          uid: `${book.id}_${w.word}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          bookId: book.id,
+          tier: savedStat.tier || 1,
+          curseLevel: savedStat.curseLevel || 0,
+          revealedHint: false
         };
       });
 
-      setupSessionState(deckCards, false);
+      initGameState(cards, book.name);
+      sfxJackpot();
+      spawnFloatingText(reviewOnly ? "🔥 错题与往期词汇专项复习开战！" : `⚡ ${book.name} · 今日词场启动！`, "#00f3ff", "28%");
     }
 
-    // Build an Endless Master Challenge session across all books
-    function launchChallengeSession(nextWave = false) {
+    function launchChallengeSession() {
       gameMode = 'challenge';
-      if (!nextWave) challengeWave = 1;
-      else challengeWave++;
-
       closeDeckLobby();
       document.getElementById('end-modal').classList.add('hidden');
 
-      const mixed = shuffleArray(ALL_WORDS_FLAT).slice(0, 20);
-      const deckCards = mixed.map((w, idx) => {
-        const randTier = idx < 6 ? 2 : idx < 13 ? 3 : idx < 17 ? 4 : 5;
-        return {
-          ...w,
-          uid: `chal_${idx}_${Math.random().toString(36).slice(2, 6)}`,
-          tier: randTier,
-          curseLevel: idx === 19 ? 1 : 0
-        };
-      });
+      const mixed = shuffleArray(ALL_WORDS_FLAT).slice(0, 18);
+      const cards = mixed.map((w, idx) => ({
+        ...w,
+        uid: `chal_${w.word}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+        bookId: null,
+        tier: Math.floor(Math.random() * 4) + 1,
+        curseLevel: Math.random() < 0.18 ? 1 : 0,
+        revealedHint: false
+      }));
 
-      setupSessionState(deckCards, nextWave);
+      initGameState(cards, "👑 大佬无尽挑战");
+      sfxJackpot();
+      spawnFloatingText("👑 大佬无尽词汇大乱斗 · 启动！", "#ffd700", "28%");
     }
 
-    function setupSessionState(deckCards, keepBuild) {
-      const stakeCfg = DIFFICULTY_CONFIG[currentDifficulty];
-      const waveMult = gameMode === 'challenge' ? Math.pow(1.6, challengeWave - 1) : 1;
-      const scaledTargets = stakeCfg.targets.map(t => Math.round(t * waveMult));
-
-      const prevJokers = keepBuild && state.jokers ? state.jokers : [];
-      const prevConsumables = keepBuild && state.consumables ? state.consumables : [{ ...CONSUMABLE_CATALOG[0] }];
-      const prevMoney = keepBuild && state.money ? state.money + 6 : 6;
-      const prevUpgrades = keepBuild && state.handUpgrades ? state.handUpgrades : { pair: 0, three: 0, flush: 0, straight: 0, affix: 0, evo: 0 };
+    // =========================================================================
+    // 5. CORE ROGUELIKE STATE & DECK MANAGEMENT
+    // =========================================================================
+    function initGameState(deckCards, bookTitle) {
+      const diff = DIFFICULTY_CONFIG[currentDifficulty];
+      const baseTarget = Math.round(300 * diff.targetMult);
 
       state = {
-        round: 1,
-        targets: scaledTargets,
+        bookTitle,
+        stage: 1,
         score: 0,
+        targetScore: baseTarget,
         handsLeft: 4,
         discardsLeft: 3,
-        money: prevMoney,
+        money: 6,
         deck: shuffleArray(deckCards),
+        drawPile: [],
         hand: [],
         discardPile: [],
-        selectedIds: [],
-        jokers: prevJokers,
-        consumables: prevConsumables,
-        shopStock: [],
+        selectedUids: new Set(),
+        jokers: [],
+        consumables: [],
+        handBonusChips: 0,
+        handBonusMult: 0,
         bossModifier: null,
-        handUpgrades: prevUpgrades,
-        bestHandScore: 0,
-        totalUpgrades: 0
+        stats: {
+          bestHandScore: 0,
+          upgradesCount: 0
+        }
       };
 
-      startRound(1);
+      state.drawPile = shuffleArray([...state.deck]);
+      drawUpToHandLimit();
+      renderAll();
+    }
+
+    function drawUpToHandLimit() {
+      while (state.hand.length < 7) {
+        if (state.drawPile.length === 0) {
+          if (state.discardPile.length === 0) break;
+          state.drawPile = shuffleArray([...state.discardPile]);
+          state.discardPile = [];
+        }
+        const nextCard = state.drawPile.pop();
+        if (nextCard) state.hand.push(nextCard);
+      }
+    }
+
+    function toggleCardSelection(uid) {
+      if (!state) return;
+      if (state.selectedUids.has(uid)) {
+        state.selectedUids.delete(uid);
+        sfxSelect(false);
+      } else {
+        if (state.selectedUids.size >= 5) {
+          sfxError();
+          spawnFloatingText("最多同时选中 5 张词牌！", "#ff0055", "42%");
+          return;
+        }
+        state.selectedUids.add(uid);
+        sfxSelect(true);
+      }
+      renderHand();
+      updateHandPreview();
+      updateActionButtons();
+    }
+
+    function sortHand(mode) {
+      if (!state) return;
+      if (mode === 'tier') {
+        state.hand.sort((a, b) => (b.curseLevel * 10 + b.tier) - (a.curseLevel * 10 + a.tier));
+      } else {
+        state.hand.sort((a, b) => a.word.localeCompare(b.word));
+      }
+      sfxSelect(true);
+      renderHand();
+    }
+
+    // =========================================================================
+    // 6. POKER-WORD HAND EVALUATOR (8 PATTERNS)
+    // =========================================================================
+    function getCommonAffix(words) {
+      if (words.length < 3) return null;
+      const prefixes = ['ab', 'ad', 'con', 'com', 'de', 'dis', 'ex', 'in', 'im', 'pre', 'pro', 're', 'sub', 'un'];
+      for (const p of prefixes) {
+        if (words.every(w => w.toLowerCase().startsWith(p) && w.length > p.length + 2)) {
+          return `前缀 ${p}-`;
+        }
+      }
+      const suffixes = ['ate', 'tion', 'sion', 'ment', 'able', 'ible', 'ous', 'ive', 'al', 'ic', 'ly', 'ness', 'ity'];
+      for (const s of suffixes) {
+        if (words.every(w => w.toLowerCase().endsWith(s) && w.length > s.length + 2)) {
+          return `后缀 -${s}`;
+        }
+      }
+      return null;
+    }
+
+    function isConsecutive(nums) {
+      if (nums.length < 3) return false;
+      const sorted = [...nums].sort((a, b) => a - b);
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i] !== sorted[i - 1] + 1) return false;
+      }
+      return true;
+    }
+
+    function evaluateHandPattern(cards) {
+      if (!cards || cards.length === 0) {
+        return { name: "选择 1~5 张词牌出击", desc: "凑齐首字母、词性、音节、词缀或五阶顺子", baseChips: 0, baseMult: 0 };
+      }
+
+      const words = cards.map(c => c.word);
+      const initials = cards.map(c => c.word[0].toLowerCase());
+      const initialCounts = {};
+      initials.forEach(ch => initialCounts[ch] = (initialCounts[ch] || 0) + 1);
+      const maxSameInitial = Math.max(...Object.values(initialCounts));
+
+      const tiers = cards.map(c => c.tier);
+      const syllables = cards.map(c => c.syllables);
+      const posSet = new Set(cards.map(c => c.pos));
+      const affixMatch = getCommonAffix(words);
+      const hasCurse = cards.some(c => c.curseLevel > 0);
+
+      if (cards.length >= 3 && isConsecutive(tiers)) {
+        return { name: "🔥 五阶进阶顺子", desc: "熟练度等级连续递增！", baseChips: 80, baseMult: 6 };
+      }
+      if (maxSameInitial >= 3) {
+        return { name: "💎 首字母三条", desc: "3 张以上单词首字母相同！", baseChips: 65, baseMult: 5 };
+      }
+      if (affixMatch) {
+        return { name: `🧬 词缀同源 (${affixMatch})`, desc: "共享词根词缀同源爆发！", baseChips: 60, baseMult: 4.5 };
+      }
+      if (cards.length >= 3 && isConsecutive(syllables)) {
+        return { name: "🎵 音节顺子", desc: "音节数量连续递增！", baseChips: 50, baseMult: 4 };
+      }
+      if (cards.length >= 3 && posSet.size === 1) {
+        return { name: `⚡ 词性同花 (${cards[0].pos})`, desc: "3 张以上词性完全一致！", baseChips: 40, baseMult: 3 };
+      }
+      if (hasCurse) {
+        return { name: "💥 破咒重击", desc: "净化黑化错题卡触发高倍反击！", baseChips: 35, baseMult: 2 };
+      }
+      if (maxSameInitial === 2) {
+        return { name: "✨ 首字母对子", desc: "2 张单词首字母相同", baseChips: 25, baseMult: 2 };
+      }
+      return { name: "🃏 单张词牌", desc: "基础单牌出击", baseChips: 10, baseMult: 1 };
+    }
+
+    function calculateProjectedScore(cards) {
+      if (!cards || cards.length === 0) return { chips: 0, mult: 0, pattern: evaluateHandPattern([]) };
+      const pattern = evaluateHandPattern(cards);
+      const diff = DIFFICULTY_CONFIG[currentDifficulty];
+
+      let chips = pattern.baseChips + state.handBonusChips;
+      let mult = (pattern.baseMult + state.handBonusMult) * diff.baseMultScale;
+
+      cards.forEach(c => {
+        const tierInfo = TIER_META[c.tier] || TIER_META[1];
+        chips += tierInfo.chips;
+        mult += tierInfo.mult;
+
+        if (c.curseLevel > 0) {
+          const curseInfo = CURSE_META[c.curseLevel] || CURSE_META[1];
+          mult *= curseInfo.mult;
+        }
+        if (diff.hideRule(c) && currentDifficulty === 'normal') {
+          mult += 2;
+        }
+      });
+
+      // Apply Joker passive modifiers
+      state.jokers.forEach(j => {
+        if (j.id === 'j_vowel') {
+          const vowels = cards.reduce((sum, c) => sum + (c.word.match(/[aeiou]/gi) || []).length, 0);
+          chips += vowels * 6;
+        } else if (j.id === 'j_affix' && (pattern.name.includes('词缀') || pattern.name.includes('词性'))) {
+          mult *= 1.8;
+        } else if (j.id === 'j_curse_hunter' && cards.some(c => c.curseLevel > 0)) {
+          chips += 100;
+          mult += 4;
+        } else if (j.id === 'j_gold_rush') {
+          const highCards = cards.filter(c => c.tier >= 4).length;
+          if (highCards > 0) mult *= Math.pow(1.35, highCards);
+        } else if (j.id === 'j_long_word') {
+          cards.forEach(c => {
+            if (c.word.length > 6) chips += (c.word.length - 6) * 12;
+          });
+        } else if (j.id === 'j_pair_master' && pattern.name.includes('首字母')) {
+          chips += pattern.baseChips;
+        }
+      });
+
+      return {
+        chips: Math.round(chips),
+        mult: Math.round(mult * 10) / 10,
+        pattern
+      };
+    }
+
+    // =========================================================================
+    // 7. QTE COMBAT VERIFICATION SEQUENCE (出牌验证与暴击结算)
+    // =========================================================================
+    let qteSession = null;
+    let qteTimerInterval = null;
+
+    function startPlayHandSequence() {
+      if (!state || state.handsLeft <= 0) return;
+      const selectedCards = state.hand.filter(c => state.selectedUids.has(c.uid));
+      if (selectedCards.length === 0) return;
+
+      // Boss Modifier Check
+      if (state.bossModifier) {
+        if (state.bossModifier.id === 'min_3' && selectedCards.length < 3) {
+          sfxError();
+          spawnFloatingText("BOSS 限制：至少打出 3 张词牌！", "#ff0055", "40%");
+          return;
+        }
+        if (state.bossModifier.id === 'no_lv1' && selectedCards.length === 1 && selectedCards[0].tier === 1) {
+          sfxError();
+          spawnFloatingText("BOSS 限制：禁止单独打出 Lv.1 灰卡！", "#ff0055", "40%");
+          return;
+        }
+      }
+
+      const proj = calculateProjectedScore(selectedCards);
+      // Filter cards that need QTE check (Lv.2+ or cursed, plus 35% spot check on Lv.1)
+      const qteQueue = selectedCards.filter(c => c.tier >= 2 || c.curseLevel > 0 || Math.random() < 0.35);
+
+      qteSession = {
+        selectedCards,
+        queue: qteQueue,
+        currentIndex: 0,
+        runningChips: proj.chips,
+        runningMult: proj.mult,
+        patternName: proj.pattern.name,
+        startTime: 0
+      };
+
+      if (qteQueue.length === 0) {
+        finalizeHandScoring();
+      } else {
+        openNextQteStep();
+      }
+    }
+
+    function openNextQteStep() {
+      if (!qteSession || qteSession.currentIndex >= qteSession.queue.length) {
+        document.getElementById('qte-modal').classList.add('hidden');
+        finalizeHandScoring();
+        return;
+      }
+
+      const card = qteSession.queue[qteSession.currentIndex];
+      const modal = document.getElementById('qte-modal');
+      modal.classList.remove('hidden');
+
+      document.getElementById('qte-step-badge').textContent = `COMBO ${qteSession.currentIndex + 1} / ${qteSession.queue.length}`;
+      document.getElementById('qte-tier-badge').textContent = card.curseLevel > 0
+        ? CURSE_META[card.curseLevel].name
+        : TIER_META[card.tier].label;
+      document.getElementById('qte-live-chips').textContent = qteSession.runningChips;
+      document.getElementById('qte-live-mult').textContent = qteSession.runningMult;
+      document.getElementById('qte-feedback').classList.add('hidden');
+
+      const optionsGrid = document.getElementById('qte-options-grid');
+      const spellingArea = document.getElementById('qte-spelling-area');
+      optionsGrid.innerHTML = '';
+      optionsGrid.classList.remove('hidden');
+      spellingArea.classList.add('hidden');
+
+      if (card.tier === 5) {
+        // Lv.5 Spelling Challenge
+        optionsGrid.classList.add('hidden');
+        spellingArea.classList.remove('hidden');
+        spellingArea.classList.add('flex');
+        document.getElementById('qte-sub-hint').textContent = "终极拼写考验：请根据中文释义输入完整英文单词";
+        document.getElementById('qte-main-prompt').textContent = card.meaning;
+        document.getElementById('qte-phonetic').textContent = `${card.pos} · 首字母提示: ${card.word[0].toUpperCase()} (${card.word.length} 个字母)`;
+        document.getElementById('qte-spelling-hint').textContent = `${card.word[0].toUpperCase()} ${'_ '.repeat(card.word.length - 1)}`;
+        const inputEl = document.getElementById('qte-spelling-input');
+        inputEl.value = '';
+        setTimeout(() => inputEl.focus(), 60);
+      } else if (card.tier === 4) {
+        // Lv.4 Cloze Context (NO Chinese meaning shown to keep it challenging!)
+        document.getElementById('qte-sub-hint').textContent = "语境填空：请结合英文上下文选出最契合的单词";
+        document.getElementById('qte-main-prompt').textContent = card.cloze;
+        document.getElementById('qte-phonetic').textContent = `词性提示: ${card.pos}`;
+        renderWordOptions(card);
+      } else if (card.tier === 3) {
+        // Lv.3 Chinese -> English recall
+        document.getElementById('qte-sub-hint').textContent = "主动回想：请选择与中文释义对应的英文单词";
+        document.getElementById('qte-main-prompt').textContent = card.meaning;
+        document.getElementById('qte-phonetic').textContent = `${card.pos} · ${card.syllables} 音节`;
+        renderWordOptions(card);
+      } else {
+        // Lv.1 / Lv.2 English -> Chinese recognition
+        document.getElementById('qte-sub-hint').textContent = "识义闪电战：请选择正确的中文释义";
+        document.getElementById('qte-main-prompt').textContent = card.word;
+        document.getElementById('qte-phonetic').textContent = `${card.phonetic} · ${card.pos}`;
+
+        const choices = shuffleArray([card.meaning, ...(card.distractors || ["未知释义A", "未知释义B", "未知释义C"]).slice(0, 3)]);
+        choices.forEach(choiceText => {
+          const btn = document.createElement('button');
+          btn.className = "p-3.5 rounded-xl bg-slate-900 hover:bg-cyan-950 border border-cyan-500/40 hover:border-cyan-300 text-left text-sm font-black text-white transition cursor-pointer";
+          btn.textContent = choiceText;
+          btn.onclick = () => handleQteAnswer(choiceText === card.meaning, card);
+          optionsGrid.appendChild(btn);
+        });
+      }
+
+      // Start 5.0s timer bar
+      clearInterval(qteTimerInterval);
+      qteSession.startTime = performance.now();
+      const bar = document.getElementById('qte-speed-bar');
+      const timerTxt = document.getElementById('qte-timer-text');
+      bar.style.width = '100%';
+      timerTxt.textContent = '5.0s';
+
+      qteTimerInterval = setInterval(() => {
+        const elapsed = (performance.now() - qteSession.startTime) / 1000;
+        const remain = Math.max(0, 5.0 - elapsed);
+        bar.style.width = `${(remain / 5.0) * 100}%`;
+        timerTxt.textContent = `${remain.toFixed(1)}s`;
+        if (remain <= 0) {
+          clearInterval(qteTimerInterval);
+          handleQteAnswer(false, card);
+        }
+      }, 60);
+    }
+
+    function renderWordOptions(card) {
+      const optionsGrid = document.getElementById('qte-options-grid');
+      const pool = ALL_WORDS_FLAT.filter(w => w.word.toLowerCase() !== card.word.toLowerCase() && w.pos === card.pos);
+      const fallbackPool = ALL_WORDS_FLAT.filter(w => w.word.toLowerCase() !== card.word.toLowerCase());
+      const source = pool.length >= 3 ? pool : fallbackPool;
+      const distractors = shuffleArray(source).slice(0, 3).map(w => w.word);
+      const choices = shuffleArray([card.word, ...distractors]);
+
+      choices.forEach(wordOpt => {
+        const btn = document.createElement('button');
+        btn.className = "p-3.5 rounded-xl bg-slate-900 hover:bg-fuchsia-950 border border-fuchsia-500/40 hover:border-fuchsia-300 text-center font-mono-num text-base font-black text-white transition cursor-pointer";
+        btn.textContent = wordOpt;
+        btn.onclick = () => handleQteAnswer(wordOpt.toLowerCase() === card.word.toLowerCase(), card);
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function submitSpellingAnswer() {
+      if (!qteSession) return;
+      const card = qteSession.queue[qteSession.currentIndex];
+      const val = document.getElementById('qte-spelling-input').value.trim();
+      if (!val) return;
+      handleQteAnswer(val.toLowerCase() === card.word.toLowerCase(), card);
+    }
+
+    function handleQteAnswer(isCorrect, card) {
+      clearInterval(qteTimerInterval);
+      const elapsed = (performance.now() - qteSession.startTime) / 1000;
+      const fb = document.getElementById('qte-feedback');
+      fb.classList.remove('hidden');
+
+      if (isCorrect) {
+        const isSwift = elapsed <= 2.5;
+        const hasSpeedster = state.jokers.some(j => j.id === 'j_speedster');
+        const swiftBonus = isSwift ? (hasSpeedster ? 3 : 1) : 0;
+        qteSession.runningMult = Math.round((qteSession.runningMult + swiftBonus) * 10) / 10;
+
+        // Upgrade card tier & reduce curse stack
+        if (card.curseLevel > 0) {
+          card.curseLevel = Math.max(0, card.curseLevel - 1);
+        } else if (card.tier < 5) {
+          card.tier += 1;
+          state.stats.upgradesCount += 1;
+        }
+
+        // Sync persistent book progress
+        if (card.bookId) {
+          const prog = getBookProgress(card.bookId);
+          prog.learnedWords.add(card.word);
+          prog.wordStats[card.word] = { tier: card.tier, curseLevel: card.curseLevel };
+          saveAllToLocalStorage();
+        }
+
+        sfxCrit();
+        fb.className = "mt-3 p-3 rounded-xl text-xs font-black text-center bg-emerald-950/90 border border-emerald-400 text-emerald-200";
+        fb.textContent = isSwift
+          ? `⚡ SWIFT CRIT! (${elapsed.toFixed(1)}s 瞬杀 · 倍率 +${swiftBonus}) → ${card.word}: ${card.meaning}`
+          : `✅ 命中！${card.word} (${card.meaning}) 已升阶至 ${TIER_META[card.tier].label}`;
+      } else {
+        // Escalate Curse Stack (1 -> 2 -> 3)
+        card.curseLevel = Math.min(3, (card.curseLevel || 0) + 1);
+        qteSession.runningMult = Math.max(1, Math.round(qteSession.runningMult * 0.5 * 10) / 10);
+
+        if (card.bookId) {
+          const prog = getBookProgress(card.bookId);
+          prog.wordStats[card.word] = { tier: card.tier, curseLevel: card.curseLevel };
+          saveAllToLocalStorage();
+        }
+
+        sfxError();
+        fb.className = "mt-3 p-3 rounded-xl text-xs font-black text-center bg-rose-950/90 border border-rose-500 text-rose-200";
+        fb.textContent = `💥 记忆偏差！已黑化为【${CURSE_META[card.curseLevel].name}】！正确释义：${card.word} = ${card.meaning}（${card.mnemonic}）`;
+      }
+
+      document.getElementById('qte-live-mult').textContent = qteSession.runningMult;
+
+      setTimeout(() => {
+        qteSession.currentIndex += 1;
+        openNextQteStep();
+      }, isCorrect ? 650 : 1450);
+    }
+
+    function finalizeHandScoring() {
+      const { selectedCards, runningChips, runningMult, patternName } = qteSession;
+      qteSession = null;
+
+      // Also mark non-QTE Lv.1 cards as learned
+      selectedCards.forEach(c => {
+        if (c.bookId) {
+          const prog = getBookProgress(c.bookId);
+          prog.learnedWords.add(c.word);
+          prog.wordStats[c.word] = { tier: c.tier, curseLevel: c.curseLevel };
+        }
+      });
+      saveAllToLocalStorage();
+
+      const handTotal = Math.round(runningChips * runningMult);
+      state.score += handTotal;
+      state.handsLeft -= 1;
+      if (handTotal > state.stats.bestHandScore) state.stats.bestHandScore = handTotal;
+
+      // Move played cards to discard pile & draw new cards
+      state.hand = state.hand.filter(c => !state.selectedUids.has(c.uid));
+      state.discardPile.push(...selectedCards);
+      state.selectedUids.clear();
+
+      // Apply curse penalty if cursed cards were left unplayed in hand
+      let cursePenaltyTotal = 0;
+      state.hand.forEach(c => {
+        if (c.curseLevel > 0) cursePenaltyTotal += CURSE_META[c.curseLevel].penalty;
+      });
+      if (cursePenaltyTotal > 0) {
+        state.score = Math.max(0, state.score - cursePenaltyTotal);
+      }
+
+      drawUpToHandLimit();
+      renderAll();
+
+      // Visual & Audio Juice
+      if (handTotal >= 800) {
+        sfxJackpot();
+        triggerScreenShake();
+        spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.42, '#ffd700', 55);
+        spawnFloatingText(`🔥 MEGA CRIT! ${patternName} +${handTotal} 分！`, '#ffd700', '32%');
+      } else {
+        sfxCrit();
+        spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.45, '#00f3ff', 30);
+        spawnFloatingText(`${patternName} · +${handTotal} 分！`, '#00f3ff', '34%');
+      }
+
+      if (cursePenaltyTotal > 0) {
+        setTimeout(() => {
+          spawnFloatingText(`🩸 手牌残留诅咒反噬 -${cursePenaltyTotal} 分！`, '#ff0055', '44%');
+        }, 400);
+      }
+
+      checkRoundOutcome();
+    }
+
+    function discardSelectedCards() {
+      if (!state || state.discardsLeft <= 0) return;
+      const selectedCards = state.hand.filter(c => state.selectedUids.has(c.uid));
+      if (selectedCards.length === 0) return;
+
+      if (state.bossModifier && state.bossModifier.id === 'tax_discard') {
+        if (state.money < 1) {
+          sfxError();
+          spawnFloatingText("BOSS 限制：霓虹币不足 $1，无法弃牌！", "#ff0055", "40%");
+          return;
+        }
+        state.money -= 1;
+      }
+
+      state.discardsLeft -= 1;
+      state.hand = state.hand.filter(c => !state.selectedUids.has(c.uid));
+      state.discardPile.push(...selectedCards);
+      state.selectedUids.clear();
+
+      drawUpToHandLimit();
+      sfxSelect(false);
+      renderAll();
+    }
+
+    function peekSelectedUnknown() {
+      if (!state || state.selectedUids.size !== 1) return;
+      const uid = Array.from(state.selectedUids)[0];
+      const card = state.hand.find(c => c.uid === uid);
+      if (!card || card.tier !== 1) return;
+
+      document.getElementById('peek-word').textContent = card.word;
+      document.getElementById('peek-phonetic').textContent = `${card.phonetic} · ${card.pos}`;
+      document.getElementById('peek-meaning').textContent = card.meaning;
+      document.getElementById('peek-mnemonic').textContent = card.mnemonic;
+      document.getElementById('peek-example').textContent = card.cloze.replace('_____', card.word);
+
+      // Safely shuffle card back into draw pile and draw a replacement
+      state.hand = state.hand.filter(c => c.uid !== uid);
+      state.selectedUids.clear();
+      state.drawPile.unshift(card);
+      state.drawPile = shuffleArray(state.drawPile);
+      drawUpToHandLimit();
+      renderAll();
+
+      sfxCoin();
+      document.getElementById('peek-modal').classList.remove('hidden');
+    }
+
+    function closePeekModal() {
+      document.getElementById('peek-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. STAGE PROGRESSION, CYBER SHOP & VICTORY / DEFEAT FLOW
+    // =========================================================================
+    function checkRoundOutcome() {
+      if (state.score >= state.targetScore) {
+        setTimeout(() => {
+          if (gameMode === 'plan' && state.stage >= 3) {
+            showEndModal(true);
+          } else {
+            openShopModal();
+          }
+        }, 700);
+      } else if (state.handsLeft <= 0) {
+        setTimeout(() => showEndModal(false), 700);
+      }
+    }
+
+    function openShopModal() {
+      const stageReward = 4 + state.handsLeft;
+      state.money += stageReward;
+      document.getElementById('shop-reward-summary').textContent = `STAGE ${state.stage} 攻克成功！获得过关赏金 +$${stageReward}（含剩余出牌奖励）`;
+      document.getElementById('shop-money').textContent = `$${state.money}`;
+      renderShopShelf();
+      sfxJackpot();
+      document.getElementById('shop-modal').classList.remove('hidden');
+    }
+
+    function renderShopShelf() {
+      const shelf = document.getElementById('shop-items-grid');
+      const availableJokers = JOKER_CATALOG.filter(j => !state.jokers.some(owned => owned.id === j.id));
+      const picks = [
+        ...shuffleArray(availableJokers).slice(0, 2).map(j => ({ ...j, itemType: 'joker' })),
+        ...shuffleArray(CONSUMABLE_CATALOG).slice(0, 1).map(c => ({ ...c, itemType: 'consumable' }))
+      ];
+
+      shelf.innerHTML = picks.map((item, idx) => {
+        const canAfford = state.money >= item.cost;
+        const slotFull = item.itemType === 'joker' ? state.jokers.length >= 4 : state.consumables.length >= 2;
+        const disabled = !canAfford || slotFull;
+        const tag = item.itemType === 'joker' ? '🃏 小丑牌模组' : '⚡ 骇客文具';
+
+        return `
+          <div class="p-4 rounded-2xl bg-black/75 border ${item.itemType === 'joker' ? 'border-amber-500/50' : 'border-purple-500/50'} flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex justify-between items-center text-[10px] font-black mb-1">
+                <span class="${item.itemType === 'joker' ? 'text-amber-300' : 'text-purple-300'}">${tag}</span>
+                <span class="font-mono-num text-amber-300 text-sm">$${item.cost}</span>
+              </div>
+              <div class="text-2xl my-1">${item.icon}</div>
+              <div class="font-black text-sm text-white">${item.name}</div>
+              <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">${item.desc}</p>
+            </div>
+            <button onclick='buyShopItem(${JSON.stringify(item)}, this)' ${disabled ? 'disabled' : ''}
+              class="w-full py-2 rounded-xl font-arcade font-black text-xs bg-amber-400 hover:bg-amber-300 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition cursor-pointer disabled:cursor-not-allowed">
+              ${slotFull ? '槽位已满' : (canAfford ? `购买 ($${item.cost})` : '霓虹币不足')}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('btn-buy-upgrade').disabled = state.money < 4;
+      document.getElementById('btn-reroll').disabled = state.money < 2;
+    }
+
+    function buyShopItem(item, btnEl) {
+      if (state.money < item.cost) return;
+      if (item.itemType === 'joker' && state.jokers.length < 4) {
+        state.money -= item.cost;
+        state.jokers.push(item);
+      } else if (item.itemType === 'consumable' && state.consumables.length < 2) {
+        state.money -= item.cost;
+        state.consumables.push(item);
+      } else {
+        return;
+      }
+      sfxCoin();
+      btnEl.disabled = true;
+      btnEl.textContent = '✅ 已装备';
+      document.getElementById('shop-money').textContent = `$${state.money}`;
+      renderAll();
+    }
+
+    function buyHandUpgrade() {
+      if (state.money < 4) return;
+      state.money -= 4;
+      state.handBonusChips += 20;
+      state.handBonusMult += 1;
+      sfxCoin();
+      document.getElementById('shop-money').textContent = `$${state.money}`;
+      renderShopShelf();
+      renderAll();
+      spawnFloatingText("⬆️ 全牌型基础 +20 筹码, +1 倍率！", "#00f3ff", "25%");
+    }
+
+    function rerollShop() {
+      if (state.money < 2) return;
+      state.money -= 2;
+      sfxSelect(true);
+      document.getElementById('shop-money').textContent = `$${state.money}`;
+      renderShopShelf();
+      renderAll();
+    }
+
+    function useConsumable(index) {
+      const item = state.consumables[index];
+      if (!item) return;
+
+      if (item.id === 'c_hint') {
+        state.hand.forEach(c => c.revealedHint = true);
+        spawnFloatingText("🔍 全息透视已激活！", "#00f3ff", "35%");
+      } else if (item.id === 'c_upgrade') {
+        const candidates = shuffleArray(state.hand.filter(c => c.tier < 5)).slice(0, 2);
+        candidates.forEach(c => {
+          c.tier += 1;
+          state.stats.upgradesCount += 1;
+        });
+        spawnFloatingText(`🧪 ${candidates.length} 张手牌升阶！`, "#00ff66", "35%");
+      } else if (item.id === 'c_purify') {
+        let purified = 0;
+        state.hand.forEach(c => {
+          if (c.curseLevel > 0) {
+            c.curseLevel = 0;
+            purified += 1;
+          }
+        });
+        state.score += purified * 80;
+        spawnFloatingText(`📜 净化 ${purified} 张诅咒卡 (+${purified * 80}分)！`, "#ffd700", "35%");
+      } else if (item.id === 'c_extra_hand') {
+        state.handsLeft += 1;
+        state.discardsLeft += 1;
+        spawnFloatingText("⏳ 出牌与弃牌次数各 +1！", "#b829ff", "35%");
+      }
+
+      state.consumables.splice(index, 1);
+      sfxCrit();
+      renderAll();
+      checkRoundOutcome();
+    }
+
+    function proceedToNextRound() {
+      document.getElementById('shop-modal').classList.add('hidden');
+      state.stage += 1;
+      state.score = 0;
+      const diff = DIFFICULTY_CONFIG[currentDifficulty];
+      state.targetScore = Math.round(300 * Math.pow(1.85, state.stage - 1) * diff.targetMult);
+      state.handsLeft = 4;
+      state.discardsLeft = 3;
+      state.bossModifier = (state.stage % 3 === 0)
+        ? BOSS_MODIFIERS[Math.floor(Math.random() * BOSS_MODIFIERS.length)]
+        : null;
+
+      state.drawPile = shuffleArray([...state.deck]);
+      state.hand = [];
+      state.discardPile = [];
+      state.selectedUids.clear();
+      drawUpToHandLimit();
+      renderAll();
+    }
+
+    function showEndModal(isVictory) {
+      const modal = document.getElementById('end-modal');
+      modal.classList.remove('hidden');
+
+      document.getElementById('end-icon').textContent = isVictory ? '🏆' : '💀';
+      document.getElementById('end-title').textContent = isVictory
+        ? 'JACKPOT · 今日计划达成！'
+        : `STAGE ${state.stage} · 算力未达标`;
+      document.getElementById('end-subtitle').textContent = isVictory
+        ? '恭喜完成今日词场挑战！你可以继续加练一组新词推进词书进度，或专攻往期错词复习。'
+        : `目标分数 ${state.targetScore} 分，当前得分 ${state.score} 分。调整牌型组合再试一次吧！`;
+
+      const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[0];
+      const prog = getBookProgress(book.id);
+      const total = book.words.length;
+      const learned = prog.learnedWords.size;
+      const pct = total > 0 ? Math.min(100, Math.round((learned / total) * 100)) : 0;
+
+      document.getElementById('end-book-name').textContent = `${book.icon} ${book.name} · 总进度`;
+      document.getElementById('end-book-stat').textContent = `${learned} / ${total} 词 (${pct}%)`;
+      document.getElementById('end-book-bar').style.width = `${pct}%`;
+
+      const cursedCount = state.deck.filter(c => c.curseLevel > 0).length;
+      document.getElementById('end-best-hand').textContent = state.stats.bestHandScore;
+      document.getElementById('end-upgrades').textContent = `${state.stats.upgradesCount} 次`;
+      document.getElementById('end-gold-cards').textContent = `${cursedCount} 词`;
+
+      if (isVictory) {
+        sfxJackpot();
+        document.getElementById('end-actions-victory').classList.remove('hidden');
+        document.getElementById('end-actions-defeat').classList.add('hidden');
+      } else {
+        sfxError();
+        document.getElementById('end-actions-victory').classList.add('hidden');
+        document.getElementById('end-actions-defeat').classList.remove('hidden');
+      }
     }
 
     function continueLearningNewWords() {
-      if (gameMode === 'challenge') {
-        launchChallengeSession(true);
-      } else {
-        launchPlanSession(false);
-      }
+      launchPlanSession(false);
     }
 
     function startReviewOnlySession() {
@@ -1607,1071 +2896,30 @@
     }
 
     function retryCurrentSession() {
-      if (gameMode === 'challenge') launchChallengeSession(false);
-      else launchPlanSession(false);
-    }
-
-    function startRound(roundNum) {
-      state.round = roundNum;
-      state.score = 0;
-      state.handsLeft = 4;
-      state.discardsLeft = 3;
-      state.selectedIds = [];
-
-      // Recycle all cards back into deck
-      state.deck = shuffleArray([...state.deck, ...state.hand, ...state.discardPile]);
-      state.hand = [];
-      state.discardPile = [];
-
-      const bossBadge = document.getElementById('hud-boss-rule');
-      if (roundNum === 3) {
-        state.bossModifier = BOSS_MODIFIERS[Math.floor(Math.random() * BOSS_MODIFIERS.length)];
-        bossBadge.textContent = state.bossModifier.name;
-        bossBadge.classList.remove('hidden');
-      } else {
-        state.bossModifier = null;
-        bossBadge.classList.add('hidden');
-      }
-
-      drawUpToHandLimit();
-      renderAll();
-    }
-
-    function drawUpToHandLimit() {
-      while (state.hand.length < 7) {
-        if (state.deck.length === 0) {
-          if (state.discardPile.length === 0) break;
-          state.deck = shuffleArray(state.discardPile);
-          state.discardPile = [];
-        }
-        state.hand.push(state.deck.pop());
-      }
-    }
-
-    // =========================================================================
-    // 5. POKER-STYLE ENGLISH WORD PATTERN EVALUATOR
-    // =========================================================================
-    function evaluateSelectedCards(cards) {
-      if (!cards || cards.length === 0) {
-        return {
-          type: 'none',
-          name: '选择 1~5 张词牌出击',
-          desc: '凑齐首字母、词性、音节、词缀或五阶顺子',
-          baseChips: 0,
-          baseMult: 0
-        };
-      }
-
-      const n = cards.length;
-      const stakeMultFactor = DIFFICULTY_CONFIG[currentDifficulty].multFactor;
-      const xrayBonus = hasJoker('j_xray') ? 25 : 0;
-
-      const hasBlindCard = cards.some(c => getCardVisibility(c).isBlindCard);
-      const insightMultBonus = (currentDifficulty === 'normal' && hasBlindCard && n >= 2) ? 2 : 0;
-
-      // 1. Evolution Straight
-      const sortedTiers = [...new Set(cards.map(c => c.tier))].sort((a, b) => a - b);
-      let isEvoStraight = false;
-      if (n >= 3 && sortedTiers.length === n) {
-        isEvoStraight = sortedTiers.every((t, i) => i === 0 || t === sortedTiers[i - 1] + 1);
-      }
-
-      // 2. Initial Letter Counts
-      const initialCounts = {};
-      cards.forEach(c => {
-        const ch = c.word[0].toLowerCase();
-        initialCounts[ch] = (initialCounts[ch] || 0) + 1;
-      });
-      const maxInitial = Math.max(...Object.values(initialCounts));
-
-      // 3. Shared Prefix or Suffix
-      let hasAffixFlush = false;
-      if (n >= 3) {
-        const prefixes = {};
-        const suffixes = {};
-        cards.forEach(c => {
-          const w = c.word.toLowerCase();
-          if (w.length >= 4) {
-            const p = w.slice(0, 2);
-            const s = w.slice(-3);
-            prefixes[p] = (prefixes[p] || 0) + 1;
-            suffixes[s] = (suffixes[s] || 0) + 1;
-          }
-        });
-        if (Math.max(0, ...Object.values(prefixes)) >= 3 || Math.max(0, ...Object.values(suffixes)) >= 3) {
-          hasAffixFlush = true;
-        }
-      }
-
-      // 4. Syllable Straight
-      const sortedSyllables = [...new Set(cards.map(c => c.syllables))].sort((a, b) => a - b);
-      let isSyllableStraight = false;
-      if (n >= 3 && sortedSyllables.length === n) {
-        isSyllableStraight = sortedSyllables.every((s, i) => i === 0 || s === sortedSyllables[i - 1] + 1);
-      }
-
-      // 5. Part-of-Speech Flush
-      const posCounts = {};
-      cards.forEach(c => {
-        posCounts[c.pos] = (posCounts[c.pos] || 0) + 1;
-      });
-      const maxPos = Math.max(...Object.values(posCounts));
-
-      // 6. Escalating Curse Breaker (1层 -> 3层)
-      const maxCurse = Math.max(0, ...cards.map(c => c.curseLevel || 0));
-
-      let result = null;
-      if (isEvoStraight) {
-        const up = state.handUpgrades.evo || 0;
-        result = { type: 'evo', name: '🔥 五阶进阶顺子', desc: '熟练度阶梯连续递增，多巴胺爆发！', baseChips: 80 + up * 20, baseMult: 6 + up * 2 };
-      } else if (maxInitial >= 3) {
-        const up = state.handUpgrades.three || 0;
-        result = { type: 'three', name: '💎 首字母三条', desc: '至少 3 张相同首字母词牌共振！', baseChips: 65 + up * 15, baseMult: 5 + up * 2 };
-      } else if (hasAffixFlush) {
-        const up = state.handUpgrades.affix || 0;
-        result = { type: 'affix', name: '🧬 词缀同源', desc: '共享相同词根或词缀！', baseChips: 60 + up * 15, baseMult: 4.5 + up * 1.5 };
-      } else if (isSyllableStraight) {
-        const up = state.handUpgrades.straight || 0;
-        result = { type: 'straight', name: '🎵 音节顺子', desc: '音节节奏阶梯递进！', baseChips: 50 + up * 15, baseMult: 4 + up * 1.5 };
-      } else if (maxPos >= 3) {
-        const up = state.handUpgrades.flush || 0;
-        result = { type: 'flush', name: '⚡ 词性同花', desc: '3 张及以上相同词性联动！', baseChips: 40 + up * 12, baseMult: 3 + up };
-      } else if (maxCurse > 0) {
-        const cMeta = CURSE_META[maxCurse];
-        result = { type: 'curse', name: `💥 破咒重击 (${cMeta.short})`, desc: `答对即可释放 ${cMeta.name} 核弹倍率！`, baseChips: 35 + cMeta.bonusChips, baseMult: cMeta.mult };
-      } else if (maxInitial >= 2) {
-        const up = state.handUpgrades.pair || 0;
-        result = { type: 'pair', name: '✨ 首字母对子', desc: '2 张相同首字母词牌联动', baseChips: 25 + up * 10, baseMult: 2 + up };
-      } else {
-        result = { type: 'high', name: '🃏 单张词牌', desc: '基础出击，答对即可升阶词汇等级', baseChips: 10, baseMult: 1 };
-      }
-
-      result.baseChips += xrayBonus;
-      result.baseMult = Number(((result.baseMult + insightMultBonus) * stakeMultFactor).toFixed(1));
-      if (insightMultBonus > 0 && result.type !== 'high') {
-        result.desc += ' · 🧠暗牌洞察 +2倍率';
-      }
-      return result;
-    }
-
-    // =========================================================================
-    // 6. UI RENDERING & 3D CARD TILT
-    // =========================================================================
-    function renderAll() {
-      const bookBtn = document.getElementById('hud-book-badge');
-      const progressSpan = document.getElementById('hud-book-progress');
-
-      if (gameMode === 'challenge') {
-        bookBtn.textContent = `👑 无尽挑战 · WAVE ${challengeWave} ▾`;
-        bookBtn.className = "px-2.5 py-0.5 text-xs font-black rounded-md bg-amber-500/25 text-amber-300 border border-amber-400 hover:brightness-125 transition cursor-pointer";
-        progressSpan.innerHTML = `模式: <b class="text-amber-300">全词库混合大乱斗 (第 ${challengeWave} 轮)</b>`;
-      } else {
-        const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[3];
-        const prog = getBookProgress(book.id);
-        const total = book.words.length;
-        const learned = prog.learnedWords.size;
-        const rem = Math.max(0, total - learned);
-        bookBtn.textContent = `${book.icon} ${book.name} ▾`;
-        bookBtn.className = "px-2.5 py-0.5 text-xs font-black rounded-md bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/60 hover:brightness-125 transition cursor-pointer";
-        progressSpan.innerHTML = `词书进度: <b class="text-emerald-300 font-mono-num">${learned}/${total}</b> (剩余 ${rem} 词)`;
-      }
-
-      const stakeCfg = DIFFICULTY_CONFIG[currentDifficulty];
-      const stakeBtn = document.getElementById('hud-stake-badge');
-      stakeBtn.textContent = stakeCfg.badge;
-      stakeBtn.className = stakeCfg.badgeClass;
-
-      const blindNames = ["", "STAGE 1 · 小盲注", "STAGE 2 · 大盲注", "STAGE 3 · 每日 BOSS"];
-      document.getElementById('hud-blind-badge').textContent = blindNames[state.round];
-
-      const allCards = [...state.deck, ...state.hand, ...state.discardPile];
-      document.getElementById('hud-deck-count').textContent = state.deck.length;
-      const curseCount = allCards.filter(c => (c.curseLevel || 0) > 0).length;
-      document.getElementById('hud-curse-count').textContent = curseCount;
-
-      const target = state.targets[state.round - 1];
-      document.getElementById('hud-score').textContent = state.score.toLocaleString();
-      document.getElementById('hud-target').textContent = target.toLocaleString();
-      const pct = Math.min(100, (state.score / target) * 100);
-      document.getElementById('hud-score-bar').style.width = `${pct}%`;
-
-      document.getElementById('hud-hands').textContent = state.handsLeft;
-      document.getElementById('hud-discards').textContent = state.discardsLeft;
-      document.getElementById('hud-money').textContent = `$${state.money}`;
-
-      renderJokers();
-      renderConsumables();
-      renderHand();
-      updatePreviewPanel();
-    }
-
-    function renderJokers() {
-      const container = document.getElementById('joker-slots');
-      document.getElementById('joker-slot-count').textContent = `(${state.jokers.length}/4)`;
-      container.innerHTML = '';
-
-      for (let i = 0; i < 4; i++) {
-        const j = state.jokers[i];
-        if (j) {
-          container.innerHTML += `
-            <div class="no-callout joker-card rounded-2xl p-2.5 flex flex-col justify-between relative">
-              <div class="flex items-center justify-between">
-                <span class="text-xl drop-shadow-[0_0_8px_rgba(245,158,11,0.8)]">${j.icon}</span>
-                <span class="font-arcade text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">JOKER</span>
-              </div>
-              <div class="font-black text-xs text-white mt-1">${j.name}</div>
-              <div class="text-[10px] text-amber-100/80 leading-tight mt-1">${j.desc}</div>
-            </div>
-          `;
-        } else {
-          container.innerHTML += `
-            <div class="border border-dashed border-amber-500/20 bg-black/30 rounded-2xl p-2.5 flex items-center justify-center text-slate-600 font-arcade text-xs">
-              EMPTY SLOT
-            </div>
-          `;
-        }
-      }
-    }
-
-    function renderConsumables() {
-      const container = document.getElementById('consumable-slots');
-      document.getElementById('item-slot-count').textContent = `(${state.consumables.length}/2)`;
-      container.innerHTML = '';
-
-      for (let i = 0; i < 2; i++) {
-        const item = state.consumables[i];
-        if (item) {
-          container.innerHTML += `
-            <button onclick="useConsumable(${i})" class="no-callout text-left bg-purple-950/60 hover:bg-purple-900/80 border border-purple-400/60 rounded-2xl p-2.5 flex flex-col justify-between transition shadow-[0_0_15px_rgba(184,41,255,0.2)] cursor-pointer">
-              <div class="flex items-center justify-between w-full">
-                <span class="text-xl">${item.icon}</span>
-                <span class="font-arcade text-[10px] font-black px-1.5 py-0.5 rounded bg-purple-500/30 text-purple-200">USE</span>
-              </div>
-              <div class="font-black text-xs text-white mt-1">${item.name}</div>
-              <div class="text-[10px] text-purple-200/80 leading-tight mt-0.5">${item.desc}</div>
-            </button>
-          `;
-        } else {
-          container.innerHTML += `
-            <div class="border border-dashed border-purple-500/20 bg-black/30 rounded-2xl p-2.5 flex items-center justify-center text-slate-600 font-arcade text-xs">
-              NO ITEM
-            </div>
-          `;
-        }
-      }
-    }
-
-    function renderHand() {
-      const container = document.getElementById('hand-container');
-      document.getElementById('hand-count').textContent = state.hand.length;
-      container.innerHTML = '';
-
-      state.hand.forEach(card => {
-        const isSelected = state.selectedIds.includes(card.uid);
-        const meta = TIER_META[card.tier];
-        const cLevel = card.curseLevel || 0;
-        const curseInfo = cLevel > 0 ? CURSE_META[cLevel] : null;
-        const cardClass = curseInfo ? curseInfo.css : meta.colorClass;
-
-        let mainDisplay = '';
-        let subDisplay = '';
-        if (card.tier === 1 || card.tier === 2) {
-          mainDisplay = `<div class="text-base sm:text-lg font-black text-white tracking-tight break-all drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">${card.word}</div>`;
-          subDisplay = `<div class="text-[11px] text-slate-400 font-mono-num">${card.phonetic}</div>`;
-        } else if (card.tier === 3) {
-          mainDisplay = `<div class="text-sm sm:text-base font-black text-cyan-200">${card.meaning}</div>`;
-          subDisplay = `<div class="text-[10px] text-cyan-400 font-bold">回想英文拼写</div>`;
-        } else if (card.tier === 4) {
-          const masked = card.cloze.replace(new RegExp(card.word, 'i'), '_____');
-          mainDisplay = `<div class="text-[11px] leading-snug font-bold text-purple-100 line-clamp-3">"${masked}"</div>`;
-          subDisplay = `<div class="text-[10px] text-purple-300 font-bold">语境填空</div>`;
-        } else if (card.tier === 5) {
-          mainDisplay = `<div class="text-sm sm:text-base font-black text-amber-200 drop-shadow-[0_0_8px_rgba(255,215,0,0.6)]">${card.meaning}</div>`;
-          subDisplay = `<div class="text-xs font-mono-num font-black text-amber-400">${card.word[0].toUpperCase()}${' _'.repeat(card.word.length - 1)}</div>`;
-        }
-
-        let displayChips = meta.chips + (curseInfo ? curseInfo.bonusChips : 0);
-        if (state.bossModifier?.id === 'boss_verb' && card.pos === 'v.') {
-          displayChips = Math.floor(displayChips / 2);
-        }
-
-        const vis = getCardVisibility(card);
-        const posBadge = vis.showPos
-          ? `<span class="px-1.5 py-0.5 rounded bg-black/50 text-slate-200 font-bold">${card.pos}</span>`
-          : `<span class="px-1.5 py-0.5 rounded bg-rose-950/80 border border-rose-500/40 text-rose-300 font-bold">?</span>`;
-        const syllableDots = vis.showSyllables
-          ? `<span class="text-amber-400 tracking-tighter">${'◆'.repeat(card.syllables)}</span>`
-          : `<span class="text-slate-500 font-mono-num text-[10px]">◆?</span>`;
-
-        const wrapper = document.createElement('div');
-        wrapper.className = 'card-wrapper';
-        wrapper.innerHTML = `
-          <div onclick="toggleCardSelect('${card.uid}')"
-            onmousemove="handleCardTilt(event, this)"
-            onmouseleave="resetCardTilt(this)"
-            class="no-callout word-card ${cardClass} ${isSelected ? 'selected' : ''} rounded-2xl p-3 flex flex-col justify-between cursor-pointer min-h-[190px]">
-            
-            <div class="flex items-center justify-between gap-1">
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${curseInfo ? curseInfo.badge : meta.badgeBg}">
-                ${curseInfo ? curseInfo.short : meta.label}
-              </span>
-              <span class="font-arcade w-5 h-5 rounded-md bg-black/60 border border-white/20 flex items-center justify-center text-xs font-black text-cyan-300">
-                ${card.word[0].toUpperCase()}
-              </span>
-            </div>
-
-            <div class="my-2 text-center flex-1 flex flex-col justify-center">
-              ${mainDisplay}
-              <div class="mt-1">${subDisplay}</div>
-              ${curseInfo ? `<div class="mt-1 text-[10px] font-mono-num font-black text-amber-300">答对 ×${curseInfo.mult} 倍率!</div>` : ''}
-            </div>
-
-            <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[10px]">
-              <div class="flex items-center gap-1.5">
-                ${posBadge}
-                ${syllableDots}
-              </div>
-              <div class="font-mono-num font-black text-cyan-300">
-                +${displayChips}${meta.mult > 0 ? ` <span class="text-rose-400">+${meta.mult}x</span>` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-        container.appendChild(wrapper);
-      });
-    }
-
-    // 3D Card Tilt Effect on Mouse Move
-    function handleCardTilt(e, el) {
-      if (el.classList.contains('selected')) return;
-      const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const rotateX = ((y - centerY) / centerY) * -12;
-      const rotateY = ((x - centerX) / centerX) * 12;
-      el.style.transform = `translateY(-12px) scale(1.04) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-    }
-
-    function resetCardTilt(el) {
-      if (el.classList.contains('selected')) return;
-      el.style.transform = '';
-    }
-
-    function toggleCardSelect(uid) {
-      const idx = state.selectedIds.indexOf(uid);
-      if (idx > -1) {
-        state.selectedIds.splice(idx, 1);
-        sfxSelect(false);
-      } else {
-        if (state.selectedIds.length >= 5) {
-          spawnFloatingText("MAX 5 CARDS!", "#ff0055", "35%");
-          return;
-        }
-        state.selectedIds.push(uid);
-        sfxSelect(true);
-      }
-      renderHand();
-      updatePreviewPanel(true);
-    }
-
-    function updatePreviewPanel(animate = false) {
-      const selectedCards = state.hand.filter(c => state.selectedIds.includes(c.uid));
-      const evalRes = evaluateSelectedCards(selectedCards);
-
-      document.getElementById('preview-hand-name').textContent = evalRes.name;
-      document.getElementById('preview-hand-desc').textContent = evalRes.desc;
-      document.getElementById('preview-chips').textContent = evalRes.baseChips;
-      document.getElementById('preview-mult').textContent = evalRes.baseMult;
-      document.getElementById('selected-count').textContent = selectedCards.length;
-
-      if (animate && selectedCards.length > 0) {
-        const cBox = document.getElementById('calc-chips-box');
-        const mBox = document.getElementById('calc-mult-box');
-        cBox.classList.remove('num-pop');
-        mBox.classList.remove('num-pop');
-        void cBox.offsetWidth;
-        cBox.classList.add('num-pop');
-        mBox.classList.add('num-pop');
-      }
-
-      document.getElementById('btn-play-hand').disabled = selectedCards.length === 0 || state.handsLeft <= 0;
-      document.getElementById('btn-discard').disabled = selectedCards.length === 0 || state.discardsLeft <= 0;
-
-      const canPeek = selectedCards.length === 1 && selectedCards[0].tier === 1 && (selectedCards[0].curseLevel || 0) === 0;
-      document.getElementById('btn-peek-unknown').disabled = !canPeek;
-    }
-
-    function sortHand(mode) {
-      if (mode === 'tier') state.hand.sort((a, b) => b.tier - a.tier);
-      else state.hand.sort((a, b) => a.word.localeCompare(b.word));
-      sfxSelect(true);
-      renderHand();
-    }
-
-    // =========================================================================
-    // 7. DISCARD, PEEK & CONSUMABLES
-    // =========================================================================
-    function discardSelectedCards() {
-      if (state.discardsLeft <= 0 || state.selectedIds.length === 0) return;
-      state.discardsLeft--;
-
-      const remaining = [];
-      state.hand.forEach(c => {
-        if (state.selectedIds.includes(c.uid)) state.discardPile.push(c);
-        else remaining.push(c);
-      });
-
-      state.hand = remaining;
-      state.selectedIds = [];
-      sfxSelect(false);
-      drawUpToHandLimit();
-      renderAll();
-    }
-
-    function peekSelectedUnknown() {
-      const selectedCards = state.hand.filter(c => state.selectedIds.includes(c.uid));
-      if (selectedCards.length !== 1 || selectedCards[0].tier !== 1) return;
-
-      const card = selectedCards[0];
-      document.getElementById('peek-word').textContent = card.word;
-      document.getElementById('peek-phonetic').textContent = `${card.phonetic} · ${card.pos}`;
-      document.getElementById('peek-meaning').textContent = card.meaning;
-      document.getElementById('peek-mnemonic').textContent = card.mnemonic;
-      document.getElementById('peek-example').textContent = card.cloze.replace('_____', card.word);
-
-      document.getElementById('peek-modal').classList.remove('hidden');
-      sfxSelect(true);
-
-      if (hasJoker('j_honest')) {
-        state.money += 2;
-        sfxCoin();
-        spawnFloatingText("诚实红利 +$2!", "#ffd700", "25%");
-      }
-
-      state.hand = state.hand.filter(c => c.uid !== card.uid);
-      state.selectedIds = [];
-      state.deck.unshift(card);
-      drawUpToHandLimit();
-      renderAll();
-    }
-
-    function closePeekModal() {
-      document.getElementById('peek-modal').classList.add('hidden');
-    }
-
-    function useConsumable(slotIndex) {
-      const item = state.consumables[slotIndex];
-      if (!item) return;
-
-      if (item.id === 'c_marker') {
-        state.money += 5;
-        state.consumables.splice(slotIndex, 1);
-        for (let i = 0; i < 2; i++) {
-          if (state.deck.length > 0) state.hand.push(state.deck.pop());
-        }
-        sfxCoin();
-        spawnNeonBurst(window.innerWidth / 2, window.innerHeight / 2, ['#ffd700', '#00f3ff'], 30);
-        spawnFloatingText("+$5 CREDITS & +2 CARDS!", "#ffd700", "35%");
-        renderAll();
-        return;
-      }
-
-      const selectedCards = state.hand.filter(c => state.selectedIds.includes(c.uid));
-      if (selectedCards.length !== 1) {
-        spawnFloatingText("请先选中 1 张手牌!", "#b829ff", "38%");
-        return;
-      }
-
-      const targetCard = selectedCards[0];
-      if (item.id === 'c_sticky') {
-        targetCard.tier = Math.min(5, targetCard.tier + 2);
-        targetCard.curseLevel = 0;
-        syncCardProgress(targetCard);
-        state.consumables.splice(slotIndex, 1);
-        sfxJackpot();
-        spawnNeonBurst(window.innerWidth / 2, window.innerHeight * 0.65, ['#00ff66', '#ffd700'], 40);
-        spawnFloatingText(`LEVEL UP! → Lv.${targetCard.tier}`, "#00ff66", "35%");
-      } else if (item.id === 'c_eraser') {
-        if ((targetCard.curseLevel || 0) === 0) {
-          spawnFloatingText("非诅咒卡无需净化!", "#ff0055", "38%");
-          return;
-        }
-        targetCard.curseLevel = 0;
-        targetCard.tier = Math.max(3, targetCard.tier);
-        syncCardProgress(targetCard);
-        state.consumables.splice(slotIndex, 1);
-        sfxJackpot();
-        spawnNeonBurst(window.innerWidth / 2, window.innerHeight * 0.65, ['#00f3ff', '#ffffff'], 40);
-        spawnFloatingText("PURIFIED! 诅咒净化!", "#00f3ff", "35%");
-      }
-
-      renderAll();
-    }
-
-    function syncCardProgress(card) {
-      if (gameMode !== 'plan') return;
-      const prog = getBookProgress(selectedBookId);
-      prog.wordStats[card.word] = {
-        tier: card.tier,
-        curseLevel: card.curseLevel || 0
-      };
-    }
-
-    function hasJoker(id) {
-      return state.jokers.some(j => j.id === id);
-    }
-
-    // =========================================================================
-    // 8. FEVER QTE & SLOT ROLLING SCORING ENGINE
-    // =========================================================================
-    let qteSession = null;
-    let qteTimerInterval = null;
-
-    function startPlayHandSequence() {
-      const selectedCards = state.hand.filter(c => state.selectedIds.includes(c.uid));
-      if (selectedCards.length === 0 || state.handsLeft <= 0) return;
-
-      state.handsLeft--;
-      const handEval = evaluateSelectedCards(selectedCards);
-
-      let startChips = handEval.baseChips;
-      let startMult = handEval.baseMult;
-
-      if (hasJoker('j_initial') && (handEval.type === 'pair' || handEval.type === 'three')) {
-        startMult *= 2;
-      }
-      if (hasJoker('j_climb') && handEval.type === 'evo') {
-        startMult += 8;
-      }
-
-      qteSession = {
-        cards: selectedCards,
-        handEval,
-        currentIndex: 0,
-        chips: startChips,
-        mult: startMult,
-        stepStartTime: 0,
-        passedCount: 0,
-        curseCleared: false
-      };
-
-      document.getElementById('qte-modal').classList.remove('hidden');
-      runNextQteStep();
-    }
-
-    function runNextQteStep() {
-      clearInterval(qteTimerInterval);
-      const feedbackEl = document.getElementById('qte-feedback');
-      feedbackEl.classList.add('hidden');
-
-      if (qteSession.currentIndex >= qteSession.cards.length) {
-        finishPlayHandSequence();
-        return;
-      }
-
-      const card = qteSession.cards[qteSession.currentIndex];
-      document.getElementById('qte-step-badge').textContent = `COMBO ${qteSession.currentIndex + 1} / ${qteSession.cards.length}`;
-      document.getElementById('qte-live-chips').textContent = qteSession.chips;
-      document.getElementById('qte-live-mult').textContent = qteSession.mult;
-
-      let effectiveTier = card.tier;
-      let isAudit = false;
-      if (card.tier === 1) {
-        const auditChance = state.bossModifier?.id === 'boss_audit' ? 1.0 : 0.35;
-        if (Math.random() < auditChance) {
-          effectiveTier = 2;
-          isAudit = true;
-        }
-      }
-      qteSession.currentIsAudit = isAudit;
-
-      // Lv.1 Auto-Pass flash
-      if (effectiveTier === 1) {
-        document.getElementById('qte-tier-badge').textContent = "Lv.1 初见直通";
-        document.getElementById('qte-sub-hint').textContent = "初见词汇直接计分";
-        document.getElementById('qte-main-prompt').textContent = `${card.word} · ${card.meaning}`;
-        document.getElementById('qte-phonetic').textContent = `${card.phonetic} · ${card.pos}`;
-        document.getElementById('qte-options-grid').innerHTML = '';
-        document.getElementById('qte-spelling-area').classList.add('hidden');
-        document.getElementById('qte-speed-bar').style.width = '100%';
-        document.getElementById('qte-timer-text').textContent = 'AUTO';
-
-        scoreCardSuccess(card, false, false);
-        spawnNeonBurst(window.innerWidth / 2, window.innerHeight * 0.45, ['#00f3ff', '#00ff66'], 20);
-        setTimeout(() => {
-          qteSession.currentIndex++;
-          runNextQteStep();
-        }, 500);
-        return;
-      }
-
-      const tierLabels = {
-        2: isAudit ? "🚨 突击抽查！验证 Lv.1" : "Lv.2 识义考验 (英选汉)",
-        3: "Lv.3 回想考验 (汉选英)",
-        4: "Lv.4 语境考验 (句子填空)",
-        5: "Lv.5 全息拼写 (终极暴击)"
-      };
-      document.getElementById('qte-tier-badge').textContent = tierLabels[effectiveTier];
-
-      const optionsGrid = document.getElementById('qte-options-grid');
-      const spellingArea = document.getElementById('qte-spelling-area');
-      optionsGrid.innerHTML = '';
-
-      if (effectiveTier === 2) {
-        optionsGrid.classList.remove('hidden');
-        spellingArea.classList.add('hidden');
-        document.getElementById('qte-sub-hint').textContent = isAudit ? "防瞎蒙抽查：请选择正确中文释义" : "请选择正确的中文释义";
-        document.getElementById('qte-main-prompt').textContent = card.word;
-        document.getElementById('qte-phonetic').textContent = `${card.phonetic} · ${card.pos}`;
-
-        const choices = shuffleArray([card.meaning, ...card.distractors]);
-        choices.forEach(opt => {
-          const btn = document.createElement('button');
-          btn.className = "p-3.5 rounded-xl bg-slate-900/90 hover:bg-cyan-500/25 border border-cyan-500/40 hover:border-cyan-300 text-sm font-black text-white transition text-left shadow-[0_0_12px_rgba(0,243,255,0.08)]";
-          btn.textContent = opt;
-          btn.onclick = () => handleQteChoice(opt === card.meaning);
-          optionsGrid.appendChild(btn);
-        });
-      } else if (effectiveTier === 3) {
-        optionsGrid.classList.remove('hidden');
-        spellingArea.classList.add('hidden');
-        document.getElementById('qte-sub-hint').textContent = "根据中文释义，击中对应的英文单词";
-        document.getElementById('qte-main-prompt').textContent = card.meaning;
-        document.getElementById('qte-phonetic').textContent = `词性: ${card.pos} · ${card.syllables} 音节`;
-
-        const otherWords = shuffleArray(ALL_WORDS_FLAT.filter(w => w.word !== card.word)).slice(0, 3).map(w => w.word);
-        const choices = shuffleArray([card.word, ...otherWords]);
-        choices.forEach(opt => {
-          const btn = document.createElement('button');
-          btn.className = "p-3.5 rounded-xl bg-slate-900/90 hover:bg-cyan-500/25 border border-cyan-500/40 hover:border-cyan-300 text-base font-mono-num font-black text-cyan-200 transition text-center";
-          btn.textContent = opt;
-          btn.onclick = () => handleQteChoice(opt === card.word);
-          optionsGrid.appendChild(btn);
-        });
-      } else if (effectiveTier === 4) {
-        optionsGrid.classList.remove('hidden');
-        spellingArea.classList.add('hidden');
-        document.getElementById('qte-sub-hint').textContent = "阅读英文语境，选出最契合句意的单词填入空格";
-        const maskedSentence = card.cloze.replace(new RegExp(card.word, 'i'), '______');
-        document.getElementById('qte-main-prompt').innerHTML = `<span class="text-lg sm:text-xl leading-relaxed text-purple-200">"${maskedSentence}"</span>`;
-        document.getElementById('qte-phonetic').textContent = `词性提示: ${card.pos} · 凭语感盲填`;
-
-        const otherWords = shuffleArray(ALL_WORDS_FLAT.filter(w => w.word !== card.word)).slice(0, 3).map(w => w.word);
-        const choices = shuffleArray([card.word, ...otherWords]);
-        choices.forEach(opt => {
-          const btn = document.createElement('button');
-          btn.className = "p-3.5 rounded-xl bg-slate-900/90 hover:bg-purple-500/30 border border-purple-500/40 hover:border-purple-300 text-base font-mono-num font-black text-purple-200 transition text-center";
-          btn.textContent = opt;
-          btn.onclick = () => handleQteChoice(opt === card.word);
-          optionsGrid.appendChild(btn);
-        });
-      } else if (effectiveTier === 5) {
-        optionsGrid.classList.add('hidden');
-        spellingArea.classList.remove('hidden');
-        spellingArea.classList.add('flex');
-        document.getElementById('qte-sub-hint').textContent = "GOLD FOIL SPELLING · 完整拼写暴击";
-        document.getElementById('qte-main-prompt').textContent = card.meaning;
-        document.getElementById('qte-phonetic').textContent = `${card.phonetic} · ${card.pos}`;
-        document.getElementById('qte-spelling-hint').textContent = `首字母提示: ${card.word[0].toUpperCase()}${' _'.repeat(card.word.length - 1)} (${card.word.length}字母)`;
-
-        const input = document.getElementById('qte-spelling-input');
-        input.value = '';
-        setTimeout(() => input.focus(), 50);
-      }
-
-      qteSession.stepStartTime = performance.now();
-      qteTimerInterval = setInterval(() => {
-        const elapsed = (performance.now() - qteSession.stepStartTime) / 1000;
-        const remaining = Math.max(0, 5.0 - elapsed);
-        const pct = (remaining / 5.0) * 100;
-        document.getElementById('qte-speed-bar').style.width = `${pct}%`;
-        document.getElementById('qte-timer-text').textContent = `${remaining.toFixed(1)}s`;
-      }, 60);
-    }
-
-    document.getElementById('qte-spelling-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') submitSpellingAnswer();
-    });
-
-    function submitSpellingAnswer() {
-      const card = qteSession.cards[qteSession.currentIndex];
-      const val = document.getElementById('qte-spelling-input').value.trim().toLowerCase();
-      if (!val) return;
-      handleQteChoice(val === card.word.toLowerCase());
-    }
-
-    function handleQteChoice(isCorrect) {
-      clearInterval(qteTimerInterval);
-      document.querySelectorAll('#qte-options-grid button').forEach(b => b.disabled = true);
-
-      const card = qteSession.cards[qteSession.currentIndex];
-      const elapsedSec = (performance.now() - qteSession.stepStartTime) / 1000;
-      const isSwift = isCorrect && elapsedSec <= 2.5;
-
-      const feedbackEl = document.getElementById('qte-feedback');
-      feedbackEl.classList.remove('hidden', 'bg-emerald-950', 'text-emerald-300', 'bg-rose-950', 'text-rose-300');
-
-      if (isCorrect) {
-        scoreCardSuccess(card, isSwift, qteSession.currentIsAudit);
-        spawnNeonBurst(window.innerWidth / 2, window.innerHeight * 0.45, ['#00f3ff', '#ffd700', '#00ff66'], isSwift ? 45 : 28);
-
-        let msg = `⚡ HIT! 命中！`;
-        if (isSwift) msg += ` 🔥 SWIFT CRIT (+1 倍率)`;
-        if (qteSession.currentIsAudit) msg += ` 🎓 抽查通过，跳升 Lv.3！`;
-        feedbackEl.textContent = msg;
-        feedbackEl.classList.add('bg-emerald-950/90', 'text-emerald-300', 'border', 'border-emerald-400');
-      } else {
-        sfxError();
-        triggerScreenShake();
-        spawnNeonBurst(window.innerWidth / 2, window.innerHeight * 0.45, ['#ff0055', '#990033'], 30);
-        card.curseLevel = Math.min(3, (card.curseLevel || 0) + 1);
-        card.tier = Math.max(1, card.tier - 1);
-        syncCardProgress(card);
-        const cInfo = CURSE_META[card.curseLevel];
-        feedbackEl.textContent = `💀 MISS! 正确拼写 "${card.word}" (${card.meaning}) → 黑化为【${cInfo.name}】(下次答对 ×${cInfo.mult} 倍率)！`;
-        feedbackEl.classList.add('bg-rose-950/90', 'text-rose-300', 'border', 'border-rose-500');
-      }
-
-      document.getElementById('qte-live-chips').textContent = qteSession.chips;
-      document.getElementById('qte-live-mult').textContent = qteSession.mult;
-
-      setTimeout(() => {
-        qteSession.currentIndex++;
-        runNextQteStep();
-      }, isCorrect ? 600 : 1350);
-    }
-
-    function scoreCardSuccess(card, isSwift, wasAudit) {
-      sfxComboHit(qteSession.passedCount);
-      qteSession.passedCount++;
-
-      const meta = TIER_META[card.tier];
-      const cLevel = card.curseLevel || 0;
-      const curseInfo = cLevel > 0 ? CURSE_META[cLevel] : null;
-
-      let cardChips = meta.chips + (curseInfo ? curseInfo.bonusChips : 0);
-      if (state.bossModifier?.id === 'boss_verb' && card.pos === 'v.') {
-        cardChips = Math.floor(cardChips / 2);
-      }
-
-      qteSession.chips += cardChips;
-      qteSession.mult += meta.mult;
-
-      if (isSwift) {
-        qteSession.mult += 1;
-        if (hasJoker('j_swift')) qteSession.mult += 3;
-      }
-
-      if (hasJoker('j_root') && card.word.length >= 7) qteSession.chips += 30;
-      if (hasJoker('j_spell') && card.tier === 5) qteSession.mult += 5;
-      if (hasJoker('j_vowel')) {
-        const vowels = (card.word.match(/[aeiou]/gi) || []).length;
-        qteSession.chips += vowels * 8;
-      }
-      if (hasJoker('j_verb') && card.pos === 'v.') {
-        qteSession.chips += 25;
-        qteSession.mult += 1;
-      }
-
-      // Escalating Curse Payoff!
-      if (curseInfo) {
-        qteSession.mult = Number((qteSession.mult * curseInfo.mult).toFixed(1));
-        card.curseLevel = Math.max(0, cLevel - 1);
-        qteSession.curseCleared = true;
-      }
-
-      if (wasAudit) {
-        card.tier = 3;
-        qteSession.mult = Math.ceil(qteSession.mult * 1.5);
-        state.totalUpgrades++;
-      } else if (card.tier < 5) {
-        card.tier++;
-        state.totalUpgrades++;
-      }
-
-      syncCardProgress(card);
-    }
-
-    function finishPlayHandSequence() {
-      document.getElementById('qte-modal').classList.add('hidden');
-
-      if (qteSession.curseCleared && hasJoker('j_curse')) {
-        qteSession.mult = Math.round(qteSession.mult * 2.5);
-      }
-      if (hasJoker('j_heavy') && qteSession.cards.length >= 4) {
-        qteSession.mult = Math.round(qteSession.mult * 1.5);
-      }
-
-      const finalHandScore = qteSession.chips * qteSession.mult;
-      if (finalHandScore > state.bestHandScore) {
-        state.bestHandScore = finalHandScore;
-      }
-
-      // Slot-machine rolling score animation!
-      const startScore = state.score;
-      const endScore = state.score + finalHandScore;
-      state.score = endScore;
-
-      sfxJackpot();
-      triggerScreenShake();
-      spawnNeonBurst(window.innerWidth / 2, window.innerHeight * 0.4, ['#00f3ff', '#ff0055', '#ffd700', '#00ff66'], 65);
-      spawnFloatingText(`+${finalHandScore.toLocaleString()} PTS!`, finalHandScore >= 350 ? "#ffd700" : "#00f3ff", "36%");
-
-      // Roll HUD score number rapidly
-      const scoreEl = document.getElementById('hud-score');
-      let ticks = 0;
-      const maxTicks = 14;
-      const rollInterval = setInterval(() => {
-        ticks++;
-        sfxSlotTick();
-        const cur = Math.round(startScore + (finalHandScore * (ticks / maxTicks)));
-        scoreEl.textContent = cur.toLocaleString();
-        if (ticks >= maxTicks) {
-          clearInterval(rollInterval);
-          scoreEl.textContent = endScore.toLocaleString();
-        }
-      }, 30);
-
-      // Discard played cards & draw
-      const playedIds = new Set(qteSession.cards.map(c => c.uid));
-      const remaining = [];
-      state.hand.forEach(c => {
-        if (playedIds.has(c.uid)) state.discardPile.push(c);
-        else remaining.push(c);
-      });
-      state.hand = remaining;
-      state.selectedIds = [];
-
-      // Unplayed Escalating Curse Cards Penalty!
-      const unplayedCurses = state.hand.filter(c => (c.curseLevel || 0) > 0);
-      if (unplayedCurses.length > 0) {
-        const bossMult = state.round === 3 ? 2 : 1;
-        const totalPenalty = unplayedCurses.reduce((sum, c) => sum + CURSE_META[c.curseLevel].penalty * bossMult, 0);
-        state.score = Math.max(0, state.score - totalPenalty);
-        setTimeout(() => {
-          sfxError();
-          spawnFloatingText(`💀 诅咒反噬 -${totalPenalty} 分!`, "#ff0055", "52%");
-        }, 420);
-      }
-
-      drawUpToHandLimit();
-      renderAll();
-
-      const target = state.targets[state.round - 1];
-      if (state.score >= target) {
-        setTimeout(() => handleRoundWin(), 850);
-      } else if (state.handsLeft <= 0) {
-        setTimeout(() => handleGameOver(false), 850);
-      }
-    }
-
-    // =========================================================================
-    // 9. BLACK-MARKET SHOP & VICTORY/DEFEAT
-    // =========================================================================
-    function handleRoundWin() {
-      sfxJackpot();
-      if (state.round >= 3) {
-        handleGameOver(true);
-        return;
-      }
-
-      const baseReward = 4 + state.round;
-      const handsBonus = state.handsLeft;
-      const totalEarned = baseReward + handsBonus;
-      state.money += totalEarned;
-
-      document.getElementById('shop-reward-summary').textContent = `过关赏金 +$${baseReward} · 剩余出牌赏金 +$${handsBonus} (共 +$${totalEarned} 霓虹币)`;
-      generateShopStock();
-      renderShop();
-      document.getElementById('shop-modal').classList.remove('hidden');
-    }
-
-    function generateShopStock() {
-      const ownedJokerIds = new Set(state.jokers.map(j => j.id));
-      const availableJokers = shuffleArray(JOKER_CATALOG.filter(j => !ownedJokerIds.has(j.id))).slice(0, 2);
-      const randomItem = CONSUMABLE_CATALOG[Math.floor(Math.random() * CONSUMABLE_CATALOG.length)];
-
-      state.shopStock = [
-        ...availableJokers.map(j => ({ kind: 'joker', data: { ...j }, sold: false })),
-        { kind: 'consumable', data: { ...randomItem }, sold: false }
-      ];
-    }
-
-    function renderShop() {
-      document.getElementById('shop-money').textContent = `$${state.money}`;
-      const grid = document.getElementById('shop-items-grid');
-      grid.innerHTML = '';
-
-      state.shopStock.forEach((entry, idx) => {
-        const item = entry.data;
-        const isJoker = entry.kind === 'joker';
-        grid.innerHTML += `
-          <div class="bg-black/70 border-2 ${isJoker ? 'border-amber-400/50' : 'border-purple-400/50'} rounded-2xl p-4 flex flex-col justify-between shadow-lg">
-            <div>
-              <div class="flex justify-between items-center mb-2">
-                <span class="text-3xl">${item.icon}</span>
-                <span class="font-arcade text-xs font-black px-2 py-0.5 rounded ${isJoker ? 'bg-amber-500/20 text-amber-300' : 'bg-purple-500/20 text-purple-300'}">
-                  ${isJoker ? 'JOKER' : 'ITEM'}
-                </span>
-              </div>
-              <div class="font-black text-base text-white">${item.name}</div>
-              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${item.desc}</p>
-            </div>
-            <button onclick="buyShopItem(${idx})" ${entry.sold || state.money < item.price ? 'disabled' : ''}
-              class="font-arcade mt-4 w-full py-2.5 rounded-xl font-black text-xs tracking-wider transition ${
-                entry.sold
-                  ? 'bg-slate-900 text-slate-600 cursor-not-allowed'
-                  : state.money >= item.price
-                    ? 'bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 cursor-pointer shadow-[0_0_15px_rgba(255,215,0,0.3)]'
-                    : 'bg-slate-900 text-slate-600 cursor-not-allowed'
-              }">
-              ${entry.sold ? 'SOLD OUT' : `BUY · $${item.price}`}
-            </button>
-          </div>
-        `;
-      });
-
-      document.getElementById('btn-buy-upgrade').disabled = state.money < 4;
-      document.getElementById('btn-reroll').disabled = state.money < 2;
-    }
-
-    function buyShopItem(idx) {
-      const entry = state.shopStock[idx];
-      if (!entry || entry.sold || state.money < entry.data.price) return;
-
-      if (entry.kind === 'joker') {
-        if (state.jokers.length >= 4) {
-          spawnFloatingText("JOKER 槽位已满 (4/4)!", "#ff0055", "30%");
-          return;
-        }
-        state.jokers.push(entry.data);
-      } else {
-        if (state.consumables.length >= 2) {
-          spawnFloatingText("文具槽位已满 (2/2)!", "#ff0055", "30%");
-          return;
-        }
-        state.consumables.push(entry.data);
-      }
-
-      state.money -= entry.data.price;
-      entry.sold = true;
-      sfxCoin();
-      spawnNeonBurst(window.innerWidth / 2, window.innerHeight / 2, ['#ffd700', '#00f3ff'], 30);
-      renderShop();
-      renderAll();
-    }
-
-    function buyHandUpgrade() {
-      if (state.money < 4) return;
-      state.money -= 4;
-      state.handUpgrades.pair += 1;
-      state.handUpgrades.flush += 1;
-      state.handUpgrades.straight += 1;
-      state.handUpgrades.three += 1;
-      state.handUpgrades.evo += 1;
-      state.handUpgrades.affix = (state.handUpgrades.affix || 0) + 1;
-      sfxJackpot();
-      spawnFloatingText("CODEX OVERCLOCKED! 牌型永久升级!", "#00f3ff", "30%");
-      renderShop();
-    }
-
-    function rerollShop() {
-      if (state.money < 2) return;
-      state.money -= 2;
-      sfxSelect(true);
-      generateShopStock();
-      renderShop();
-    }
-
-    function proceedToNextRound() {
-      document.getElementById('shop-modal').classList.add('hidden');
-      startRound(state.round + 1);
-    }
-
-    function handleGameOver(isVictory) {
-      const allCards = [...state.deck, ...state.hand, ...state.discardPile];
-      const remainingCurses = allCards.filter(c => (c.curseLevel || 0) > 0).length;
-
-      const progBox = document.getElementById('end-book-progress-box');
-      if (gameMode === 'challenge') {
-        progBox.classList.add('hidden');
-        document.getElementById('end-icon').textContent = isVictory ? '👑' : '💀';
-        document.getElementById('end-title').textContent = isVictory ? `WAVE ${challengeWave} · 大佬征服！` : `止步 WAVE ${challengeWave}`;
-        document.getElementById('end-subtitle').textContent = isVictory
-          ? '你的词汇储备深不可测！准备好迎接更高倍率目标的下一波了吗？'
-          : `你在第 ${challengeWave} 轮挑战中展现了惊人的词汇实力！`;
-        document.getElementById('btn-continue-new').textContent = `👑 冲击 WAVE ${challengeWave + 1} (更高目标分)`;
-      } else {
-        progBox.classList.remove('hidden');
-        const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[3];
-        const prog = getBookProgress(book.id);
-        const total = book.words.length;
-        const learned = prog.learnedWords.size;
-        const rem = Math.max(0, total - learned);
-        const pct = Math.round((learned / total) * 100);
-
-        document.getElementById('end-book-name').textContent = `${book.icon} ${book.name} · 总进度`;
-        document.getElementById('end-book-stat').textContent = `${learned} / ${total} 词 (剩余 ${rem} 词)`;
-        document.getElementById('end-book-bar').style.width = `${pct}%`;
-
-        document.getElementById('end-icon').textContent = isVictory ? '🏆' : '💀';
-        document.getElementById('end-title').textContent = isVictory ? 'JACKPOT · 今日计划达成！' : 'BUSTED · 挑战失败';
-        document.getElementById('end-subtitle').textContent = isVictory
-          ? (rem > 0 ? `今日目标已完成！还有 ${rem} 个新词等待解锁，要继续加练吗？` : '恭喜你已解锁本词库全部词汇！可以继续复习巩固或切换新词库。')
-          : `你在 STAGE ${state.round} 差一点达成目标分数，再试一次吧！`;
-        document.getElementById('btn-continue-new').textContent = rem > 0
-          ? `⚡ 继续学习下一组新词 (剩余 ${rem} 词)`
-          : `⚡ 开启全词库循环强化`;
-      }
-
-      document.getElementById('end-best-hand').textContent = state.bestHandScore.toLocaleString();
-      document.getElementById('end-upgrades').textContent = `${state.totalUpgrades} 次`;
-      document.getElementById('end-gold-cards').textContent = `${remainingCurses} 词`;
-
-      const vicActions = document.getElementById('end-actions-victory');
-      const defActions = document.getElementById('end-actions-defeat');
-      if (isVictory) {
-        vicActions.classList.remove('hidden');
-        defActions.classList.add('hidden');
-        spawnNeonBurst(window.innerWidth / 2, window.innerHeight * 0.35, ['#ffd700', '#00f3ff', '#ff0055'], 80);
-      } else {
-        vicActions.classList.add('hidden');
-        defActions.classList.remove('hidden');
-      }
-
-      document.getElementById('end-modal').classList.remove('hidden');
-    }
-
-    function restartGame() {
       document.getElementById('end-modal').classList.add('hidden');
-      if (gameMode === 'challenge') launchChallengeSession(false);
+      if (gameMode === 'challenge') launchChallengeSession();
       else launchPlanSession(false);
     }
 
     // =========================================================================
-    // 10. MODALS, CODEX TABS & SCREEN SHAKE
+    // 9. MODALS & HUD / TABLE RENDERING
     // =========================================================================
-    function toggleRulesModal(show) {
-      const el = document.getElementById('rules-modal');
-      if (show) el.classList.remove('hidden');
-      else el.classList.add('hidden');
+    function openCodexModal(tab = 'hands') {
+      switchCodexTab(tab);
+      document.getElementById('rules-modal').classList.remove('hidden');
     }
 
-    function openCodexModal(tab = 'hands') {
-      toggleRulesModal(true);
-      switchCodexTab(tab);
+    function toggleRulesModal(show) {
+      document.getElementById('rules-modal').classList.toggle('hidden', !show);
     }
 
     function switchCodexTab(tab) {
-      const isHands = tab === 'hands';
       const btnHands = document.getElementById('codex-tab-hands');
       const btnCards = document.getElementById('codex-tab-cards');
       const panelHands = document.getElementById('codex-panel-hands');
       const panelCards = document.getElementById('codex-panel-cards');
 
-      if (isHands) {
+      if (tab === 'hands') {
         btnHands.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-cyan-500/25 text-cyan-200 border border-cyan-400 transition";
         btnCards.className = "flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-slate-900 text-slate-400 border border-white/10 transition";
         panelHands.classList.remove('hidden');
@@ -2682,18 +2930,198 @@
         panelCards.classList.remove('hidden');
         panelHands.classList.add('hidden');
       }
+    }
+
+    function toggleStakeModal(show) {
+      document.getElementById('stake-modal').classList.toggle('hidden', !show);
+    }
+
+    function selectDifficulty(diffKey) {
+      currentDifficulty = diffKey;
+      saveAllToLocalStorage();
+      toggleStakeModal(false);
+      document.getElementById('hud-stake-badge').textContent = DIFFICULTY_CONFIG[diffKey].badgeText;
+      if (state) {
+        updateHandPreview();
+        renderHand();
+      }
       sfxSelect(true);
     }
 
-    function triggerScreenShake() {
-      const table = document.getElementById('game-table');
-      table.classList.remove('shake-hard');
-      void table.offsetWidth;
-      table.classList.add('shake-hard');
+    function renderAll() {
+      if (!state) return;
+      renderHud();
+      renderJokersAndItems();
+      renderHand();
+      updateHandPreview();
+      updateActionButtons();
     }
 
+    function renderHud() {
+      document.getElementById('hud-book-badge').textContent = `📚 ${state.bookTitle} ▾`;
+      document.getElementById('hud-stake-badge').textContent = DIFFICULTY_CONFIG[currentDifficulty].badgeText;
+
+      const stageLabel = state.stage % 3 === 0 ? `STAGE ${state.stage} · BOSS 试炼` : `STAGE ${state.stage} · 霓虹盲注`;
+      document.getElementById('hud-blind-badge').textContent = stageLabel;
+
+      const bossEl = document.getElementById('hud-boss-rule');
+      if (state.bossModifier) {
+        bossEl.textContent = state.bossModifier.name;
+        bossEl.classList.remove('hidden');
+      } else {
+        bossEl.classList.add('hidden');
+      }
+
+      const book = VOCAB_BOOKS.find(b => b.id === selectedBookId) || VOCAB_BOOKS[0];
+      const prog = getBookProgress(book.id);
+      const total = book.words.length;
+      const learned = prog.learnedWords.size;
+      document.getElementById('hud-book-progress').innerHTML = `词书进度: <b class="text-emerald-300 font-mono-num">${learned}/${total}</b> (剩余 ${Math.max(0, total - learned)})`;
+
+      document.getElementById('hud-deck-count').textContent = state.drawPile.length + state.hand.length + state.discardPile.length;
+      document.getElementById('hud-curse-count').textContent = state.deck.filter(c => c.curseLevel > 0).length;
+
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-target').textContent = state.targetScore;
+      const pct = Math.min(100, Math.round((state.score / state.targetScore) * 100));
+      document.getElementById('hud-score-bar').style.width = `${pct}%`;
+
+      document.getElementById('hud-hands').textContent = state.handsLeft;
+      document.getElementById('hud-discards').textContent = state.discardsLeft;
+      document.getElementById('hud-money').textContent = `$${state.money}`;
+    }
+
+    function renderJokersAndItems() {
+      document.getElementById('joker-slot-count').textContent = `(${state.jokers.length}/4)`;
+      const jokerContainer = document.getElementById('joker-slots');
+      let jokerHtml = state.jokers.map(j => `
+        <div class="joker-card rounded-2xl p-2.5 flex flex-col justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="text-lg">${j.icon}</span>
+            <span class="font-black text-xs text-amber-300 truncate">${j.name}</span>
+          </div>
+          <p class="text-[10px] text-slate-200 leading-snug mt-1 line-clamp-2">${j.desc}</p>
+        </div>
+      `).join('');
+      for (let i = state.jokers.length; i < 4; i++) {
+        jokerHtml += `<div class="rounded-2xl border border-dashed border-amber-500/20 bg-black/30 flex items-center justify-center text-[11px] text-slate-600 font-arcade">EMPTY JOKER</div>`;
+      }
+      jokerContainer.innerHTML = jokerHtml;
+
+      document.getElementById('item-slot-count').textContent = `(${state.consumables.length}/2)`;
+      const itemContainer = document.getElementById('consumable-slots');
+      let itemHtml = state.consumables.map((c, idx) => `
+        <button onclick="useConsumable(${idx})" class="text-left rounded-2xl p-2.5 bg-purple-950/70 hover:bg-purple-900/90 border border-purple-400/70 flex flex-col justify-between transition cursor-pointer">
+          <div class="flex items-center gap-1.5">
+            <span class="text-lg">${c.icon}</span>
+            <span class="font-black text-xs text-purple-200 truncate">${c.name}</span>
+          </div>
+          <p class="text-[10px] text-slate-300 leading-snug mt-1 line-clamp-2">${c.desc}</p>
+        </button>
+      `).join('');
+      for (let i = state.consumables.length; i < 2; i++) {
+        itemHtml += `<div class="rounded-2xl border border-dashed border-purple-500/20 bg-black/30 flex items-center justify-center text-[11px] text-slate-600 font-arcade">EMPTY ITEM</div>`;
+      }
+      itemContainer.innerHTML = itemHtml;
+    }
+
+    function renderHand() {
+      document.getElementById('hand-count').textContent = state.hand.length;
+      const container = document.getElementById('hand-container');
+      const diff = DIFFICULTY_CONFIG[currentDifficulty];
+
+      container.innerHTML = state.hand.map(card => {
+        const isSelected = state.selectedUids.has(card.uid);
+        const tierInfo = TIER_META[card.tier] || TIER_META[1];
+        const isCursed = card.curseLevel > 0;
+        const curseInfo = isCursed ? CURSE_META[card.curseLevel] : null;
+        const cardStyleClass = isCursed ? curseInfo.css : `tier-${card.tier}`;
+        const hideMeta = diff.hideRule(card) && !card.revealedHint;
+
+        // Card front display changes with Tier (Lv.1-2 English, Lv.3 Meaning, Lv.4 Cloze, Lv.5 Masked)
+        let frontMain = card.word;
+        let frontSub = card.phonetic;
+        if (card.tier === 3) {
+          frontMain = card.meaning;
+          frontSub = `回想拼写 (${card.word[0].toUpperCase()}...)`;
+        } else if (card.tier === 4) {
+          frontMain = card.cloze;
+          frontSub = `语境填词 (${card.word[0].toUpperCase()}...)`;
+        } else if (card.tier === 5) {
+          frontMain = card.meaning;
+          frontSub = `${card.word[0].toUpperCase()}${'_'.repeat(card.word.length - 1)}`;
+        }
+
+        const syllableDots = hideMeta ? '?' : '◆'.repeat(card.syllables);
+        const posLabel = hideMeta ? '?' : card.pos;
+
+        return `
+          <div class="card-wrapper">
+            <div onclick="toggleCardSelection('${card.uid}')"
+              class="word-card no-callout ${cardStyleClass} ${isSelected ? 'selected' : ''} rounded-2xl p-3 h-[196px] flex flex-col justify-between cursor-pointer">
+              
+              <!-- Top Badge Row -->
+              <div class="flex justify-between items-center gap-1">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-md ${isCursed ? curseInfo.badge : 'bg-black/60 ' + tierInfo.textColor}">
+                  ${isCursed ? curseInfo.name : tierInfo.label}
+                </span>
+                <span class="font-mono-num text-[11px] font-black text-cyan-300">
+                  +${tierInfo.chips}
+                </span>
+              </div>
+
+              <!-- Center Prompt -->
+              <div class="my-auto text-center px-1">
+                <div class="${card.tier === 4 ? 'text-xs leading-snug' : 'text-base sm:text-lg'} font-black text-white break-words">
+                  ${frontMain}
+                </div>
+                <div class="text-[11px] font-mono-num text-slate-300 mt-1 truncate">
+                  ${frontSub}
+                </div>
+              </div>
+
+              <!-- Bottom Meta Row (POS & Syllables) -->
+              <div class="flex justify-between items-center pt-2 border-t border-white/10 text-[10px] font-mono-num">
+                <span class="px-1.5 py-0.5 rounded bg-black/50 text-amber-300 font-bold">${posLabel}</span>
+                <span class="text-fuchsia-300 tracking-tighter" title="音节数">${syllableDots}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateHandPreview() {
+      const selectedCards = state.hand.filter(c => state.selectedUids.has(c.uid));
+      const { chips, mult, pattern } = calculateProjectedScore(selectedCards);
+
+      document.getElementById('preview-hand-name').textContent = pattern.name;
+      document.getElementById('preview-hand-desc').textContent = pattern.desc;
+      document.getElementById('preview-chips').textContent = chips;
+      document.getElementById('preview-mult').textContent = mult;
+    }
+
+    function updateActionButtons() {
+      const count = state.selectedUids.size;
+      document.getElementById('selected-count').textContent = count;
+      document.getElementById('btn-play-hand').disabled = count === 0 || state.handsLeft <= 0;
+      document.getElementById('btn-discard').disabled = count === 0 || state.discardsLeft <= 0;
+
+      let canPeek = false;
+      if (count === 1) {
+        const uid = Array.from(state.selectedUids)[0];
+        const card = state.hand.find(c => c.uid === uid);
+        if (card && card.tier === 1) canPeek = true;
+      }
+      document.getElementById('btn-peek-unknown').disabled = !canPeek;
+    }
+
+    // =========================================================================
+    // 10. BOOTSTRAP ON WINDOW LOAD
+    // =========================================================================
     window.onload = function () {
-      animateParticles();
+      loadAllFromLocalStorage();
+      document.getElementById('hud-stake-badge').textContent = DIFFICULTY_CONFIG[currentDifficulty].badgeText;
       openDeckLobby();
     };
   </script>
