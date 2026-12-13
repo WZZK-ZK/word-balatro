@@ -28,12 +28,19 @@ import {
   isTrialDeck,
   saveData
 } from '../engine/state.js';
-import { attachTooltip, hideTooltip } from './tooltip.js';
-import { playCardHoverTick } from '../engine/audio.js';
-import { clearSelectionSynergyArc, setSelectionSynergyArc } from './fx.js';
+import { attachTooltip, hideTooltip, suppressDeskTooltipsFor } from './tooltip.js';
+import { getSfxStatus, playCardHoverTick } from '../engine/audio.js';
+import { clearSelectionSynergyArc, setNemesisAmbientActive, setSelectionSynergyArc } from './fx.js';
 
 export function getTierLabel(tier) {
   return TIER_LABELS[tier] || 'Lv.1 初见';
+}
+
+function renderArtBadge(item, sizeCls, extraCls = '') {
+  if (item && item.art) {
+    return `<img src="${item.art}" alt="${item.name || ''}" loading="lazy" decoding="async" class="${sizeCls} rounded-lg object-cover shadow-sm border border-amber-200/15 shrink-0 ${extraCls}" />`;
+  }
+  return `<span class="leading-none shrink-0 ${extraCls}">${item?.icon || ''}</span>`;
 }
 
 export function renderAll(handlers) {
@@ -52,13 +59,25 @@ export function renderAll(handlers) {
   document.getElementById('coins-count').textContent = `$${gameState.coins}`;
 
   const pct = Math.min(100, Math.round((gameState.score / Math.max(1, targetVal)) * 100));
-  document.getElementById('score-progress-bar').style.width = `${pct}%`;
+  const barEl = document.getElementById('score-progress-bar');
+  const trailEl = document.getElementById('score-progress-trail');
+  if (barEl) barEl.style.width = `${pct}%`;
+  if (trailEl) trailEl.style.width = `${pct}%`;
+
+  const hasBoss = Boolean(blind.bossRule);
+  document.body.classList.toggle('desk-boss-aura', hasBoss);
+  const stageBadgeEl = document.getElementById('stage-badge');
+  if (stageBadgeEl) stageBadgeEl.classList.toggle('stage-boss-wax', hasBoss);
 
   const bossBanner = document.getElementById('boss-banner');
   if (bossBanner) {
-    if (blind.bossRule) {
+    if (hasBoss) {
       bossBanner.classList.remove('hidden');
       document.getElementById('boss-rule-text').textContent = blind.bossRule;
+      const sealEl = document.getElementById('boss-wax-seal');
+      if (sealEl && gameState.score < targetVal) {
+        sealEl.classList.remove('wax-seal-broken');
+      }
     } else {
       bossBanner.classList.add('hidden');
     }
@@ -80,12 +99,19 @@ export function renderAll(handlers) {
   const soundBtn = document.getElementById('sound-toggle-btn');
   if (soundBtn) {
     soundBtn.textContent = saveData.settings.soundEnabled ? '🔊' : '🔇';
-    attachTooltip(soundBtn, () => ({
-      title: '合成器音效',
-      tag: saveData.settings.soundEnabled ? '已开启' : '已静音',
-      body: 'Web Audio API 实时生成的霓虹牌桌打击感音效。',
-      accent: '#00f3ff'
-    }));
+    attachTooltip(soundBtn, () => {
+      const sfx = getSfxStatus();
+      return {
+        title: '双轨拟音引擎',
+        tag: saveData.settings.soundEnabled
+          ? (sfx.loadedCount > 0 ? `已开启 (${sfx.loadedCount}/${sfx.totalSlots} 采样)` : '已开启 · 合成器')
+          : '已静音',
+        body: sfx.loadedCount > 0
+          ? `双轨拟音引擎 · 已加载 ${sfx.loadedCount}/${sfx.totalSlots} 个真实拟音采样（含随机音高抖动与合成器谐波回退）。`
+          : '双轨拟音引擎 · 当前为程序合成器回退模式（将拟音放入 assets/sfx/ 即可自动启用真实采样）。',
+        accent: '#00f3ff'
+      };
+    });
   }
 
   renderDifficultyPills(handlers.onDifficultyChange);
@@ -156,7 +182,7 @@ export function renderJokers(onSellJoker, onReorderJoker) {
 
       slot.dataset.jokerIndex = String(i);
       slot.draggable = Boolean(onReorderJoker);
-      slot.className = 'bg-gradient-to-br from-purple-950/75 to-indigo-950/85 border border-purple-400/35 rounded-lg sm:rounded-xl p-1 sm:p-1.5 flex flex-col items-center justify-between text-center cursor-pointer hover:border-amber-300/70 transition relative group';
+      slot.className = 'bg-gradient-to-b from-[#1b1829]/95 to-[#12101c]/98 border border-amber-200/22 shadow-[0_4px_10px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(243,234,216,0.10)] rounded-lg sm:rounded-xl p-1 sm:p-1.5 flex flex-col items-center justify-between text-center cursor-pointer hover:border-amber-300/70 transition relative group';
       slot.onclick = () => {
         hideTooltip();
         onSellJoker(i);
@@ -196,7 +222,7 @@ export function renderJokers(onSellJoker, onReorderJoker) {
           <span class="px-1 py-0.2 rounded font-mono-num font-black truncate ${tagColor}">${orderTag}</span>
           ${rightBtnHtml}
         </div>
-        <div class="text-sm sm:text-lg leading-none mt-0.5">${joker.icon}</div>
+        ${renderArtBadge(joker, 'w-6 h-6 sm:w-7 sm:h-7', 'mt-0.5')}
         <div class="text-[10px] sm:text-[11px] font-black text-purple-100 truncate w-full px-0.5">${joker.name}</div>
         <div class="${isLedger ? 'block text-[8px] sm:text-[9px] text-emerald-300 font-mono-num font-bold' : 'hidden sm:block text-[9px] text-purple-300/80 line-clamp-1'}">${subText}</div>
       `;
@@ -228,8 +254,8 @@ export function renderJokers(onSellJoker, onReorderJoker) {
         accent: isLedger ? '#00ff9d' : '#b829ff'
       }));
     } else {
-      slot.className = 'bg-[#070312]/60 border border-dashed border-purple-500/20 rounded-lg sm:rounded-xl flex items-center justify-center text-purple-500/30 text-xs font-bold';
-      slot.textContent = '+';
+      slot.className = 'desk-slot-indent rounded-lg sm:rounded-xl flex items-center justify-center text-amber-200/20 text-xs font-bold';
+      slot.textContent = '◇';
     }
     container.appendChild(slot);
   }
@@ -245,13 +271,13 @@ export function renderConsumables(onUseConsumable) {
     const slot = document.createElement('div');
     if (item) {
       const isCoating = item.kind === 'coating';
-      slot.className = `bg-gradient-to-br ${isCoating ? 'from-fuchsia-950/80 to-slate-900 border-fuchsia-400/60' : 'from-cyan-950/80 to-slate-900 border-cyan-400/60'} border rounded-lg sm:rounded-xl p-1 sm:p-2 flex flex-col items-center justify-center text-center cursor-pointer hover:border-amber-300 transition`;
+      slot.className = `bg-gradient-to-b ${isCoating ? 'from-[#22162e]/95 to-[#13101d]/98 border-fuchsia-300/30' : 'from-[#142030]/95 to-[#10131e]/98 border-amber-200/25'} border shadow-[0_4px_10px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(243,234,216,0.10)] rounded-lg sm:rounded-xl p-1 sm:p-2 flex flex-col items-center justify-center text-center cursor-pointer hover:border-amber-300 transition`;
       slot.onclick = () => {
         hideTooltip();
         onUseConsumable(i);
       };
       slot.innerHTML = `
-        <div class="text-base sm:text-xl leading-none">${item.icon}</div>
+        ${renderArtBadge(item, 'w-6 h-6 sm:w-8 sm:h-8')}
         <div class="text-[9px] sm:text-[11px] font-black ${isCoating ? 'text-fuchsia-200' : 'text-cyan-200'} truncate w-full mt-0.5">${item.shortName || item.name}</div>
       `;
       attachTooltip(slot, () => ({
@@ -262,27 +288,51 @@ export function renderConsumables(onUseConsumable) {
         accent: isCoating ? '#d946ef' : '#00f3ff'
       }));
     } else {
-      slot.className = 'bg-[#070312]/70 border border-dashed border-cyan-500/25 rounded-lg sm:rounded-xl flex items-center justify-center text-cyan-500/30 text-xs font-bold';
-      slot.textContent = '+';
+      slot.className = 'desk-slot-indent rounded-lg sm:rounded-xl flex items-center justify-center text-amber-200/20 text-xs font-bold';
+      slot.textContent = '◇';
     }
     container.appendChild(slot);
   }
 }
 
+function updatePhysicalDrawPile() {
+  const pileEl = document.getElementById('physical-draw-pile');
+  const countEl = document.getElementById('draw-pile-count');
+  if (!pileEl || !countEl) return;
+  const remain = Array.isArray(gameState.drawPile) ? gameState.drawPile.length : 0;
+  countEl.textContent = String(remain);
+  pileEl.querySelector('.draw-pile-layer-2')?.classList.toggle('hidden', remain < 6);
+  pileEl.querySelector('.draw-pile-layer-3')?.classList.toggle('hidden', remain < 12);
+  if (!pileEl.dataset.tooltipBound) {
+    pileEl.dataset.tooltipBound = '1';
+    attachTooltip(pileEl, () => ({
+      title: '实体抽牌堆',
+      tag: `剩余 ${gameState.drawPile.length} 张`,
+      body: '发牌与补牌时从此处飞入手牌区。点击可直接打开图鉴查看本局全部词牌。',
+      accent: '#d8b46a'
+    }));
+  }
+}
+
 export function renderHand(onToggleCard) {
+  suppressDeskTooltipsFor(260);
   const container = document.getElementById('hand-container');
   document.getElementById('deck-remaining-pill').textContent = `${gameState.hand.length}/${gameState.handSize}`;
   container.innerHTML = '';
 
   const len = gameState.hand.length;
   const trial = isTrialDeck();
+  const newlyDrawnSet = new Set(gameState.lastDrawnUids || []);
+  gameState.lastDrawnUids = [];
+  const newlyDrawnEls = [];
 
-  // Outer-edge subtle red alarm vignette ONLY when holding a 3-tier Nemesis card
+  // Outer-edge subtle red alarm vignette & rim dust ONLY when holding a 3-tier Nemesis card
+  const hasNemesis = gameState.hand.some(c => resolveCurseLevel(c) >= 3);
   const alarmEl = document.getElementById('nemesis-alarm-vignette');
   if (alarmEl) {
-    const hasNemesis = gameState.hand.some(c => resolveCurseLevel(c) >= 3);
     alarmEl.classList.toggle('hidden', !hasNemesis);
   }
+  setNemesisAmbientActive(hasNemesis);
 
   gameState.hand.forEach((card, idx) => {
     const selOrder = gameState.selectedIds.indexOf(card.uid) + 1;
@@ -303,6 +353,8 @@ export function renderHand(onToggleCard) {
     el.dataset.cardUid = card.uid;
     el.style.setProperty('--fan-rot', fanRot);
     el.style.setProperty('--fan-y', fanY);
+    el.style.setProperty('--breathe-delay', `${(-idx * 0.55).toFixed(2)}s`);
+    el.style.setProperty('--breathe-dur', `${(3.2 + (idx % 3) * 0.35).toFixed(2)}s`);
 
     const coatClass = coat ? `coating-${coat.id}` : '';
     const curseClass = curseLvl > 0 ? `curse-tier-${curseLvl}` : '';
@@ -411,7 +463,53 @@ export function renderHand(onToggleCard) {
     }, { longPressOnlyOnTouch: true });
 
     container.appendChild(el);
+    if (newlyDrawnSet.has(card.uid)) {
+      newlyDrawnEls.push({ el, idx });
+    }
   });
+
+  updatePhysicalDrawPile();
+
+  if (newlyDrawnEls.length > 0) {
+    const pileEl = document.getElementById('physical-draw-pile');
+    const cRect = container.getBoundingClientRect();
+    const pRect = pileEl ? pileEl.getBoundingClientRect() : null;
+    const deckCx = pRect && pRect.width > 0 ? (pRect.left + pRect.width / 2) : (cRect.right - 36);
+    const deckCy = pRect && pRect.height > 0 ? (pRect.top + pRect.height / 2) : (cRect.top - 24);
+
+    if (pileEl) {
+      pileEl.classList.remove('deck-deal-kick');
+      void pileEl.offsetWidth;
+      pileEl.classList.add('deck-deal-kick');
+      setTimeout(() => pileEl.classList.remove('deck-deal-kick'), 280);
+    }
+
+    newlyDrawnEls.forEach(({ el, idx }, dIdx) => {
+      const r = el.getBoundingClientRect();
+      const cardCx = r.left + r.width / 2;
+      const cardCy = r.top + r.height / 2;
+      const dx = Math.round(deckCx - cardCx);
+      const dy = Math.round(deckCy - cardCy);
+      const rot = (idx % 2 === 0 ? 1 : -1) * (14 + (dIdx % 3) * 4);
+      const delayMs = dIdx * 35;
+
+      el.style.setProperty('--deal-x', `${dx}px`);
+      el.style.setProperty('--deal-y', `${dy}px`);
+      el.style.setProperty('--deal-rot', `${rot}deg`);
+      el.style.setProperty('--deal-delay', `${delayMs}ms`);
+      el.classList.add('card-deal-fly');
+
+      const clearFly = () => {
+        el.classList.remove('card-deal-fly');
+        el.style.removeProperty('--deal-x');
+        el.style.removeProperty('--deal-y');
+        el.style.removeProperty('--deal-rot');
+        el.style.removeProperty('--deal-delay');
+      };
+      el.addEventListener('animationend', clearFly, { once: true });
+      setTimeout(clearFly, 460 + delayMs);
+    });
+  }
 }
 
 export function updateComboPreview() {
@@ -557,7 +655,7 @@ export function renderShopGrid(onBuyShopItem, options = {}) {
           <span class="px-2 py-0.5 rounded text-[10px] font-black ${tagClass}">${tagText}</span>
           <span class="font-mono-num text-sm font-black text-amber-300">$${item.cost}</span>
         </div>
-        <div class="text-3xl my-2">${item.icon}</div>
+        <div class="my-2">${renderArtBadge(item, 'w-12 h-12 sm:w-14 sm:h-14', 'rounded-xl')}</div>
         <h3 class="text-base font-black text-white">${item.name}</h3>
         <p class="text-xs text-slate-300 mt-1 leading-relaxed">${item.desc}</p>
       </div>
@@ -679,9 +777,9 @@ export function renderGrimoire(onResetDeckProgress) {
             const owned = ownedJokers.has(j.id);
             return `
               <div class="rounded-xl p-3 border ${owned ? 'bg-purple-950/50 border-purple-400' : 'bg-[#080414] border-slate-800'}">
-                <div class="flex items-center justify-between">
-                  <span class="font-black text-white text-sm">${j.icon} ${j.name}</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${owned ? 'bg-emerald-500/25 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${owned ? '已装备' : `${j.rarity} · $${j.cost}`}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-2 font-black text-white text-sm min-w-0">${renderArtBadge(j, 'w-7 h-7')}<span class="truncate">${j.name}</span></span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${owned ? 'bg-emerald-500/25 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${owned ? '已装备' : `${j.rarity} · $${j.cost}`}</span>
                 </div>
                 <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${j.desc}</p>
               </div>
@@ -696,9 +794,9 @@ export function renderGrimoire(onResetDeckProgress) {
             const curLv = Math.max(...p.comboIds.map(cid => (gameState.comboLevels?.[cid] || 0) + 1));
             return `
               <div class="rounded-xl p-3 border border-sky-500/35 bg-[#071124]">
-                <div class="flex items-center justify-between">
-                  <span class="font-black text-white text-sm">${p.icon} ${p.name}</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300">Lv.${curLv} · $${p.cost}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-2 font-black text-white text-sm min-w-0">${renderArtBadge(p, 'w-7 h-7')}<span class="truncate">${p.name}</span></span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 shrink-0">Lv.${curLv} · $${p.cost}</span>
                 </div>
                 <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${p.desc}</p>
               </div>
@@ -713,9 +811,9 @@ export function renderGrimoire(onResetDeckProgress) {
             const owned = ownedCons.has(c.id);
             return `
               <div class="rounded-xl p-3 border ${owned ? 'bg-cyan-950/40 border-cyan-400' : 'bg-[#080414] border-slate-800'}">
-                <div class="flex items-center justify-between">
-                  <span class="font-black text-white text-sm">${c.icon} ${c.name}</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-amber-300">$${c.cost}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-2 font-black text-white text-sm min-w-0">${renderArtBadge(c, 'w-7 h-7')}<span class="truncate">${c.name}</span></span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-amber-300 shrink-0">$${c.cost}</span>
                 </div>
                 <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${c.desc}</p>
               </div>

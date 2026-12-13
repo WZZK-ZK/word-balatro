@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "basePath": "./assets/sfx/",
+  "installed": [],
+  "samples": {
+    "card_hover": "card_hover.ogg",
+    "card_select": "card_select.ogg",
+    "card_deselect": "card_deselect.ogg",
+    "card_deal": "card_deal.ogg",
+    "chip_thock": "chip_thock.ogg",
+    "joker_click": "joker_click.ogg",
+    "mult_slash": "mult_slash.ogg",
+    "crit_chime": "crit_chime.ogg",
+    "curse_shatter": "curse_shatter.ogg",
+    "exorcism_bell": "exorcism_bell.ogg",
+    "impact_riser": "impact_riser.ogg",
+    "impact_heavy": "impact_heavy.ogg",
+    "impact_light": "impact_light.ogg",
+    "coin_clink": "coin_clink.ogg",
+    "error_thud": "error_thud.ogg"
+  }
+}

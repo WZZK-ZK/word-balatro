@@ -161,6 +161,7 @@ export const gameState = {
   comboLevels: {},
   recentAnswers: [],
   runBrokenBountyWords: [],
+  lastDrawnUids: [],
   lastSettlementSummary: null
 };
 
@@ -201,6 +202,7 @@ export async function startNewGame(deckId = 'trial') {
   gameState.comboLevels = {};
   gameState.recentAnswers = [];
   gameState.runBrokenBountyWords = [];
+  gameState.lastDrawnUids = [];
   gameState.lastSettlementSummary = null;
 
   saveData.settings.activeDeckId = deckMeta.id;
@@ -317,6 +319,7 @@ export function startBlind(blindIdx) {
   gameState.handsLeft = 4;
   gameState.discardsLeft = 3;
   gameState.selectedIds = [];
+  gameState.lastDrawnUids = [];
   gameState.lastSettlementSummary = null;
   gameState.drawPile = shuffleArray(gameState.masterDeck.map(c => ({ ...c })));
   gameState.hand = [];
@@ -324,6 +327,7 @@ export function startBlind(blindIdx) {
 }
 
 export function drawToFullHand() {
+  gameState.lastDrawnUids = [];
   while (gameState.hand.length < gameState.handSize) {
     if (gameState.drawPile.length === 0) {
       const inHandUids = new Set(gameState.hand.map(c => c.uid));
@@ -339,6 +343,7 @@ export function drawToFullHand() {
         assignGraduatedDrawTier(nextCard);
       }
       gameState.hand.push(nextCard);
+      gameState.lastDrawnUids.push(nextCard.uid);
     }
   }
 }

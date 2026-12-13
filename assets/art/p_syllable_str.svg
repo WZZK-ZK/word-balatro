@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#191d30"/>
+      <stop offset="100%" stop-color="#111524"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f3e2ba"/>
+      <stop offset="60%" stop-color="#cfa55b"/>
+      <stop offset="100%" stop-color="#8b662a"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f0e8d6" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#d8b46a" stop-opacity="0.78"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <!-- Astronomical fine etched orbits -->
+  <circle cx="128" cy="128" r="88" fill="none" stroke="#d8b46a" stroke-width="1" stroke-dasharray="3 6" opacity="0.32"/>
+  <line x1="56" y1="192" x2="200" y2="64" stroke="#f0e8d6" stroke-width="0.9" opacity="0.22"/>
+  <!-- 3 ascending moonlit meteors -->
+  <g stroke-linecap="round">
+    <line x1="60" y1="184" x2="96" y2="148" stroke="url(#tail)" stroke-width="4.5"/>
+    <circle cx="98" cy="146" r="10" fill="url(#brass)" stroke="#241c14" stroke-width="2"/>
+    <line x1="88" y1="158" x2="134" y2="112" stroke="url(#tail)" stroke-width="5.5"/>
+    <circle cx="136" cy="110" r="13" fill="#e9dfc8" stroke="#241c14" stroke-width="2.2"/>
+    <line x1="126" y1="120" x2="178" y2="68" stroke="url(#tail)" stroke-width="6.5"/>
+    <circle cx="180" cy="66" r="15" fill="url(#brass)" stroke="#241c14" stroke-width="2.4"/>
+  </g>
+  <circle cx="76" cy="84" r="2.2" fill="#f0e8d6" opacity="0.7"/>
+  <circle cx="184" cy="166" r="2" fill="#d8b46a" opacity="0.75"/>
+</svg>

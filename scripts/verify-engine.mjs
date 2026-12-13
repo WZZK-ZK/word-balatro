@@ -11,7 +11,9 @@ import {
 } from '../js/data/catalog.js';
 import { PRESET_DECKS, normalizeWordEntry } from '../js/data/decks.js';
 import {
+  SFX_CATALOG,
   duckBgm,
+  getSfxStatus,
   isBgmEnabled,
   playCardDeselectSound,
   playCardHoverTick,
@@ -21,6 +23,7 @@ import {
   playCoinCascade,
   playDealShuffleSound,
   playExorcismBell,
+  playFoleySample,
   playIgnitionPulse,
   playImpactRiser,
   playJokerPing,
@@ -31,8 +34,11 @@ import {
   playScoreBombHit,
   playShopPurchaseClink,
   playShopRefreshFlip,
+  preloadSfxSamples,
+  registerSfxBuffer,
   setBgmEnabled,
-  setBgmMode
+  setBgmMode,
+  unregisterSfxBuffer
 } from '../js/engine/audio.js';
 import {
   ACCURACY_WINDOW_SIZE,
@@ -168,5 +174,19 @@ assert.equal(typeof playShopRefreshFlip, 'function');
 assert.equal(typeof playShopPurchaseClink, 'function');
 assert.equal(typeof playCardHoverTick, 'function');
 assert.equal(typeof isBgmEnabled, 'function');
+
+// 7. M1 Hybrid Foley manifest & Audio exports
+const sfxKeys = Object.keys(SFX_CATALOG);
+assert.equal(sfxKeys.length, 15);
+const sfxManifest = JSON.parse(
+  await readFile(new URL('../assets/sfx/manifest.json', import.meta.url), 'utf8')
+);
+assert.ok(Array.isArray(sfxManifest.installed));
+sfxKeys.forEach(k => assert.ok(typeof sfxManifest.samples?.[k] === 'string' && sfxManifest.samples[k].length > 0));
+assert.equal(playFoleySample('chip_thock'), false);
+assert.equal(getSfxStatus().totalSlots, 15);
+assert.equal(typeof preloadSfxSamples, 'function');
+assert.equal(typeof registerSfxBuffer, 'function');
+assert.equal(typeof unregisterSfxBuffer, 'function');
 
 console.log('ALL SYSTEM UPGRADE VERIFY CHECKS PASSED!');

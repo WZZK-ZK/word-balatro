@@ -1,11 +1,34 @@
 /**
  * Custom Cyber Floating Tooltip (replaces all native browser `title` tooltips).
- * Supports desktop pointer hover with viewport edge clamping, plus mobile long-press / info tap.
+ * Zero-reflow pointer tracking (uses transform: translate3d + cached dimensions)
+ * and auto-clears/blocks when modals, DOM card rebuilds, or Spotlight Settlement are active.
  */
+
+const MODAL_IDS = ['qte-modal', 'cashout-modal', 'endgame-modal', 'shop-modal', 'grimoire-modal', 'lobby-modal'];
 
 let tooltipEl = null;
 let activeTarget = null;
 let longPressTimer = null;
+let cachedW = 240;
+let cachedH = 96;
+let lastRenderSig = '';
+let suppressDeskUntil = 0;
+
+function isTooltipBlockedFor(el) {
+  if (document.getElementById('desk-spotlight-veil') || document.getElementById('settlement-theater')) {
+    return true;
+  }
+  for (let i = 0; i < MODAL_IDS.length; i++) {
+    const modal = document.getElementById(MODAL_IDS[i]);
+    if (modal && !modal.classList.contains('hidden')) {
+      if (!el || !modal.contains(el)) return true;
+    }
+  }
+  if (performance.now() < suppressDeskUntil && el && el.closest && el.closest('#hand-container, #joker-slots, #consumable-slots')) {
+    return true;
+  }
+  return false;
+}
 
 function ensureTooltipEl() {
   if (tooltipEl) return tooltipEl;
@@ -15,11 +38,17 @@ function ensureTooltipEl() {
   document.body.appendChild(tooltipEl);
 
   document.addEventListener('pointerdown', (e) => {
-    if (activeTarget && !activeTarget.contains(e.target)) {
+    if (activeTarget && (!activeTarget.isConnected || !activeTarget.contains(e.target))) {
       hideTooltip();
     }
   });
+  document.addEventListener('pointermove', () => {
+    if (activeTarget && (!activeTarget.isConnected || isTooltipBlockedFor(activeTarget))) {
+      hideTooltip();
+    }
+  }, { passive: true });
   window.addEventListener('scroll', hideTooltip, { passive: true });
+  window.addEventListener('blur', hideTooltip);
   return tooltipEl;
 }
 
@@ -29,38 +58,56 @@ export function hideTooltip() {
     longPressTimer = null;
   }
   activeTarget = null;
+  lastRenderSig = '';
   if (tooltipEl) tooltipEl.classList.add('hidden');
 }
 
-export function showTooltipAt(x, y, data) {
-  if (!data || !data.title) return;
-  const el = ensureTooltipEl();
-  const accent = data.accent || '#00f3ff';
-  el.style.borderColor = accent;
-  el.innerHTML = `
-    <div class="flex items-center justify-between gap-2 mb-1">
-      <span class="text-xs font-black text-white">${data.title}</span>
-      ${data.tag ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0" style="background:${accent}22;color:${accent}">${data.tag}</span>` : ''}
-    </div>
-    ${data.body ? `<div class="text-[11px] text-slate-200 leading-relaxed">${data.body}</div>` : ''}
-    ${data.footer ? `<div class="mt-1.5 pt-1 border-t border-white/10 text-[10px] font-bold text-amber-300">${data.footer}</div>` : ''}
-  `;
-  el.classList.remove('hidden');
+export function suppressDeskTooltipsFor(ms = 260) {
+  suppressDeskUntil = Math.max(suppressDeskUntil, performance.now() + ms);
+  hideTooltip();
+}
 
+export function moveTooltipTo(x, y) {
+  if (!tooltipEl || tooltipEl.classList.contains('hidden')) return;
   const pad = 12;
-  const rect = el.getBoundingClientRect();
   let left = x + 14;
-  let top = y - rect.height - 12;
+  let top = y - cachedH - 12;
 
-  if (left + rect.width + pad > window.innerWidth) {
-    left = Math.max(pad, window.innerWidth - rect.width - pad);
+  if (left + cachedW + pad > window.innerWidth) {
+    left = Math.max(pad, window.innerWidth - cachedW - pad);
   }
   if (top < pad) {
-    top = Math.min(window.innerHeight - rect.height - pad, y + 18);
+    top = Math.min(window.innerHeight - cachedH - pad, y + 18);
   }
 
-  el.style.left = `${Math.max(pad, left)}px`;
-  el.style.top = `${Math.max(pad, top)}px`;
+  tooltipEl.style.transform = `translate3d(${Math.round(Math.max(pad, left))}px, ${Math.round(Math.max(pad, top))}px, 0)`;
+}
+
+export function showTooltipAt(x, y, data) {
+  if (!data || !data.title || isTooltipBlockedFor(activeTarget)) return;
+  const el = ensureTooltipEl();
+  const accent = data.accent || '#00f3ff';
+  const sig = `${data.title}|${data.tag || ''}|${data.body || ''}|${data.footer || ''}|${accent}`;
+
+  const wasHidden = el.classList.contains('hidden');
+  if (sig !== lastRenderSig || wasHidden) {
+    lastRenderSig = sig;
+    el.style.borderColor = accent;
+    el.innerHTML = `
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <span class="text-xs font-black text-white">${data.title}</span>
+        ${data.tag ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0" style="background:${accent}22;color:${accent}">${data.tag}</span>` : ''}
+      </div>
+      ${data.body ? `<div class="text-[11px] text-slate-200 leading-relaxed">${data.body}</div>` : ''}
+      ${data.footer ? `<div class="mt-1.5 pt-1 border-t border-white/10 text-[10px] font-bold text-amber-300">${data.footer}</div>` : ''}
+    `;
+    el.classList.remove('hidden');
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0) cachedW = rect.width;
+    if (rect.height > 0) cachedH = rect.height;
+  }
+
+  moveTooltipTo(x, y);
 }
 
 /**
@@ -75,14 +122,18 @@ export function attachTooltip(el, getData, opts = {}) {
   const longPressOnly = Boolean(opts.longPressOnlyOnTouch);
 
   el.addEventListener('pointerenter', (e) => {
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch' || isTooltipBlockedFor(el)) return;
     activeTarget = el;
     showTooltipAt(e.clientX, e.clientY, getData());
   });
 
   el.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || activeTarget !== el) return;
-    showTooltipAt(e.clientX, e.clientY, getData());
+    if (!el.isConnected || isTooltipBlockedFor(el)) {
+      hideTooltip();
+      return;
+    }
+    moveTooltipTo(e.clientX, e.clientY);
   });
 
   el.addEventListener('pointerleave', () => {
@@ -91,9 +142,11 @@ export function attachTooltip(el, getData, opts = {}) {
 
   if (longPressOnly) {
     el.addEventListener('touchstart', (e) => {
+      if (isTooltipBlockedFor(el)) return;
       if (longPressTimer) clearTimeout(longPressTimer);
       const touch = e.touches[0];
       longPressTimer = setTimeout(() => {
+        if (isTooltipBlockedFor(el)) return;
         activeTarget = el;
         showTooltipAt(touch.clientX, touch.clientY, getData());
       }, 360);

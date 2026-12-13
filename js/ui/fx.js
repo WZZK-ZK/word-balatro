@@ -26,6 +26,7 @@ import {
   playScoreBombHit,
   setBgmMode
 } from '../engine/audio.js';
+import { hideTooltip } from './tooltip.js';
 
 let fxCanvas = null;
 let fxCtx = null;
@@ -40,9 +41,83 @@ let flyingCoins = [];
 let scoreBombs = [];
 let speedlinesIntensity = 0;
 let synergyArc = { uids: [], color: null };
+let cachedSynergyAnchors = [];
+let synergyAnchorTimerId = null;
+let nemesisAmbientActive = false;
+let cachedNemesisRects = [];
+let nemesisDustTimerId = null;
 let isSettlementPlaying = false;
 let fxAnimRunning = false;
 let activeCleanup = null;
+
+const MODAL_IDS = ['qte-modal', 'shop-modal', 'cashout-modal', 'grimoire-modal', 'lobby-modal', 'endgame-modal'];
+
+const vfxSpriteImages = {};
+const vfxTintedCache = new Map();
+
+function loadVfxSprites() {
+  const defs = {
+    orb: './assets/vfx/particle-orb.png',
+    spark: './assets/vfx/particle-spark.png',
+    ring: './assets/vfx/particle-ring.png'
+  };
+  Object.entries(defs).forEach(([kind, src]) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      const w = img.naturalWidth || 128;
+      const h = img.naturalHeight || 128;
+      const mask = document.createElement('canvas');
+      mask.width = w;
+      mask.height = h;
+      const mctx = mask.getContext('2d');
+      mctx.drawImage(img, 0, 0, w, h);
+      const imgData = mctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = Math.max(d[i], d[i + 1], d[i + 2]);
+        d[i] = 255;
+        d[i + 1] = 255;
+        d[i + 2] = 255;
+        d[i + 3] = lum;
+      }
+      mctx.putImageData(imgData, 0, 0);
+      vfxSpriteImages[kind] = mask;
+      vfxTintedCache.clear();
+    };
+    img.src = src;
+  });
+}
+
+function getTintedSprite(kind, color = '#e9c46a') {
+  const cacheKey = `${kind}:${color}`;
+  const cached = vfxTintedCache.get(cacheKey);
+  if (cached) return cached;
+
+  const size = 64;
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext('2d');
+  const mask = vfxSpriteImages[kind];
+
+  if (mask) {
+    octx.drawImage(mask, 0, 0, size, size);
+    octx.globalCompositeOperation = 'source-in';
+    octx.fillStyle = color;
+    octx.fillRect(0, 0, size, size);
+  } else {
+    const r = size / 2;
+    const grad = octx.createRadialGradient(r, r, 1, r, r, r - 2);
+    grad.addColorStop(0, color);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    octx.fillStyle = grad;
+    octx.fillRect(0, 0, size, size);
+  }
+  if (vfxTintedCache.size > 96) vfxTintedCache.clear();
+  vfxTintedCache.set(cacheKey, off);
+  return off;
+}
 
 export function triggerHaptic(pattern) {
   try {
@@ -53,11 +128,47 @@ export function triggerHaptic(pattern) {
 }
 
 function hasOpenModal() {
-  const modals = document.querySelectorAll('[id$="-modal"]');
-  for (let i = 0; i < modals.length; i++) {
-    if (!modals[i].classList.contains('hidden')) return true;
+  for (let i = 0; i < MODAL_IDS.length; i++) {
+    const el = document.getElementById(MODAL_IDS[i]);
+    if (el && !el.classList.contains('hidden')) return true;
   }
   return false;
+}
+
+function refreshSynergyAnchors() {
+  if (!synergyArc.uids || synergyArc.uids.length < 2) {
+    cachedSynergyAnchors = [];
+    return;
+  }
+  const anchors = [];
+  for (let i = 0; i < synergyArc.uids.length; i++) {
+    const cardEl = document.querySelector(`[data-card-uid="${synergyArc.uids[i]}"]`);
+    if (cardEl) {
+      const r = cardEl.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        anchors.push({ x: r.left + r.width / 2, y: r.top + 10 });
+      }
+    }
+  }
+  cachedSynergyAnchors = anchors;
+}
+
+function refreshNemesisRects() {
+  const container = document.getElementById('hand-container');
+  if (!container || !nemesisAmbientActive) {
+    cachedNemesisRects = [];
+    return;
+  }
+  const nemCards = container.querySelectorAll('.curse-tier-3');
+  const rects = [];
+  for (let i = 0; i < nemCards.length; i++) {
+    const r = nemCards[i].getBoundingClientRect();
+    if (r.width > 20 && r.height > 20) {
+      rects.push({ left: r.left, top: r.top, width: r.width });
+    }
+  }
+  cachedNemesisRects = rects;
+  if (rects.length === 0) nemesisAmbientActive = false;
 }
 
 export function setSelectionSynergyArc(uids = [], color = null) {
@@ -65,13 +176,157 @@ export function setSelectionSynergyArc(uids = [], color = null) {
     uids: Array.isArray(uids) ? uids.slice() : [],
     color: color || null
   };
+  if (synergyAnchorTimerId) {
+    clearTimeout(synergyAnchorTimerId);
+    synergyAnchorTimerId = null;
+  }
   if (!isSettlementPlaying && synergyArc.uids.length >= 2 && synergyArc.color && !hasOpenModal()) {
+    refreshSynergyAnchors();
+    // Refresh once more after the 220ms card levitation CSS transition finishes
+    synergyAnchorTimerId = setTimeout(() => {
+      synergyAnchorTimerId = null;
+      refreshSynergyAnchors();
+    }, 240);
     ensureFxLoop();
+  } else {
+    cachedSynergyAnchors = [];
   }
 }
 
 export function clearSelectionSynergyArc() {
+  if (synergyAnchorTimerId) {
+    clearTimeout(synergyAnchorTimerId);
+    synergyAnchorTimerId = null;
+  }
   synergyArc = { uids: [], color: null };
+  cachedSynergyAnchors = [];
+}
+
+let waxShardTimerId = null;
+
+export function setDeskAmbientTemp(level = 0) {
+  const heatEl = document.getElementById('desk-ambient-heat');
+  if (!heatEl) return;
+  heatEl.classList.remove('desk-heat-1', 'desk-heat-2', 'desk-heat-3');
+  if (level >= 3) heatEl.classList.add('desk-heat-3');
+  else if (level === 2) heatEl.classList.add('desk-heat-2');
+  else if (level === 1) heatEl.classList.add('desk-heat-1');
+}
+
+function spawnTargetImpactDecal(x, y, isGold = false) {
+  const decal = document.createElement('div');
+  decal.className = 'target-impact-decal';
+  decal.style.left = `${x}px`;
+  decal.style.top = `${y}px`;
+  const stroke = isGold ? '#f6d57a' : '#e9c46a';
+  decal.innerHTML = `
+    <svg viewBox="0 0 42 26" class="w-full h-full overflow-visible">
+      <ellipse cx="21" cy="13" rx="14" ry="7" fill="${stroke}" opacity="0.24"/>
+      <path d="M12 13 L19 9 L21 14 L28 7 M21 14 L24 20 M19 9 L16 5" fill="none" stroke="${stroke}" stroke-width="1.4" stroke-linecap="round" opacity="0.88"/>
+    </svg>
+  `;
+  document.body.appendChild(decal);
+  setTimeout(() => decal.remove(), 1500);
+}
+
+export function spawnBossWaxShatter() {
+  const sealEl = document.getElementById('boss-wax-seal');
+  if (sealEl) sealEl.classList.add('wax-seal-broken');
+  if (waxShardTimerId) {
+    clearTimeout(waxShardTimerId);
+    waxShardTimerId = null;
+  }
+
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight * 0.42;
+  const overlay = document.createElement('div');
+  overlay.className = 'wax-shatter-overlay';
+  overlay.style.left = `${cx}px`;
+  overlay.style.top = `${cy}px`;
+  overlay.innerHTML = `
+    <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.85)]">
+      <path d="M32 6 C37 6 40 9.5 44.5 10.5 C49 11.5 53 10.5 55.5 14.5 C58 18.5 56 22.5 57.5 27 C59 31.5 61 35 59 39.5 C57 44 53 45.5 51.5 50 C50 54.5 49 58 44.5 59.5 C40 61 36.5 58.5 32 59 C27.5 59.5 24 61 19.5 59.5 C15 58 14 54.5 12.5 50 C11 45.5 7 44 5 39.5 C3 35 5 31.5 6.5 27 C8 22.5 6 18.5 8.5 14.5 C11 10.5 15 11.5 19.5 10.5 C24 9.5 27 6 32 6 Z" fill="#8f1d32" stroke="#d8b46a" stroke-width="2.2"/>
+      <circle cx="32" cy="32" r="18" fill="#6f1426" stroke="#e9c46a" stroke-width="1.5"/>
+      <path d="M23 39 L26 26 L32 31 L38 26 L41 39 Z" fill="#f3d896"/>
+      <path d="M18 12 L31 32 L49 19 M31 32 L24 53 M31 32 L46 47" fill="none" stroke="#fff3c4" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>
+  `;
+  document.body.appendChild(overlay);
+  setTimeout(() => overlay.remove(), 600);
+
+  waxShardTimerId = setTimeout(() => {
+    waxShardTimerId = null;
+    for (let i = 0; i < 24; i++) {
+      const ang = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.35;
+      const spd = 3.5 + Math.random() * 5.8;
+      shards.push({
+        x: cx + Math.cos(ang) * 14,
+        y: cy + Math.sin(ang) * 14,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.8,
+        w: 7 + Math.random() * 6,
+        h: 4.5 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.42,
+        color: i % 3 === 0 ? '#d8b46a' : i % 2 === 0 ? '#9f1239' : '#6f1426',
+        edgeGlow: '#e9c46a',
+        alpha: 0.96,
+        decay: 0.021 + Math.random() * 0.012
+      });
+    }
+    shockwaves.push({
+      x: cx,
+      y: cy,
+      radius: 18,
+      maxRadius: Math.min(window.innerWidth, window.innerHeight) * 0.36,
+      color: '#e9c46a',
+      alpha: 0.92
+    });
+    ensureFxLoop();
+    playCurseShatter(3);
+    playExorcismBell(3);
+    spawnSlashCallout('👑 BOSS 封印击破!', '#e9c46a');
+  }, 160);
+}
+
+function spawnOneNemesisDustMote() {
+  if (!nemesisAmbientActive || isSettlementPlaying || hasOpenModal()) return;
+  if (cachedNemesisRects.length === 0) refreshNemesisRects();
+  if (cachedNemesisRects.length === 0) return;
+  const r = cachedNemesisRects[Math.floor(Math.random() * cachedNemesisRects.length)];
+  particles.push({
+    x: r.left + 12 + Math.random() * Math.max(10, r.width - 24),
+    y: r.top + 2 + Math.random() * 6,
+    vx: (Math.random() - 0.5) * 0.35,
+    vy: -(0.42 + Math.random() * 0.32),
+    size: 1.15 + Math.random() * 0.65,
+    color: Math.random() < 0.65 ? '#d8b46a' : '#e9c46a',
+    alpha: 0.48,
+    decay: 0.011,
+    streak: false,
+    square: false,
+    noGravity: true,
+    rot: 0,
+    vRot: 0
+  });
+  ensureFxLoop();
+}
+
+export function setNemesisAmbientActive(active) {
+  nemesisAmbientActive = Boolean(active);
+  if (nemesisDustTimerId) {
+    clearInterval(nemesisDustTimerId);
+    nemesisDustTimerId = null;
+  }
+  if (nemesisAmbientActive) {
+    refreshNemesisRects();
+    nemesisDustTimerId = setInterval(spawnOneNemesisDustMote, 280);
+    if (!isSettlementPlaying && !hasOpenModal()) {
+      spawnOneNemesisDustMote();
+    }
+  } else {
+    cachedNemesisRects = [];
+  }
 }
 
 function spawnOverkillEmbers(targetEl, isGold = false, count = 4) {
@@ -261,9 +516,12 @@ export function initFxCanvas() {
   fxCanvas = document.getElementById('fx-canvas');
   if (!fxCanvas) return;
   fxCtx = fxCanvas.getContext('2d');
+  loadVfxSprites();
   const resize = () => {
     fxCanvas.width = window.innerWidth;
     fxCanvas.height = window.innerHeight;
+    if (synergyArc.uids.length >= 2) refreshSynergyAnchors();
+    if (nemesisAmbientActive) refreshNemesisRects();
   };
   window.addEventListener('resize', resize);
   resize();
@@ -431,22 +689,21 @@ function loopFxCanvas() {
   }
   fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
 
-  // Shockwaves
+  // Shockwaves (textured ring sprite with additive blend)
   for (let i = shockwaves.length - 1; i >= 0; i--) {
     const sw = shockwaves[i];
-    sw.radius += (sw.maxRadius - sw.radius) * 0.18 + 4;
-    sw.alpha -= 0.044;
+    sw.radius += (sw.maxRadius - sw.radius) * 0.17 + 3.5;
+    sw.alpha -= 0.046;
     if (sw.alpha <= 0) {
       shockwaves.splice(i, 1);
       continue;
     }
+    const ringSprite = getTintedSprite('ring', sw.color);
+    const d = sw.radius * 2;
     fxCtx.save();
-    fxCtx.beginPath();
-    fxCtx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-    fxCtx.strokeStyle = sw.color;
-    fxCtx.lineWidth = 3.2 * sw.alpha;
-    fxCtx.globalAlpha = sw.alpha;
-    fxCtx.stroke();
+    fxCtx.globalCompositeOperation = 'lighter';
+    fxCtx.globalAlpha = Math.min(0.75, sw.alpha * 0.78);
+    fxCtx.drawImage(ringSprite, sw.x - sw.radius, sw.y - sw.radius, d, d);
     fxCtx.restore();
   }
 
@@ -467,12 +724,25 @@ function loopFxCanvas() {
     const tipX = (1 - t) * (1 - t) * b.x1 + 2 * (1 - t) * t * b.cx + t * t * b.x2;
     const tipY = (1 - t) * (1 - t) * b.y1 + 2 * (1 - t) * t * b.cy + t * t * b.y2;
 
+    if (b.progress < 1 && Math.random() < 0.48) {
+      particles.push({
+        x: tipX,
+        y: tipY,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: -0.6 - Math.random() * 1.1,
+        size: 1.5 + Math.random() * 1.3,
+        color: b.color,
+        alpha: 0.65,
+        decay: 0.055,
+        streak: false,
+        square: false,
+        rot: 0,
+        vRot: 0
+      });
+    }
+
+    const bw = b.thickness || 3.2;
     fxCtx.save();
-    fxCtx.globalAlpha = b.alpha;
-    fxCtx.strokeStyle = b.color;
-    fxCtx.lineWidth = b.thickness || 3.2;
-    fxCtx.shadowColor = b.color;
-    fxCtx.shadowBlur = (b.thickness || 3.2) > 4 ? 16 : 10;
     fxCtx.lineCap = 'round';
     fxCtx.beginPath();
     fxCtx.moveTo(b.x1, b.y1);
@@ -483,23 +753,29 @@ function loopFxCanvas() {
       const py = (1 - st) * (1 - st) * b.y1 + 2 * (1 - st) * st * b.cy + st * st * b.y2;
       fxCtx.lineTo(px, py);
     }
+    fxCtx.strokeStyle = b.color;
+    fxCtx.globalAlpha = b.alpha * 0.28;
+    fxCtx.lineWidth = bw * 2.2;
     fxCtx.stroke();
 
-    if ((b.thickness || 3.2) >= 4.2) {
-      fxCtx.strokeStyle = '#ffffff';
-      fxCtx.lineWidth = 1.6;
-      fxCtx.shadowBlur = 0;
+    fxCtx.globalAlpha = b.alpha;
+    fxCtx.lineWidth = bw;
+    fxCtx.stroke();
+
+    if (bw >= 4.2) {
+      fxCtx.strokeStyle = '#fef7e6';
+      fxCtx.lineWidth = 1.4;
       fxCtx.stroke();
     }
 
-    fxCtx.fillStyle = '#ffffff';
-    fxCtx.beginPath();
-    fxCtx.arc(tipX, tipY, Math.max(3.6, (b.thickness || 3.2) * 0.9) * b.alpha, 0, Math.PI * 2);
-    fxCtx.fill();
+    const tipOrb = getTintedSprite('orb', b.color);
+    const tipSize = Math.max(14, bw * 3.8);
+    fxCtx.globalCompositeOperation = 'lighter';
+    fxCtx.drawImage(tipOrb, tipX - tipSize / 2, tipY - tipSize / 2, tipSize, tipSize);
     fxCtx.restore();
   }
 
-  // Faceted Dark-Neon Glass Shards
+  // Faceted Dark-Neon Glass Shards (no per-shard shadowBlur)
   for (let i = shards.length - 1; i >= 0; i--) {
     const sh = shards[i];
     sh.x += sh.vx;
@@ -516,10 +792,8 @@ function loopFxCanvas() {
     fxCtx.translate(sh.x, sh.y);
     fxCtx.rotate(sh.rot);
     fxCtx.fillStyle = sh.color;
-    fxCtx.strokeStyle = sh.edgeGlow || 'rgba(255,255,255,0.65)';
-    fxCtx.lineWidth = 1.1;
-    fxCtx.shadowColor = sh.edgeGlow || sh.color;
-    fxCtx.shadowBlur = 8;
+    fxCtx.strokeStyle = sh.edgeGlow || 'rgba(255,255,255,0.72)';
+    fxCtx.lineWidth = 1.4;
     fxCtx.beginPath();
     fxCtx.moveTo(-sh.w * 0.5, -sh.h * 0.4);
     fxCtx.lineTo(sh.w * 0.55, -sh.h * 0.15);
@@ -530,14 +804,17 @@ function loopFxCanvas() {
     fxCtx.restore();
   }
 
-  // Sparks & particles
+  // Soft Textured Sprite Sparks & Dust Particles
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
-    const prevX = p.x;
-    const prevY = p.y;
     p.x += p.vx;
     p.y += p.vy;
-    p.vy += 0.17;
+    if (p.noGravity) {
+      p.x += Math.sin(p.y * 0.06) * 0.18;
+    } else {
+      p.vx *= 0.96;
+      p.vy = p.vy * 0.96 + 0.08;
+    }
     p.rot += p.vRot;
     p.alpha -= p.decay;
     if (p.alpha <= 0) {
@@ -545,30 +822,32 @@ function loopFxCanvas() {
       continue;
     }
     fxCtx.save();
-    fxCtx.globalAlpha = p.alpha;
+    fxCtx.globalCompositeOperation = 'lighter';
+    fxCtx.globalAlpha = Math.min(0.88, p.alpha * 0.9);
     if (p.streak) {
-      fxCtx.strokeStyle = p.color;
-      fxCtx.lineWidth = Math.max(1.5, p.size * 0.68);
-      fxCtx.lineCap = 'round';
-      fxCtx.beginPath();
-      fxCtx.moveTo(prevX - p.vx * 1.35, prevY - p.vy * 1.35);
-      fxCtx.lineTo(p.x, p.y);
-      fxCtx.stroke();
+      const sparkImg = getTintedSprite('spark', p.color);
+      const ang = Math.atan2(p.vy, p.vx);
+      const dw = p.size * 5.2;
+      const dh = p.size * 2.2;
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(ang);
+      fxCtx.drawImage(sparkImg, -dw / 2, -dh / 2, dw, dh);
     } else if (p.square) {
+      const sparkImg = getTintedSprite('spark', p.color);
+      const dw = p.size * 3.4;
+      const dh = p.size * 2.0;
       fxCtx.translate(p.x, p.y);
       fxCtx.rotate(p.rot);
-      fxCtx.fillStyle = p.color;
-      fxCtx.fillRect(-p.size, -p.size * 0.65, p.size * 2, p.size * 1.3);
+      fxCtx.drawImage(sparkImg, -dw / 2, -dh / 2, dw, dh);
     } else {
-      fxCtx.fillStyle = p.color;
-      fxCtx.beginPath();
-      fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      fxCtx.fill();
+      const orbImg = getTintedSprite('orb', p.color);
+      const ds = p.size * 4.4;
+      fxCtx.drawImage(orbImg, p.x - ds / 2, p.y - ds / 2, ds, ds);
     }
     fxCtx.restore();
   }
 
-  // Overkill flame embers
+  // Overkill flame embers (textured dust motes)
   for (let i = embers.length - 1; i >= 0; i--) {
     const em = embers[i];
     em.swayPhase += 0.25;
@@ -581,14 +860,12 @@ function loopFxCanvas() {
       embers.splice(i, 1);
       continue;
     }
+    const orbImg = getTintedSprite('orb', em.color);
+    const ds = em.size * 4.0;
     fxCtx.save();
-    fxCtx.globalAlpha = em.alpha;
-    fxCtx.fillStyle = em.color;
-    fxCtx.shadowColor = em.color;
-    fxCtx.shadowBlur = 9;
-    fxCtx.beginPath();
-    fxCtx.arc(em.x, em.y, em.size, 0, Math.PI * 2);
-    fxCtx.fill();
+    fxCtx.globalCompositeOperation = 'lighter';
+    fxCtx.globalAlpha = Math.min(0.85, em.alpha * 0.85);
+    fxCtx.drawImage(orbImg, em.x - ds / 2, em.y - ds / 2, ds, ds);
     fxCtx.restore();
   }
 
@@ -654,7 +931,7 @@ function loopFxCanvas() {
     fxCtx.restore();
   }
 
-  // Chain Lightning Arcs
+  // Chain Lightning Arcs (2-pass glow, zero shadowBlur)
   for (let i = lightningArcs.length - 1; i >= 0; i--) {
     const arc = lightningArcs[i];
     arc.alpha -= arc.decay;
@@ -663,11 +940,6 @@ function loopFxCanvas() {
       continue;
     }
     fxCtx.save();
-    fxCtx.globalAlpha = arc.alpha;
-    fxCtx.strokeStyle = arc.color;
-    fxCtx.shadowColor = arc.color;
-    fxCtx.shadowBlur = 14;
-    fxCtx.lineWidth = 3.8;
     fxCtx.lineCap = 'round';
     fxCtx.lineJoin = 'round';
     fxCtx.beginPath();
@@ -675,16 +947,22 @@ function loopFxCanvas() {
       if (pIdx === 0) fxCtx.moveTo(pt.x, pt.y);
       else fxCtx.lineTo(pt.x, pt.y);
     });
+    fxCtx.strokeStyle = arc.color;
+    fxCtx.globalAlpha = arc.alpha * 0.28;
+    fxCtx.lineWidth = 8.4;
+    fxCtx.stroke();
+
+    fxCtx.globalAlpha = arc.alpha;
+    fxCtx.lineWidth = 3.6;
     fxCtx.stroke();
 
     fxCtx.strokeStyle = '#ffffff';
     fxCtx.lineWidth = 1.4;
-    fxCtx.shadowBlur = 0;
     fxCtx.stroke();
     fxCtx.restore();
   }
 
-  // Flying 3D-spinning Gold Coins
+  // Flying 3D-spinning Gold Coins (sprite halo, zero shadowBlur)
   for (let i = flyingCoins.length - 1; i >= 0; i--) {
     const c = flyingCoins[i];
     if (c.delayFrames > 0) {
@@ -700,9 +978,13 @@ function loopFxCanvas() {
 
     fxCtx.save();
     fxCtx.translate(x, y);
+    const halo = getTintedSprite('orb', '#fde047');
+    fxCtx.globalCompositeOperation = 'lighter';
+    fxCtx.globalAlpha = 0.55;
+    fxCtx.drawImage(halo, -14, -14, 28, 28);
+    fxCtx.globalCompositeOperation = 'source-over';
+    fxCtx.globalAlpha = 1;
     fxCtx.fillStyle = '#fbbf24';
-    fxCtx.shadowColor = '#fde047';
-    fxCtx.shadowBlur = 10;
     fxCtx.beginPath();
     fxCtx.ellipse(0, 0, rx, 8.5, 0, 0, Math.PI * 2);
     fxCtx.fill();
@@ -717,67 +999,58 @@ function loopFxCanvas() {
     }
   }
 
-  // Restrained Selection Synergy Arcs (idle selection only, never over modals/settlement)
-  const shouldDrawSynergy = !isSettlementPlaying && synergyArc.uids.length >= 2 && synergyArc.color && !hasOpenModal();
+  // Restrained Selection Synergy Arcs (reads cachedSynergyAnchors — zero DOM queries per frame)
+  const shouldDrawSynergy = !isSettlementPlaying && cachedSynergyAnchors.length >= 2 && synergyArc.color && !hasOpenModal();
   if (shouldDrawSynergy) {
-    const anchors = [];
-    for (let i = 0; i < synergyArc.uids.length; i++) {
-      const cardEl = document.querySelector(`[data-card-uid="${synergyArc.uids[i]}"]`);
-      if (cardEl) {
-        const r = cardEl.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) {
-          anchors.push({ x: r.left + r.width / 2, y: r.top + 10 });
-        }
+    const anchors = cachedSynergyAnchors;
+    const now = performance.now();
+    const pulse = 0.44 + 0.14 * Math.sin(now * 0.008);
+    const timeStep = Math.floor(now / 65);
+    fxCtx.save();
+    fxCtx.strokeStyle = synergyArc.color;
+    fxCtx.lineCap = 'round';
+    fxCtx.lineJoin = 'round';
+
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const a = anchors[i];
+      const b = anchors[i + 1];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 4) continue;
+      const nx = -dy / dist;
+      const ny = dx / dist;
+
+      fxCtx.beginPath();
+      fxCtx.moveTo(a.x, a.y);
+      const segs = 5;
+      for (let s = 1; s < segs; s++) {
+        const t = s / segs;
+        const jitter = Math.sin(timeStep * 1.9 + i * 3.1 + s * 2.7) * 3.8;
+        const arch = Math.sin(t * Math.PI) * -10;
+        fxCtx.lineTo(a.x + dx * t + nx * jitter, a.y + dy * t + ny * jitter + arch);
       }
+      fxCtx.lineTo(b.x, b.y);
+      fxCtx.globalAlpha = pulse * 0.25;
+      fxCtx.lineWidth = 4.2;
+      fxCtx.stroke();
+
+      fxCtx.globalAlpha = pulse;
+      fxCtx.lineWidth = 1.5;
+      fxCtx.stroke();
     }
-    if (anchors.length >= 2) {
-      const now = performance.now();
-      const pulse = 0.44 + 0.14 * Math.sin(now * 0.008);
-      const timeStep = Math.floor(now / 65);
-      fxCtx.save();
-      fxCtx.strokeStyle = synergyArc.color;
-      fxCtx.shadowColor = synergyArc.color;
-      fxCtx.shadowBlur = 7;
-      fxCtx.lineWidth = 1.6;
-      fxCtx.lineCap = 'round';
-      fxCtx.lineJoin = 'round';
 
-      for (let i = 0; i < anchors.length - 1; i++) {
-        const a = anchors[i];
-        const b = anchors[i + 1];
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 4) continue;
-        const nx = -dy / dist;
-        const ny = dx / dist;
-
-        fxCtx.globalAlpha = pulse;
-        fxCtx.beginPath();
-        fxCtx.moveTo(a.x, a.y);
-        const segs = 5;
-        for (let s = 1; s < segs; s++) {
-          const t = s / segs;
-          const jitter = Math.sin(timeStep * 1.9 + i * 3.1 + s * 2.7) * 3.8;
-          const arch = Math.sin(t * Math.PI) * -10;
-          fxCtx.lineTo(a.x + dx * t + nx * jitter, a.y + dy * t + ny * jitter + arch);
-        }
-        fxCtx.lineTo(b.x, b.y);
-        fxCtx.stroke();
-      }
-
-      fxCtx.fillStyle = '#ffffff';
-      fxCtx.globalAlpha = pulse + 0.15;
-      for (let i = 0; i < anchors.length; i++) {
-        fxCtx.beginPath();
-        fxCtx.arc(anchors[i].x, anchors[i].y, 2.3, 0, Math.PI * 2);
-        fxCtx.fill();
-      }
-      fxCtx.restore();
+    fxCtx.fillStyle = '#ffffff';
+    fxCtx.globalAlpha = pulse + 0.15;
+    for (let i = 0; i < anchors.length; i++) {
+      fxCtx.beginPath();
+      fxCtx.arc(anchors[i].x, anchors[i].y, 2.3, 0, Math.PI * 2);
+      fxCtx.fill();
     }
+    fxCtx.restore();
   }
 
-  // Score Bomb Comet Projectiles striking the top target progress bar
+  // Score Bomb Comet Projectiles striking the top target progress bar (2-pass trail, zero shadowBlur)
   for (let i = scoreBombs.length - 1; i >= 0; i--) {
     const sb = scoreBombs[i];
     sb.t = Math.min(1, sb.t + sb.speed);
@@ -785,27 +1058,48 @@ function loopFxCanvas() {
     const x = (1 - t) * (1 - t) * sb.sx + 2 * (1 - t) * t * sb.cx + t * t * sb.ex;
     const y = (1 - t) * (1 - t) * sb.sy + 2 * (1 - t) * t * sb.cy + t * t * sb.ey;
     sb.trail.push({ x, y });
-    if (sb.trail.length > 7) sb.trail.shift();
+    if (sb.trail.length > 8) sb.trail.shift();
+
+    particles.push({
+      x: x + (Math.random() - 0.5) * 4,
+      y: y + (Math.random() - 0.5) * 4,
+      vx: (Math.random() - 0.5) * 1.2,
+      vy: -0.5 - Math.random() * 1.0,
+      size: sb.isNuke ? 2.4 : 1.8,
+      color: sb.color,
+      alpha: 0.72,
+      decay: 0.062,
+      streak: false,
+      square: false,
+      rot: 0,
+      vRot: 0
+    });
 
     fxCtx.save();
     if (sb.trail.length >= 2) {
       fxCtx.strokeStyle = sb.color;
-      fxCtx.shadowColor = sb.color;
-      fxCtx.shadowBlur = 14;
-      fxCtx.lineWidth = sb.isNuke ? 5.5 : 4.0;
       fxCtx.lineCap = 'round';
       fxCtx.beginPath();
       sb.trail.forEach((pt, ti) => {
         if (ti === 0) fxCtx.moveTo(pt.x, pt.y);
         else fxCtx.lineTo(pt.x, pt.y);
       });
+      fxCtx.globalAlpha = 0.28;
+      fxCtx.lineWidth = (sb.isNuke ? 4.8 : 3.6) * 2.1;
+      fxCtx.stroke();
+
+      fxCtx.globalAlpha = 0.86;
+      fxCtx.lineWidth = sb.isNuke ? 4.8 : 3.6;
       fxCtx.stroke();
     }
-    fxCtx.fillStyle = '#ffffff';
-    fxCtx.shadowColor = sb.color;
-    fxCtx.shadowBlur = 16;
+    const orbHead = getTintedSprite('orb', sb.color);
+    const headSize = sb.isNuke ? 34 : 26;
+    fxCtx.globalCompositeOperation = 'lighter';
+    fxCtx.globalAlpha = 0.95;
+    fxCtx.drawImage(orbHead, x - headSize / 2, y - headSize / 2, headSize, headSize);
+    fxCtx.fillStyle = '#fff8e7';
     fxCtx.beginPath();
-    fxCtx.arc(x, y, sb.isNuke ? 6.5 : 5, 0, Math.PI * 2);
+    fxCtx.arc(x, y, sb.isNuke ? 4.5 : 3.4, 0, Math.PI * 2);
     fxCtx.fill();
     fxCtx.restore();
 
@@ -933,6 +1227,13 @@ function spawnTheaterStamp(targetEl, text, color = '#00f3ff', below = false, isB
 function createTheaterStage(plan, playedUids) {
   const existing = document.getElementById('settlement-theater');
   if (existing) existing.remove();
+  const existingVeil = document.getElementById('desk-spotlight-veil');
+  if (existingVeil) existingVeil.remove();
+
+  const veil = document.createElement('div');
+  veil.id = 'desk-spotlight-veil';
+  veil.className = 'desk-spotlight-veil';
+  document.body.appendChild(veil);
 
   const jokerSec = document.getElementById('joker-slots')?.closest('section');
   const dockSec = document.getElementById('preview-chips-box')?.closest('section');
@@ -941,27 +1242,27 @@ function createTheaterStage(plan, playedUids) {
 
   const theater = document.createElement('div');
   theater.id = 'settlement-theater';
-  theater.className = 'fixed inset-x-0 z-[45] pointer-events-none flex flex-col items-center justify-center gap-3 sm:gap-5 px-2.5 sm:px-6 bg-[#05020d]/78 backdrop-blur-[3px] rounded-2xl mx-2 sm:mx-auto max-w-6xl theater-enter';
+  theater.className = 'fixed inset-x-0 z-[45] pointer-events-none flex flex-col items-center justify-center gap-3 sm:gap-5 px-2.5 sm:px-6 mx-auto max-w-6xl theater-enter';
   theater.style.top = `${topPx}px`;
   theater.style.bottom = `${bottomPx}px`;
 
   theater.innerHTML = `
     <div id="theater-score-board" class="flex flex-col items-center justify-center w-full max-w-2xl">
       <div id="theater-fever-badge" class="hidden text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full mb-1 border tracking-wider"></div>
-      <div id="theater-combo-title" class="text-sm sm:text-xl font-black text-cyan-200 tracking-wide text-center drop-shadow-[0_0_12px_rgba(0,243,255,0.6)]">${plan.base.name}</div>
-      <div id="theater-beat-label" class="text-[11px] sm:text-xs font-bold text-purple-300/90 mt-0.5 mb-2 sm:mb-3 text-center">聚焦结算中（点击任意处可快进）</div>
+      <div id="theater-combo-title" class="text-sm sm:text-xl font-black text-amber-100 tracking-wide text-center drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">${plan.base.name}</div>
+      <div id="theater-beat-label" class="text-[11px] sm:text-xs font-bold text-slate-300/90 mt-0.5 mb-2 sm:mb-3 text-center drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">聚焦结算中（点击任意处可快进）</div>
       <div id="theater-math-row" class="flex items-center justify-center gap-1.5 sm:gap-3.5 max-w-full">
-        <div id="theater-chips-box" class="bg-gradient-to-b from-cyan-900/95 to-slate-950/95 border border-cyan-400/75 rounded-2xl px-3 py-1.5 sm:px-6 sm:py-3 text-center min-w-[82px] sm:min-w-[146px] shadow-[0_0_24px_rgba(0,243,255,0.32)]">
-          <div class="text-[8px] sm:text-[11px] font-black text-cyan-300 tracking-widest uppercase">CHIPS</div>
-          <div id="theater-chips" class="font-mono-num text-xl sm:text-4xl font-black text-cyan-200 leading-tight">${plan.base.chips}</div>
+        <div id="theater-chips-box" class="bg-gradient-to-b from-[#0f2438]/95 to-[#090d1a]/96 border border-amber-200/30 rounded-2xl px-3 py-1.5 sm:px-6 sm:py-3 text-center min-w-[82px] sm:min-w-[146px] shadow-[0_12px_28px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(243,234,216,0.14)]">
+          <div class="text-[8px] sm:text-[11px] font-black text-sky-300 tracking-widest uppercase">CHIPS</div>
+          <div id="theater-chips" class="font-mono-num text-xl sm:text-4xl font-black text-sky-200 leading-tight">${plan.base.chips}</div>
         </div>
-        <span class="text-pink-400 font-black text-lg sm:text-3xl drop-shadow-[0_0_12px_rgba(255,0,127,0.7)]">×</span>
-        <div id="theater-mult-box" class="bg-gradient-to-b from-pink-900/95 to-slate-950/95 border border-pink-400/75 rounded-2xl px-3 py-1.5 sm:px-6 sm:py-3 text-center min-w-[82px] sm:min-w-[146px] shadow-[0_0_24px_rgba(255,0,127,0.32)]">
-          <div class="text-[8px] sm:text-[11px] font-black text-pink-300 tracking-widest uppercase">MULT</div>
-          <div id="theater-mult" class="font-mono-num text-xl sm:text-4xl font-black text-pink-300 leading-tight">${plan.base.mult.toFixed(1)}</div>
+        <span class="text-rose-300 font-black text-lg sm:text-3xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">×</span>
+        <div id="theater-mult-box" class="bg-gradient-to-b from-[#331325]/95 to-[#120914]/96 border border-amber-200/30 rounded-2xl px-3 py-1.5 sm:px-6 sm:py-3 text-center min-w-[82px] sm:min-w-[146px] shadow-[0_12px_28px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(243,234,216,0.14)]">
+          <div class="text-[8px] sm:text-[11px] font-black text-rose-300 tracking-widest uppercase">MULT</div>
+          <div id="theater-mult" class="font-mono-num text-xl sm:text-4xl font-black text-rose-200 leading-tight">${plan.base.mult.toFixed(1)}</div>
         </div>
-        <span class="text-emerald-300 font-black text-lg sm:text-3xl">×</span>
-        <div id="theater-acc-box" class="bg-gradient-to-b from-emerald-950/90 to-slate-950/95 border border-emerald-400/55 rounded-2xl px-2.5 py-1.5 sm:px-5 sm:py-3 text-center min-w-[74px] sm:min-w-[120px] shadow-[0_0_16px_rgba(16,185,129,0.22)]">
+        <span class="text-emerald-300 font-black text-lg sm:text-3xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">×</span>
+        <div id="theater-acc-box" class="bg-gradient-to-b from-[#0d2822]/95 to-[#091214]/96 border border-amber-200/30 rounded-2xl px-2.5 py-1.5 sm:px-5 sm:py-3 text-center min-w-[74px] sm:min-w-[120px] shadow-[0_12px_24px_rgba(0,0,0,0.60),inset_0_1px_0_rgba(243,234,216,0.12)]">
           <div class="text-[8px] sm:text-[10px] font-black text-emerald-300 tracking-wider uppercase">ACC ${plan.accuracyRate ?? 100}%</div>
           <div id="theater-acc" class="font-mono-num text-xl sm:text-4xl font-black text-emerald-200 leading-tight">${(plan.accuracyMult ?? 1.0).toFixed(2)}</div>
         </div>
@@ -973,14 +1274,16 @@ function createTheaterStage(plan, playedUids) {
   document.body.appendChild(theater);
 
   const cardsRow = theater.querySelector('#theater-cards-row');
-  playedUids.forEach(uid => {
+  const launchQueue = [];
+  playedUids.forEach((uid, idx) => {
     const orig = document.querySelector(`[data-card-uid="${uid}"]`);
     if (!orig) return;
+    const origRect = orig.getBoundingClientRect();
     const clone = orig.cloneNode(true);
     clone.removeAttribute('data-card-uid');
     clone.dataset.theaterUid = uid;
     clone.onclick = null;
-    clone.classList.remove('selected', 'hand-card-dimmed', 'hand-card-focused', 'card-synergy-glow');
+    clone.classList.remove('selected', 'hand-card-dimmed', 'hand-card-focused', 'card-synergy-glow', 'card-deal-fly', 'card-discard-fling');
     clone.classList.add('theater-card-slot');
     clone.style.removeProperty('--fan-rot');
     clone.style.removeProperty('--fan-y');
@@ -991,21 +1294,47 @@ function createTheaterStage(plan, playedUids) {
     clone.style.minHeight = window.innerWidth < 640 ? '94px' : '142px';
     clone.style.height = 'auto';
     clone.style.flexShrink = '0';
+    orig.classList.add('hand-card-launched');
     cardsRow.appendChild(clone);
+    launchQueue.push({ clone, origRect, idx });
+  });
+
+  launchQueue.forEach(({ clone, origRect, idx }) => {
+    if (!origRect || origRect.width <= 0) return;
+    const destRect = clone.getBoundingClientRect();
+    if (destRect.width <= 0) return;
+    const dx = Math.round((origRect.left + origRect.width / 2) - (destRect.left + destRect.width / 2));
+    const dy = Math.round((origRect.top + origRect.height / 2) - (destRect.top + destRect.height / 2));
+    const flyRot = ((idx % 2 === 0 ? -1 : 1) * (4 + (idx % 3) * 2)).toFixed(1);
+    const delayMs = idx * 28;
+    clone.style.setProperty('--fly-x', `${dx}px`);
+    clone.style.setProperty('--fly-y', `${dy}px`);
+    clone.style.setProperty('--fly-rot', `${flyRot}deg`);
+    clone.style.setProperty('--fly-delay', `${delayMs}ms`);
+    clone.classList.add('theater-card-launch');
+    const clearLaunch = () => {
+      clone.classList.remove('theater-card-launch');
+      clone.style.removeProperty('--fly-x');
+      clone.style.removeProperty('--fly-y');
+      clone.style.removeProperty('--fly-rot');
+      clone.style.removeProperty('--fly-delay');
+    };
+    clone.addEventListener('animationend', clearLaunch, { once: true });
+    setTimeout(clearLaunch, 380 + delayMs);
   });
 
   return theater;
 }
 
 /**
- * Run full Unchained Balatro Theater settlement choreography:
- * - 160ms Focus Phase with centered spotlight cards & giant CHIPS x MULT stage
- * - "One Card, Multiple Beats" adaptive pacing + big stamps + 360 Joker spins + thick beams
- * - Roaring Overkill multi-layered canvas flames
- * - Surge/Nuke Air-Suction Riser + 85ms Hitstop + Collision Boom + +0.4s Showoff Freeze
- * - Bulletproof fast-forward (both mid-sequence & during showoff freeze) & zero residue cleanup
+ * Run Seamless On-Desk Spotlight settlement choreography:
+ * - Spotlight veil dims periphery while played cards FLIP-launch directly to desk center
+ * - "One Card, Multiple Beats" adaptive pacing + tactile anticipation/floating kicks
+ * - Dynamic ambient tabletop heating (1 -> 2 -> 3) & Boss Wax Seal shatter ceremony
+ * - Bulletproof fast-forward & zero residue cleanup
  */
-export function runSettlementSequence(plan, { playedUids = [], preScore = 0, targetScore = 300, onComplete }) {
+export function runSettlementSequence(plan, { playedUids = [], preScore = 0, targetScore = 450, isBossBlind = false, onComplete }) {
+  hideTooltip();
   cleanupActiveSettlement();
   isSettlementPlaying = true;
   setBgmMode('settlement');
@@ -1018,6 +1347,7 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
   let completedCallbackFired = false;
   let overkillIgnited = false;
   let barShattered = false;
+  let bossSealShattered = false;
   let comboFxPlayed = false;
   let chainCount = 0;
   let feverTier = 0;
@@ -1028,6 +1358,8 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
   let collisionTimerId = null;
   let endTimerId = null;
   let graceTimerId = null;
+  let barTrailTimerId = null;
+  let barImpactApplied = false;
   let emberIntervalId = null;
   let scoreRollRafId = null;
   let numAnimRafId = null;
@@ -1042,6 +1374,8 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
   const comboDescEl = document.getElementById('combo-desc');
   const currentScoreEl = document.getElementById('current-score');
   const progressBarEl = document.getElementById('score-progress-bar');
+  const progressTrailEl = document.getElementById('score-progress-trail');
+  const progressTrackEl = document.getElementById('score-progress-track');
 
   const theaterChipsEl = theaterEl?.querySelector('#theater-chips');
   const theaterMultEl = theaterEl?.querySelector('#theater-mult');
@@ -1075,9 +1409,11 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
     }
     if (feverTier >= 2) {
       setBgmMode('fever');
+      setDeskAmbientTemp(feverTier);
       speedlinesIntensity = Math.max(speedlinesIntensity, feverTier === 3 ? 0.95 : 0.55);
       ensureFxLoop();
     } else if (feverTier === 1) {
+      setDeskAmbientTemp(1);
       speedlinesIntensity = Math.max(speedlinesIntensity, 0.28);
       ensureFxLoop();
     }
@@ -1158,6 +1494,7 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
     if (!overkillIgnited) {
       overkillIgnited = true;
       setBgmMode('fever');
+      setDeskAmbientTemp(3);
       speedlinesIntensity = Math.max(speedlinesIntensity, useGold ? 0.95 : 0.72);
       ensureFxLoop();
       if (!barShattered && projectedTotal >= targetScore) {
@@ -1188,10 +1525,12 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
   };
 
   const clearDomTransientState = () => {
+    setDeskAmbientTemp(0);
     document.querySelectorAll('.word-card').forEach(el => {
       el.classList.remove(
         'hand-card-dimmed',
         'hand-card-focused',
+        'hand-card-launched',
         'card-scoring-pop',
         'card-scoring-miss',
         'card-synergy-glow',
@@ -1215,7 +1554,8 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
       el.style.removeProperty('--joker-rot');
       el.style.removeProperty('--joker-glow');
     });
-    document.querySelectorAll('.theater-stamp, .chain-ring-badge, .slash-callout, .rgb-glitch-overlay, .overkill-bar-stamp').forEach(el => el.remove());
+    document.querySelectorAll('.theater-stamp, .chain-ring-badge, .slash-callout, .rgb-glitch-overlay, .overkill-bar-stamp, .wax-shatter-overlay').forEach(el => el.remove());
+    document.getElementById('desk-spotlight-veil')?.remove();
     comboNameEl?.classList.remove('combo-title-lit');
     chipsBox?.classList.remove('collide-left', 'score-box-overkill', 'score-box-overkill-gold');
     multBox?.classList.remove('collide-right', 'mult-heat-warm', 'mult-heat-hot', 'score-box-overkill', 'score-box-overkill-gold');
@@ -1223,6 +1563,7 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
     theaterAccBox?.classList.remove('acc-ignite-pop');
     progressBarEl?.classList.remove('progress-overdrive');
     progressBarEl?.parentElement?.classList.remove('progress-bar-shatter');
+    progressTrackEl?.classList.remove('target-bar-squash');
     document.querySelector('main')?.classList.remove('camera-punch-surge', 'camera-punch-nuke');
     document.querySelector('.cyber-grid-floor')?.classList.remove('grid-hyperspace');
     document.body.classList.remove('shake-micro', 'shake-impact', 'shake-nuke');
@@ -1245,10 +1586,10 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
   }
 
   const clearAllTimers = () => {
-    [focusTimerId, stepTimerId, hitstopTimerId, collisionTimerId, endTimerId, graceTimerId].forEach(id => {
+    [focusTimerId, stepTimerId, hitstopTimerId, collisionTimerId, endTimerId, graceTimerId, barTrailTimerId, waxShardTimerId].forEach(id => {
       if (id) clearTimeout(id);
     });
-    focusTimerId = stepTimerId = hitstopTimerId = collisionTimerId = endTimerId = graceTimerId = null;
+    focusTimerId = stepTimerId = hitstopTimerId = collisionTimerId = endTimerId = graceTimerId = barTrailTimerId = waxShardTimerId = null;
     if (emberIntervalId) {
       clearInterval(emberIntervalId);
       emberIntervalId = null;
@@ -1332,13 +1673,54 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
     comboNameEl?.classList.remove('combo-title-lit');
   };
 
-  const rollHudScore = (immediate = false) => {
+  const applyTargetBarImpact = (immediate = false) => {
+    if (barImpactApplied) return;
+    barImpactApplied = true;
     const postScore = preScore + plan.totalScore;
     const pct = Math.min(100, Math.round((postScore / Math.max(1, targetScore)) * 100));
-    if (progressBarEl) {
-      progressBarEl.style.width = `${pct}%`;
-      if (plan.clearsBlind) progressBarEl.classList.add('progress-overdrive');
+
+    if (immediate) {
+      if (barTrailTimerId) {
+        clearTimeout(barTrailTimerId);
+        barTrailTimerId = null;
+      }
+      [progressTrailEl, progressBarEl].forEach(el => {
+        if (!el) return;
+        el.classList.add('score-bar-instant');
+        el.style.width = `${pct}%`;
+      });
+      if (progressBarEl) void progressBarEl.offsetWidth;
+      [progressTrailEl, progressBarEl].forEach(el => el?.classList.remove('score-bar-instant'));
+      if (progressBarEl && plan.clearsBlind) progressBarEl.classList.add('progress-overdrive');
+      return;
     }
+
+    if (progressTrailEl) progressTrailEl.style.width = `${pct}%`;
+    if (progressTrackEl) {
+      progressTrackEl.classList.remove('target-bar-squash');
+      void progressTrackEl.offsetWidth;
+      progressTrackEl.classList.add('target-bar-squash');
+      const tr = progressTrackEl.getBoundingClientRect();
+      if (tr.width > 0) {
+        const hitX = tr.left + (tr.width * pct) / 100;
+        const hitY = tr.top + tr.height / 2;
+        spawnTargetImpactDecal(hitX, hitY, plan.impactTier === 'nuke');
+        spawnBurst('#e9c46a', plan.clearsBlind ? 16 : 9, false, hitX, hitY, { streak: true, speedScale: 0.9 });
+      }
+    }
+
+    barTrailTimerId = setTimeout(() => {
+      barTrailTimerId = null;
+      if (progressBarEl) {
+        progressBarEl.style.width = `${pct}%`;
+        if (plan.clearsBlind) progressBarEl.classList.add('progress-overdrive');
+      }
+    }, 220);
+  };
+
+  const rollHudScore = (immediate = false) => {
+    const postScore = preScore + plan.totalScore;
+    applyTargetBarImpact(immediate);
     if (immediate || !currentScoreEl) {
       if (currentScoreEl) currentScoreEl.textContent = postScore;
       return;
@@ -1366,6 +1748,8 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
     completedCallbackFired = true;
     isSettlementPlaying = false;
     speedlinesIntensity = 0;
+    barImpactApplied = false;
+    applyTargetBarImpact(true);
     clearAllTimers();
     clearDomTransientState();
     embers = [];
@@ -1408,6 +1792,10 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
       else if (tier === 'surge') triggerHaptic([22, 24, 38]);
       else if (tier === 'finish_tap') triggerHaptic(15);
       spawnBurst(tier === 'nuke' ? '#fbbf24' : '#00f3ff', 14, false);
+      if (isBossBlind && plan.clearsBlind && !bossSealShattered) {
+        bossSealShattered = true;
+        document.getElementById('boss-wax-seal')?.classList.add('wax-seal-broken');
+      }
       showFloatBanner(
         plan.clearsBlind ? `过关! +${plan.totalScore}` : `+${plan.totalScore} PTS!`,
         tier === 'nuke' ? '#fbbf24' : '#00f3ff'
@@ -1437,11 +1825,13 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
     const fireImpactApex = () => {
       playCollisionImpact(tier);
       if (isNuke && plan.isSpectacleHand) {
+        setDeskAmbientTemp(3);
         triggerHaptic([30, 35, 65]);
         spawnNukeFlash();
         triggerCameraImpact('nuke');
         triggerShake('shake-nuke', 340);
       } else if (isSurge && plan.isSpectacleHand) {
+        setDeskAmbientTemp(Math.max(feverTier, 2));
         triggerHaptic([22, 24, 38]);
         triggerCameraImpact('surge');
         triggerShake('shake-impact', 240);
@@ -1450,16 +1840,25 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
         triggerShake('shake-micro', 160);
       }
 
+      if (isBossBlind && plan.clearsBlind && !bossSealShattered) {
+        bossSealShattered = true;
+        spawnBossWaxShatter();
+      }
+
       if (progressBarEl && (plan.isSpectacleHand || plan.clearsBlind)) {
-        spawnScoreBomb(cx, cy, progressBarEl, isNuke ? '#fbbf24' : '#00f3ff', isNuke, () => {
+        spawnScoreBomb(cx, cy, progressBarEl, isNuke ? '#e9c46a' : '#7dd3fc', isNuke, () => {
+          applyTargetBarImpact(false);
           if (plan.clearsBlind && !barShattered) {
             barShattered = true;
             triggerProgressBarShatter();
           }
         });
-      } else if (plan.clearsBlind && !barShattered) {
-        barShattered = true;
-        triggerProgressBarShatter();
+      } else {
+        applyTargetBarImpact(false);
+        if (plan.clearsBlind && !barShattered) {
+          barShattered = true;
+          triggerProgressBarShatter();
+        }
       }
 
       if (theaterBoardEl) {
@@ -1491,15 +1890,15 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
       }
 
       if (isNuke) {
-        spawnBurst('#00f3ff', 28, true, cx, cy, { streak: true, speedScale: 1.35 });
-        spawnBurst('#ff007f', 26, false, cx, cy, { streak: true, speedScale: 1.3 });
-        spawnBurst('#fbbf24', 32, true, cx, cy, { square: true, speedScale: 1.4 });
+        spawnBurst('#7dd3fc', 24, true, cx, cy, { streak: true, speedScale: 1.3 });
+        spawnBurst('#d9778b', 22, false, cx, cy, { streak: true, speedScale: 1.25 });
+        spawnBurst('#e9c46a', 28, true, cx, cy, { square: true, speedScale: 1.35 });
         spawnBorderShatter({ left: cx - 85, right: cx + 85, top: cy - 46, bottom: cy + 46, width: 170, height: 92 }, 3);
       } else if (isSurge) {
-        spawnBurst('#00f3ff', 20, true, cx, cy, { streak: true, speedScale: 1.18 });
-        spawnBurst('#ff007f', 18, false, cx, cy, { streak: true, speedScale: 1.12 });
+        spawnBurst('#7dd3fc', 18, true, cx, cy, { streak: true, speedScale: 1.15 });
+        spawnBurst('#d9778b', 16, false, cx, cy, { streak: true, speedScale: 1.1 });
       } else {
-        spawnBurst(tier === 'finish_tap' ? '#00ff9d' : '#00f3ff', 14, tier === 'finish_tap', cx, cy, { streak: true, speedScale: 1.0 });
+        spawnBurst(tier === 'finish_tap' ? '#74c69d' : '#7dd3fc', 12, tier === 'finish_tap', cx, cy, { streak: true, speedScale: 1.0 });
       }
 
       // Showoff freeze (+0.4s hold for big impacts, always tap-skippable)
@@ -1518,12 +1917,10 @@ export function runSettlementSequence(plan, { playedUids = [], preScore = 0, tar
     }
   };
 
-  // Phase 0: 160ms Visual Focus
-  document.querySelectorAll('.word-card').forEach(el => {
+  // Phase 0: 160ms Visual Focus (only unplayed hand cards gently recede downward under spotlight)
+  document.querySelectorAll('#hand-container .word-card').forEach(el => {
     const uid = el.dataset.cardUid;
-    if (playedSet.has(uid)) {
-      el.classList.add('hand-card-focused');
-    } else {
+    if (uid && !playedSet.has(uid)) {
       el.classList.add('hand-card-dimmed');
     }
   });

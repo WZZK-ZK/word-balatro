@@ -76,6 +76,7 @@ let qteRafId = null;
 let qteTransitionTimer = null;
 let cashoutTimers = [];
 let isSettling = false;
+let isDiscarding = false;
 let blindClearedStage = -1;
 
 function clearCashoutTimers() {
@@ -140,7 +141,7 @@ function handleChangeDifficulty(val) {
 }
 
 function handleToggleSelectCard(uid) {
-  if (isSettling) return;
+  if (isSettling || isDiscarding) return;
   initAudio();
   gameState.lastSettlementSummary = null;
   const idx = gameState.selectedIds.indexOf(uid);
@@ -199,17 +200,39 @@ function handleUseConsumable(index) {
 }
 
 function discardSelected() {
-  if (isSettling) return;
+  if (isSettling || isDiscarding) return;
   if (gameState.selectedIds.length === 0 || gameState.discardsLeft <= 0) return;
-  gameState.lastSettlementSummary = null;
-  const selSet = new Set(gameState.selectedIds);
-  gameState.hand = gameState.hand.filter(c => !selSet.has(c.uid));
-  gameState.selectedIds = [];
-  gameState.discardsLeft -= 1;
-  drawToFullHand();
+  hideTooltip();
+
+  const selIds = [...gameState.selectedIds];
+  const selSet = new Set(selIds);
+  const selEls = selIds
+    .map(uid => document.querySelector(`[data-card-uid="${uid}"]`))
+    .filter(Boolean);
+
+  const commitDiscard = () => {
+    isDiscarding = false;
+    gameState.lastSettlementSummary = null;
+    gameState.hand = gameState.hand.filter(c => !selSet.has(c.uid));
+    gameState.selectedIds = [];
+    gameState.discardsLeft -= 1;
+    drawToFullHand();
+    renderAll(uiHandlers);
+    syncIdleBgmMode();
+  };
+
   playDealShuffleSound();
-  renderAll(uiHandlers);
-  syncIdleBgmMode();
+  if (selEls.length > 0) {
+    isDiscarding = true;
+    selEls.forEach((el, idx) => {
+      el.style.setProperty('--discard-delay', `${idx * 28}ms`);
+      el.classList.add('card-discard-fling');
+    });
+    const waitMs = 220 + Math.max(0, selEls.length - 1) * 24;
+    setTimeout(commitDiscard, waitMs);
+  } else {
+    commitDiscard();
+  }
 }
 
 function peekSelectedMeaning() {
@@ -235,7 +258,7 @@ function sortHandByAlpha() {
 // FEVER QTE COMBAT FLOW
 // ============================================================================
 function initiatePlayHand() {
-  if (qteContext || isSettling) return;
+  if (qteContext || isSettling || isDiscarding) return;
   const selectedCards = getSelectedCardsOrdered();
   if (selectedCards.length === 0 || gameState.handsLeft <= 0) return;
 
@@ -549,10 +572,12 @@ function finalizePlayedHand() {
     accuracyTier: plan.accuracyTier
   };
 
+  const blindMeta = BLIND_STAGES[gameState.blindIndex] || BLIND_STAGES[0];
   runSettlementSequence(plan, {
     playedUids,
     preScore,
     targetScore: targetVal,
+    isBossBlind: Boolean(blindMeta.bossRule),
     onComplete: () => {
       isSettling = false;
       const playedSet = new Set(playedUids);
@@ -590,6 +615,7 @@ function handleBlindCleared() {
 }
 
 function openCashoutModal({ blind, handBonus, totalGain, isFinalStage }) {
+  hideTooltip();
   clearCashoutTimers();
   const modal = document.getElementById('cashout-modal');
   const stageBadge = document.getElementById('cashout-stage-badge');
@@ -722,6 +748,7 @@ function openCashoutModal({ blind, handBonus, totalGain, isFinalStage }) {
 }
 
 function openShop() {
+  hideTooltip();
   document.getElementById('shop-modal').classList.remove('hidden');
   generateShopItems();
   renderShopGrid(buyShopItem, { animateDeal: true });
@@ -911,6 +938,8 @@ function wireStaticEvents() {
 
   document.getElementById('btn-sort-tier').onclick = sortHandByTier;
   document.getElementById('btn-sort-alpha').onclick = sortHandByAlpha;
+  const drawPileBtn = document.getElementById('physical-draw-pile');
+  if (drawPileBtn) drawPileBtn.onclick = () => openGrimoire('deck');
   document.getElementById('btn-play-hand').onclick = initiatePlayHand;
   document.getElementById('btn-discard-hand').onclick = discardSelected;
   document.getElementById('btn-hint-word').onclick = peekSelectedMeaning;

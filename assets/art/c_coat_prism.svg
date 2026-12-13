@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#1a1c2d"/>
+      <stop offset="100%" stop-color="#131622"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f1ddb0"/>
+      <stop offset="50%" stop-color="#cfa55b"/>
+      <stop offset="100%" stop-color="#8b662a"/>
+    </linearGradient>
+    <linearGradient id="varnish" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d8ccf2"/>
+      <stop offset="50%" stop-color="#a88cb8"/>
+      <stop offset="100%" stop-color="#6b5c8c"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <ellipse cx="128" cy="204" rx="46" ry="8" fill="#08070d" opacity="0.72"/>
+  <!-- Brass vial cap -->
+  <rect x="112" y="56" width="32" height="20" rx="5" fill="url(#brass)" stroke="#241c14" stroke-width="2.5"/>
+  <rect x="108" y="76" width="40" height="10" rx="3" fill="url(#brass)" stroke="#241c14" stroke-width="2.5"/>
+  <!-- Faceted crystal glaze bottle -->
+  <polygon points="104,86 152,86 176,128 158,192 98,192 80,128" fill="#2c334a" stroke="#241c14" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Lavender-champagne iridescent liquid -->
+  <polygon points="88,128 168,128 154,186 102,186" fill="url(#varnish)" opacity="0.88"/>
+  <path d="M 96 144 Q 128 130 160 144 L 152 178 L 104 178 Z" fill="#f3ead8" opacity="0.22"/>
+  <!-- Facet highlight lines -->
+  <polyline points="118,88 104,128 114,190" fill="none" stroke="#f0e8d6" stroke-width="2" opacity="0.38"/>
+  <polyline points="142,88 154,128 144,190" fill="none" stroke="#d8b46a" stroke-width="1.6" opacity="0.35"/>
+</svg>

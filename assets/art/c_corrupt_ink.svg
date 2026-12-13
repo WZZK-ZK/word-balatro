@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#1a1c2d"/>
+      <stop offset="100%" stop-color="#131622"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f1ddb0"/>
+      <stop offset="50%" stop-color="#cfa55b"/>
+      <stop offset="100%" stop-color="#8b662a"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#8c2d49"/>
+      <stop offset="55%" stop-color="#3c1428"/>
+      <stop offset="100%" stop-color="#140914"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <ellipse cx="128" cy="204" rx="52" ry="9" fill="#08070d" opacity="0.72"/>
+  <!-- Brass stopper -->
+  <circle cx="128" cy="64" r="10" fill="url(#brass)" stroke="#241c14" stroke-width="2.5"/>
+  <rect x="114" y="72" width="28" height="14" rx="3" fill="url(#brass)" stroke="#241c14" stroke-width="2.5"/>
+  <!-- Bottle neck -->
+  <rect x="108" y="84" width="40" height="18" rx="4" fill="#2c334a" stroke="#241c14" stroke-width="2.5" opacity="0.85"/>
+  <!-- Faceted apothecary inkwell body -->
+  <polygon points="94,102 162,102 184,132 174,192 82,192 72,132" fill="#252c40" stroke="#241c14" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Obsidian-crimson ink interior -->
+  <polygon points="88,128 168,128 176,140 168,186 88,186 80,140" fill="url(#ink)"/>
+  <!-- Swirling crimson sheen inside ink -->
+  <path d="M 96 150 Q 124 134 156 152 Q 134 170 100 164 Z" fill="#c94a6a" opacity="0.38"/>
+  <!-- Glass facet highlights -->
+  <polygon points="94,102 114,102 104,186 88,186 78,132" fill="#f0e8d6" opacity="0.14"/>
+  <line x1="158" y1="108" x2="174" y2="132" stroke="#f0e8d6" stroke-width="2.2" stroke-linecap="round" opacity="0.32"/>
+</svg>

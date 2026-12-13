@@ -203,30 +203,30 @@ export const COMBO_DEFINITIONS = {
 };
 
 export const JOKER_POOL = [
-  { id: 'j_solo_cannon', name: '独行重炮', icon: '🎯', rarity: '稀有', archetype: '极简重炮', orderTag: '×倍', cost: 5, desc: '仅打出 1 张全对时总倍率 ×2.5；打出 2 张且全对时总倍率 ×2.0（放右侧吃满叠乘）！' },
-  { id: 'j_bounty_ledger', name: '错题账本', icon: '📓', rarity: '稀有', archetype: '深渊猎魔', orderTag: '+倍', cost: 6, desc: `本局每首次击破一个不同黑化词成长 1 层，每层 +${BOUNTY_LEDGER_MULT_PER_STACK}x 倍率（建议放左侧先加再乘）。` },
-  { id: 'j_bounty_relay', name: '破盾接力棒', icon: '🔗', rarity: '稀有', archetype: '深渊猎魔', orderTag: '×倍', cost: 5, desc: `每手首次击破黑化词时，使紧接着结算的下一张答对词牌倍率 ×${BOUNTY_RELAY_MULT_FACTOR}。` },
-  { id: 'j_syllable_metro', name: '节拍器大师', icon: '🥁', rarity: '普通', archetype: '音节律动', orderTag: '+筹/+倍/×倍', cost: 4, desc: '打出音节或全谱复合时，每张牌 +18 筹码与 +0.5x 倍率；若为顺子/高阶复合且全对，额外 ×1.3！' },
-  { id: 'j_spectrum_prism', name: '四象调色盘', icon: '🌈', rarity: '史诗', archetype: '四象混编', orderTag: '×倍', cost: 7, desc: '打出含 3 种不同词性且全对时总倍率 ×2.0；集齐四词性全对时 ×3.2！' },
-  { id: 'j_mastery_crown', name: '宗师传承', icon: '👑', rarity: '稀有', archetype: '宗师传承', orderTag: '+倍/×倍', cost: 6, desc: '每张 Lv.3+ 或毕业词牌 +1.2x 倍率（Lv.5/毕业再 +25 筹码）；打出 2+ 张符合条件且全对时额外 ×1.5！' },
-  { id: 'j_swift', name: '秒表幽灵', icon: '⏱️', rarity: '普通', archetype: '极速暴击', orderTag: '+倍', cost: 4, desc: '每次触发【极速暴击 SWIFT CRIT】，额外 +0.9x 倍率（建议放左侧喂给乘算小丑）！' }
+  { id: 'j_solo_cannon', name: '独行重炮', icon: '🎯', art: './assets/art/j_solo_cannon.webp', rarity: '稀有', archetype: '极简重炮', orderTag: '×倍', cost: 5, desc: '仅打出 1 张全对时总倍率 ×2.5；打出 2 张且全对时总倍率 ×2.0（放右侧吃满叠乘）！' },
+  { id: 'j_bounty_ledger', name: '错题账本', icon: '📓', art: './assets/art/j_bounty_ledger.svg', rarity: '稀有', archetype: '深渊猎魔', orderTag: '+倍', cost: 6, desc: `本局每首次击破一个不同黑化词成长 1 层，每层 +${BOUNTY_LEDGER_MULT_PER_STACK}x 倍率（建议放左侧先加再乘）。` },
+  { id: 'j_bounty_relay', name: '破盾接力棒', icon: '🔗', art: './assets/art/j_bounty_relay.webp', rarity: '稀有', archetype: '深渊猎魔', orderTag: '×倍', cost: 5, desc: `每手首次击破黑化词时，使紧接着结算的下一张答对词牌倍率 ×${BOUNTY_RELAY_MULT_FACTOR}。` },
+  { id: 'j_syllable_metro', name: '节拍器大师', icon: '🥁', art: './assets/art/j_syllable_metro.svg', rarity: '普通', archetype: '音节律动', orderTag: '+筹/+倍/×倍', cost: 4, desc: '打出音节或全谱复合时，每张牌 +18 筹码与 +0.5x 倍率；若为顺子/高阶复合且全对，额外 ×1.3！' },
+  { id: 'j_spectrum_prism', name: '四象调色盘', icon: '🌈', art: './assets/art/j_spectrum_prism.webp', rarity: '史诗', archetype: '四象混编', orderTag: '×倍', cost: 7, desc: '打出含 3 种不同词性且全对时总倍率 ×2.0；集齐四词性全对时 ×3.2！' },
+  { id: 'j_mastery_crown', name: '宗师传承', icon: '👑', art: './assets/art/j_mastery_crown.webp', rarity: '稀有', archetype: '宗师传承', orderTag: '+倍/×倍', cost: 6, desc: '每张 Lv.3+ 或毕业词牌 +1.2x 倍率（Lv.5/毕业再 +25 筹码）；打出 2+ 张符合条件且全对时额外 ×1.5！' },
+  { id: 'j_swift', name: '秒表幽灵', icon: '⏱️', art: './assets/art/j_swift.webp', rarity: '普通', archetype: '极速暴击', orderTag: '+倍', cost: 4, desc: '每次触发【极速暴击 SWIFT CRIT】，额外 +0.9x 倍率（建议放左侧喂给乘算小丑）！' }
 ];
 
 export const PLANET_POOL = [
-  { id: 'p_syllable_res', name: '韵律星图', shortName: '韵律星', icon: '🪐', cost: 4, comboIds: ['syllable_resonance'], desc: '永久升级【🎵 音节共鸣】：+16 筹码，+0.6x 倍率。' },
-  { id: 'p_syllable_str', name: '阶梯流星', shortName: '阶梯星', icon: '☄️', cost: 4, comboIds: ['syllable_straight'], desc: '永久升级【📶 音节阶梯顺子】：+20 筹码，+0.8x 倍率。' },
-  { id: 'p_pos_group', name: '词性星云', shortName: '词性星', icon: '🌙', cost: 4, comboIds: ['pos_pair', 'pos_three', 'pos_four'], desc: '永久升级全系【同词性组】(对子/三条/四条)：+15~20 筹码，+0.6~0.8x 倍率。' },
-  { id: 'p_spectrum', name: '全谱星域', shortName: '全谱星', icon: '🌌', cost: 5, comboIds: ['pos_spectrum', 'composite_harmony', 'composite_spectrum'], desc: '永久升级【四象全谱/同频复合】高阶牌型：+22~28 筹码，+0.9~1.2x 倍率。' },
-  { id: 'p_solo_duo', name: '重炮红矮星', shortName: '重炮星', icon: '🔴', cost: 4, comboIds: ['gesture_solo', 'gesture_duo'], desc: '永久升级【单张重炮 / 双子精炼】：+14 筹码，+0.5x 倍率。' },
-  { id: 'p_full_load', name: '齐发脉冲星', shortName: '齐发星', icon: '⚡', cost: 4, comboIds: ['gesture_full', 'gesture_chain'], desc: '永久升级【五卡满载齐发 / 多词连携】：+14~16 筹码，+0.5~0.6x 倍率。' }
+  { id: 'p_syllable_res', name: '韵律星图', shortName: '韵律星', icon: '🪐', art: './assets/art/p_syllable_res.webp', cost: 4, comboIds: ['syllable_resonance'], desc: '永久升级【🎵 音节共鸣】：+16 筹码，+0.6x 倍率。' },
+  { id: 'p_syllable_str', name: '阶梯流星', shortName: '阶梯星', icon: '☄️', art: './assets/art/p_syllable_str.svg', cost: 4, comboIds: ['syllable_straight'], desc: '永久升级【📶 音节阶梯顺子】：+20 筹码，+0.8x 倍率。' },
+  { id: 'p_pos_group', name: '词性星云', shortName: '词性星', icon: '🌙', art: './assets/art/p_pos_group.webp', cost: 4, comboIds: ['pos_pair', 'pos_three', 'pos_four'], desc: '永久升级全系【同词性组】(对子/三条/四条)：+15~20 筹码，+0.6~0.8x 倍率。' },
+  { id: 'p_spectrum', name: '全谱星域', shortName: '全谱星', icon: '🌌', art: './assets/art/p_spectrum.webp', cost: 5, comboIds: ['pos_spectrum', 'composite_harmony', 'composite_spectrum'], desc: '永久升级【四象全谱/同频复合】高阶牌型：+22~28 筹码，+0.9~1.2x 倍率。' },
+  { id: 'p_solo_duo', name: '重炮红矮星', shortName: '重炮星', icon: '🔴', art: './assets/art/p_solo_duo.webp', cost: 4, comboIds: ['gesture_solo', 'gesture_duo'], desc: '永久升级【单张重炮 / 双子精炼】：+14 筹码，+0.5x 倍率。' },
+  { id: 'p_full_load', name: '齐发脉冲星', shortName: '齐发星', icon: '⚡', art: './assets/art/p_full_load.svg', cost: 4, comboIds: ['gesture_full', 'gesture_chain'], desc: '永久升级【五卡满载齐发 / 多词连携】：+14~16 筹码，+0.5~0.6x 倍率。' }
 ];
 
 export const CONSUMABLE_POOL = [
-  { id: 'c_shift_pos', name: '变性面具', shortName: '变性面具', icon: '🎭', kind: 'utility', cost: 3, desc: '将选中的 1 张手牌词性在本局内顺位转换 (v.→n.→adj.→adv.)，轻松凑齐四象或三条！' },
-  { id: 'c_corrupt_ink', name: '深渊墨水', shortName: '深渊墨水', icon: '🖤', kind: 'utility', cost: 3, desc: '主动使选中的 1 张手牌加深 1 层黑化诅咒（最高 3 层黑金宿敌），高风险博取 ×6.0 破咒爆发！' },
-  { id: 'c_upgrade', name: '荧光升阶笔', shortName: '升阶笔', icon: '🖍️', kind: 'utility', cost: 3, desc: '使当前选中的 1~2 张词牌熟练度直接 +1 级（最高 Lv.5）！' },
-  { id: 'c_coat_holo', name: '全息镀层喷雾', shortName: '全息喷雾', icon: '💎', kind: 'coating', coatingId: 'holo', cost: 3, desc: '为选中的 1 张词牌永久镀上【全息镀层】（答对 +25 筹码）。' },
-  { id: 'c_coat_prism', name: '电弧棱镜涂装', shortName: '棱镜涂装', icon: '🔮', kind: 'coating', coatingId: 'prism', cost: 4, desc: '为选中的 1 张词牌永久镀上【电弧棱镜】（答对倍率 ×1.5）。' }
+  { id: 'c_shift_pos', name: '变性面具', shortName: '变性面具', icon: '🎭', art: './assets/art/c_shift_pos.webp', kind: 'utility', cost: 3, desc: '将选中的 1 张手牌词性在本局内顺位转换 (v.→n.→adj.→adv.)，轻松凑齐四象或三条！' },
+  { id: 'c_corrupt_ink', name: '深渊墨水', shortName: '深渊墨水', icon: '🖤', art: './assets/art/c_corrupt_ink.svg', kind: 'utility', cost: 3, desc: '主动使选中的 1 张手牌加深 1 层黑化诅咒（最高 3 层黑金宿敌），高风险博取 ×6.0 破咒爆发！' },
+  { id: 'c_upgrade', name: '荧光升阶笔', shortName: '升阶笔', icon: '🖍️', art: './assets/art/c_upgrade.svg', kind: 'utility', cost: 3, desc: '使当前选中的 1~2 张词牌熟练度直接 +1 级（最高 Lv.5）！' },
+  { id: 'c_coat_holo', name: '全息镀层喷雾', shortName: '全息喷雾', icon: '💎', art: './assets/art/c_coat_holo.webp', kind: 'coating', coatingId: 'holo', cost: 3, desc: '为选中的 1 张词牌永久镀上【全息镀层】（答对 +25 筹码）。' },
+  { id: 'c_coat_prism', name: '电弧棱镜涂装', shortName: '棱镜涂装', icon: '🔮', art: './assets/art/c_coat_prism.svg', kind: 'coating', coatingId: 'prism', cost: 4, desc: '为选中的 1 张词牌永久镀上【电弧棱镜】（答对倍率 ×1.5）。' }
 ];
 
 export const BLIND_STAGES = [

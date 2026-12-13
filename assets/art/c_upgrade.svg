@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#1a1c2d"/>
+      <stop offset="100%" stop-color="#131622"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5e3ba"/>
+      <stop offset="50%" stop-color="#cfa55b"/>
+      <stop offset="100%" stop-color="#8b662a"/>
+    </linearGradient>
+    <radialGradient id="dropGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#d8b46a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <!-- Warm luminous drop glow -->
+  <circle cx="88" cy="182" r="28" fill="url(#dropGlow)"/>
+  <!-- Angled fountain pen & brass nib -->
+  <g transform="translate(132,120) rotate(38)">
+    <!-- Ebony pen barrel -->
+    <rect x="-13" y="-72" width="26" height="62" rx="6" fill="#272434" stroke="#241c14" stroke-width="3"/>
+    <!-- Brass grip ring -->
+    <rect x="-15" y="-12" width="30" height="12" rx="3" fill="url(#brass)" stroke="#241c14" stroke-width="2.5"/>
+    <!-- Nib -->
+    <path d="M -13 0 L 13 0 L 18 28 L 0 64 L -18 28 Z" fill="url(#brass)" stroke="#241c14" stroke-width="2.8" stroke-linejoin="round"/>
+    <!-- Nib slit and breather hole -->
+    <line x1="0" y1="24" x2="0" y2="62" stroke="#241c14" stroke-width="2.2"/>
+    <circle cx="0" cy="22" r="4.2" fill="#241c14"/>
+  </g>
+  <!-- Champagne-gold ink drop -->
+  <path d="M 88 168 Q 98 182 95 190 A 8 8 0 1 1 81 190 Q 78 182 88 168 Z" fill="#f6e3a8" stroke="#241c14" stroke-width="2"/>
+  <circle cx="85" cy="189" r="2.2" fill="#ffffff" opacity="0.8"/>
+</svg>

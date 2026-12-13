@@ -4,15 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>WORD BALATRO · 霓虹词场</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/tailwind.css" />
   <link rel="stylesheet" href="./styles/neon.css" />
 </head>
 <body class="flex flex-col min-h-dvh">
   <div class="cyber-bg"></div>
   <div class="cyber-grid-floor"></div>
+  <div id="desk-ambient-heat" class="desk-ambient-heat"></div>
   <div id="nemesis-alarm-vignette" class="nemesis-alarm-vignette hidden"></div>
 
   <!-- Particle Canvas Overlay -->
@@ -25,7 +23,7 @@
        TOP HUD: DECK LOBBY, DIFFICULTY PILLS, TARGET SCORE, HANDS, DISCARDS, COINS
        ===================================================================== -->
   <header class="w-full max-w-[1420px] mx-auto px-2 sm:px-3 pt-1.5 sm:pt-2 pb-1">
-    <div class="bg-[#0d0720]/95 border border-purple-500/35 rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2 lg:py-1.5 xl:px-4 xl:py-2.5 shadow-[0_6px_24px_rgba(0,0,0,0.5)]">
+    <div class="desk-header-ledger rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2 lg:py-1.5 xl:px-4 xl:py-2.5">
       <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 xl:gap-3">
         <!-- Brand + Deck & Difficulty -->
         <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
@@ -90,10 +88,11 @@
       </div>
 
       <!-- Dedicated Full-Width Blind Target Progress Row -->
-      <div id="target-bar-row" class="mt-1.5 sm:mt-2 lg:mt-1 xl:mt-2 w-full bg-[#070312]/95 border border-purple-400/35 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2.5 lg:py-1 xl:py-2.5 flex items-center gap-3">
+      <div id="target-bar-row" class="desk-target-groove mt-1.5 sm:mt-2 lg:mt-1 xl:mt-2 w-full rounded-xl px-3 py-1.5 sm:px-4 sm:py-2.5 lg:py-1 xl:py-2.5 flex items-center gap-3">
         <span class="text-[10px] sm:text-[11px] font-extrabold text-slate-300 tracking-wider whitespace-nowrap shrink-0">🎯 TARGET</span>
-        <div class="flex-1 h-2.5 sm:h-3 lg:h-2.5 xl:h-3 bg-slate-800/90 rounded-full overflow-hidden">
-          <div id="score-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+        <div id="score-progress-track" class="flex-1 h-2.5 sm:h-3 lg:h-2.5 xl:h-3 bg-slate-800/90 rounded-full overflow-hidden relative">
+          <div id="score-progress-trail" class="score-progress-trail absolute inset-y-0 left-0 rounded-full" style="width: 0%"></div>
+          <div id="score-progress-bar" class="relative z-10 h-full bg-gradient-to-r from-sky-400 via-indigo-400 to-amber-300 rounded-full" style="width: 0%"></div>
         </div>
         <span class="font-mono-num text-[10px] sm:text-[11px] font-bold whitespace-nowrap shrink-0">
           <span id="current-score" class="text-cyan-300 text-xs sm:text-sm font-black drop-shadow-[0_0_8px_rgba(34,211,238,0.45)]">0</span>
@@ -102,12 +101,19 @@
         </span>
       </div>
 
-      <div id="boss-banner" class="hidden mt-1.5 pt-1.5 border-t border-pink-500/30 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
-        <div class="flex items-center gap-1.5 text-pink-300 font-bold truncate">
-          <span class="px-1.5 py-0.5 rounded bg-pink-600 text-white text-[9px] font-black uppercase shrink-0">BOSS 词缀</span>
+      <div id="boss-banner" class="hidden mt-1.5 pt-1.5 border-t border-amber-300/20 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+        <div class="flex items-center gap-1.5 text-rose-200 font-bold truncate">
+          <span id="boss-wax-seal" class="boss-wax-seal w-5 h-5 sm:w-6 sm:h-6 inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 32 32" class="w-full h-full drop-shadow-[0_2px_4px_rgba(0,0,0,0.75)]">
+              <path d="M16 2 C18.5 2 20 3.8 22.3 4.3 C24.6 4.8 26.8 4.4 28 6.4 C29.2 8.4 28.2 10.6 29 12.8 C29.8 15 31 16.8 30 19.1 C29 21.4 27 22.2 26.2 24.4 C25.4 26.6 25.1 28.8 22.8 29.4 C20.5 30 18.5 28.8 16 29 C13.5 29.2 11.5 30 9.2 29.4 C6.9 28.8 6.6 26.6 5.8 24.4 C5 22.2 3 21.4 2 19.1 C1 16.8 2.2 15 3 12.8 C3.8 10.6 2.8 8.4 4 6.4 C5.2 4.4 7.4 4.8 9.7 4.3 C12 3.8 13.5 2 16 2 Z" fill="#8f1d32" stroke="#d8b46a" stroke-width="1.2"/>
+              <circle cx="16" cy="16" r="9.2" fill="#6f1426" stroke="#e9c46a" stroke-width="0.9" opacity="0.9"/>
+              <path d="M11.5 19.5 L12.8 13.2 L16 15.8 L19.2 13.2 L20.5 19.5 Z" fill="#f3d896"/>
+            </svg>
+          </span>
+          <span class="px-1.5 py-0.5 rounded bg-rose-900/90 border border-amber-300/40 text-amber-100 text-[9px] font-black uppercase shrink-0">BOSS 封印</span>
           <span id="boss-rule-text" class="truncate"></span>
         </div>
-        <span class="text-pink-400/80 text-[10px] shrink-0">通关高额赏金</span>
+        <span class="text-amber-300/85 text-[10px] shrink-0">破封高额赏金</span>
       </div>
     </div>
   </header>
@@ -117,7 +123,7 @@
        ===================================================================== -->
   <main id="main-arena" class="w-full max-w-[1420px] mx-auto px-2 sm:px-3 pt-1 pb-2 flex flex-col justify-start gap-2 sm:gap-2.5 lg:gap-2">
     <section class="grid grid-cols-12 gap-1.5 sm:gap-3 shrink-0">
-      <div class="col-span-12 sm:col-span-8 bg-[#0c061d]/90 border border-purple-500/30 rounded-xl sm:rounded-2xl p-1.5 sm:p-2 xl:p-2.5">
+      <div class="col-span-12 sm:col-span-8 desk-tray-felt rounded-xl sm:rounded-2xl p-1.5 sm:p-2 xl:p-2.5">
         <div class="flex items-center justify-between mb-1 px-0.5">
           <span class="text-[10px] sm:text-xs font-extrabold text-purple-300 tracking-wider flex items-center gap-1 whitespace-nowrap">
             🃏 小丑牌 <span id="joker-count" class="text-slate-400 font-mono-num">(0/4)</span>
@@ -127,7 +133,7 @@
         <div id="joker-slots" class="grid grid-cols-4 gap-1.5 sm:gap-2 min-h-[54px] sm:min-h-[84px] lg:min-h-[72px] xl:min-h-[78px]"></div>
       </div>
 
-      <div class="col-span-12 sm:col-span-4 bg-[#0c061d]/90 border border-cyan-500/30 rounded-xl sm:rounded-2xl p-1.5 sm:p-2 xl:p-2.5">
+      <div class="col-span-12 sm:col-span-4 desk-tray-felt rounded-xl sm:rounded-2xl p-1.5 sm:p-2 xl:p-2.5">
         <div class="flex items-center justify-between mb-1 px-0.5 gap-1">
           <span class="text-[10px] sm:text-xs font-extrabold text-cyan-300 tracking-wider flex items-center gap-1 whitespace-nowrap">
             ⚡ 消耗品 <span id="consumable-count" class="text-slate-400 font-mono-num">(0/2)</span>
@@ -138,7 +144,7 @@
       </div>
     </section>
 
-    <section id="hand-section" class="flex flex-col bg-[#0a0518]/80 border border-slate-700/40 rounded-2xl p-2 sm:p-3 xl:p-3.5 shrink-0">
+    <section id="hand-section" class="desk-hand-surface flex flex-col rounded-2xl p-2 sm:p-3 xl:p-3.5 shrink-0">
       <div class="flex items-center justify-between mb-1 sm:mb-1.5 px-0.5 shrink-0">
         <div class="flex items-center gap-1.5">
           <span class="text-[11px] sm:text-xs font-extrabold text-slate-300 tracking-wider">HAND</span>
@@ -146,6 +152,14 @@
           <span class="text-[10px] text-slate-400 hidden sm:inline">点选 1~5 张词牌（悬停可看助记）</span>
         </div>
         <div class="flex items-center gap-1.5">
+          <button id="physical-draw-pile" type="button" class="physical-draw-pile relative flex items-center gap-1.5 pl-1.5 pr-2 py-0.5 sm:py-1 rounded-lg transition active:scale-95" aria-label="剩余牌堆">
+            <span class="draw-pile-stack relative inline-block w-3.5 h-4 shrink-0">
+              <span class="draw-pile-layer draw-pile-layer-3"></span>
+              <span class="draw-pile-layer draw-pile-layer-2"></span>
+              <span class="draw-pile-layer draw-pile-layer-1"></span>
+            </span>
+            <span id="draw-pile-count" class="font-mono-num text-[10px] sm:text-[11px] font-black text-amber-200/90 leading-none">18</span>
+          </button>
           <button id="btn-sort-tier" type="button" class="px-2 py-0.5 sm:py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-[10px] sm:text-[11px] font-bold text-slate-300 transition">
             按等级
           </button>
@@ -158,25 +172,25 @@
       <div id="hand-container" class="flex flex-wrap justify-center content-center gap-2 sm:gap-3 lg:grid lg:grid-cols-7 lg:grid-rows-1 lg:items-center lg:content-center lg:gap-3.5 px-0.5 sm:px-2 lg:px-3 pt-3 pb-1.5 sm:pt-4 sm:pb-2 lg:pt-2 lg:pb-1 xl:py-2"></div>
     </section>
 
-    <section id="dock-section" class="bg-[#0e0722]/98 border border-cyan-500/35 rounded-2xl p-2 sm:p-2.5 lg:p-2 xl:p-2.5 shadow-[0_-6px_28px_rgba(0,0,0,0.65)] shrink-0">
+    <section id="dock-section" class="desk-dock-console rounded-2xl p-2 sm:p-2.5 lg:p-2 xl:p-2.5 shrink-0">
       <div class="flex flex-col gap-1.5 sm:gap-2">
         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-1">
           <div id="combo-name" class="text-xs sm:text-base font-black text-white tracking-wide leading-snug">选 1~5 张词牌出击</div>
           <div id="combo-desc" class="text-[10px] sm:text-xs text-purple-300/85 leading-snug">凑词性、音节或手势牌型</div>
         </div>
 
-        <div id="dock-score-row" class="flex items-center justify-between gap-2 sm:gap-3 bg-[#060210]/95 border border-purple-500/35 rounded-xl p-1.5 sm:p-2">
-          <div id="preview-chips-box" class="flex-1 bg-cyan-950/75 border border-cyan-400/45 rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-4 sm:py-2 text-center flex flex-col items-center justify-center gap-0.5">
+        <div id="dock-score-row" class="desk-score-well flex items-center justify-between gap-2 sm:gap-3 rounded-xl p-1.5 sm:p-2">
+          <div id="preview-chips-box" class="score-plaque-chips flex-1 bg-cyan-950/75 border border-cyan-400/45 rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-4 sm:py-2 text-center flex flex-col items-center justify-center gap-0.5">
             <div class="text-[8px] sm:text-[9px] font-bold text-cyan-300 uppercase">CHIPS</div>
             <div id="preview-chips" class="font-mono-num text-xs sm:text-lg font-black text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.45)] leading-tight">0</div>
           </div>
           <span class="text-pink-400 font-black text-xs sm:text-lg shrink-0">×</span>
-          <div id="preview-mult-box" class="flex-1 bg-pink-950/75 border border-pink-400/45 rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-4 sm:py-2 text-center flex flex-col items-center justify-center gap-0.5">
+          <div id="preview-mult-box" class="score-plaque-mult flex-1 bg-pink-950/75 border border-pink-400/45 rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-4 sm:py-2 text-center flex flex-col items-center justify-center gap-0.5">
             <div class="text-[8px] sm:text-[9px] font-bold text-pink-300 uppercase">MULT</div>
             <div id="preview-mult" class="font-mono-num text-xs sm:text-lg font-black text-pink-400 drop-shadow-[0_0_8px_rgba(244,114,182,0.45)] leading-tight">0</div>
           </div>
           <span class="text-emerald-300 font-black text-xs sm:text-lg shrink-0">×</span>
-          <div id="preview-acc-box" class="flex-1 bg-emerald-950/65 border border-emerald-400/45 rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-4 sm:py-2 text-center flex flex-col items-center justify-center gap-0.5">
+          <div id="preview-acc-box" class="score-plaque-acc flex-1 bg-emerald-950/65 border border-emerald-400/45 rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-4 sm:py-2 text-center flex flex-col items-center justify-center gap-0.5">
             <div id="preview-acc-rate" class="text-[8px] sm:text-[9px] font-bold text-emerald-300 uppercase">ACC 新局</div>
             <div id="preview-acc" class="font-mono-num text-xs sm:text-lg font-black text-emerald-300 drop-shadow-[0_0_8px_rgba(52,211,153,0.42)] leading-tight">1.00</div>
           </div>

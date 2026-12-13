@@ -1,11 +1,39 @@
 /**
- * Zero-dependency Web Audio API Synthwave Sound Engine.
+ * Dual-Track Hybrid Sound Engine: Real Foley Samples + Zero-Dependency Web Audio Synth.
  * Supports:
- * - Filtered noise chip-clack transients
- * - Escalating combo pitches & distinct coating timbres
+ * - Manifest-driven OGG/MP3/WAV Foley preloading with randomized pitch jitter & reverb send
+ * - Automatic zero-error fallback to procedural synth voices when samples are not installed
+ * - Escalating combo pitches, coating timbres & brass/cardstock foley transients
  * - 3-Tier Curse shatter & held-penalty drones
- * - Overdriven WaveShaper sub-bass for Nuke finale
+ * - Overdriven WaveShaper sub-bass & SFX bus dynamics compression
  */
+
+export const SFX_CATALOG = Object.freeze({
+  card_hover: { file: 'card_hover.ogg', label: '轻掠卡纸', desc: '指针掠过手牌的轻微卡纸摩擦', defaultGain: 0.22, defaultJitter: 0.06 },
+  card_select: { file: 'card_select.ogg', label: '抽起选牌', desc: '选中抬起词牌的脆响', defaultGain: 0.48, defaultJitter: 0.05 },
+  card_deselect: { file: 'card_deselect.ogg', label: '放回牌面', desc: '取消选牌落回桌面', defaultGain: 0.36, defaultJitter: 0.05 },
+  card_deal: { file: 'card_deal.ogg', label: '发牌出鞘', desc: '发牌飞入与黑市翻新牌面', defaultGain: 0.42, defaultJitter: 0.06 },
+  chip_thock: { file: 'chip_thock.ogg', label: '筹码顿响', desc: '逐牌结算与筹码推进敲击', defaultGain: 0.56, defaultJitter: 0.055 },
+  joker_click: { file: 'joker_click.ogg', label: '机关锁扣', desc: '小丑与遗物黄铜机关点火', defaultGain: 0.54, defaultJitter: 0.05 },
+  mult_slash: { file: 'mult_slash.ogg', label: '倍率斩击', desc: '乘算倍率跳变金属清响', defaultGain: 0.58, defaultJitter: 0.05 },
+  crit_chime: { file: 'crit_chime.ogg', label: '暴击风铃', desc: '极速暴击、QTE 连击与准确率高光', defaultGain: 0.52, defaultJitter: 0.045 },
+  curse_shatter: { file: 'curse_shatter.ogg', label: '暗晶破咒', desc: '错词破咒与 Boss 火漆封印碎裂', defaultGain: 0.68, defaultJitter: 0.045 },
+  exorcism_bell: { file: 'exorcism_bell.ogg', label: '净尘铜钟', desc: '深渊宿敌词彻底洗白', defaultGain: 0.60, defaultJitter: 0.035 },
+  impact_riser: { file: 'impact_riser.ogg', label: '蓄力抽空', desc: '高潮合分撞击前的短促升压', defaultGain: 0.52, defaultJitter: 0.03 },
+  impact_heavy: { file: 'impact_heavy.ogg', label: '重磅轰击', desc: 'Surge / Nuke / Overkill 炮弹砸击', defaultGain: 0.78, defaultJitter: 0.04 },
+  impact_light: { file: 'impact_light.ogg', label: '轻锤落地', desc: '普通合分落地与补刀过关', defaultGain: 0.54, defaultJitter: 0.05 },
+  coin_clink: { file: 'coin_clink.ogg', label: '黄铜钱币', desc: '过关赏金与黑市购入钱币声', defaultGain: 0.48, defaultJitter: 0.055 },
+  error_thud: { file: 'error_thud.ogg', label: '低沉误触', desc: '答错或留手诅咒扣分提醒', defaultGain: 0.48, defaultJitter: 0.05 }
+});
+
+const sfxBuffers = new Map();
+let sfxBusGain = null;
+let sfxManifestPromise = null;
+let sfxManifestState = {
+  loaded: false,
+  installedCount: 0,
+  failedKeys: []
+};
 
 let audioCtx = null;
 let masterCompressor = null;
@@ -100,6 +128,11 @@ export function initAudio() {
         masterCompressor.release.setValueAtTime(0.15, audioCtx.currentTime);
         masterCompressor.connect(audioCtx.destination);
       }
+      try {
+        sfxBusGain = audioCtx.createGain();
+        sfxBusGain.gain.setValueAtTime(0.92, audioCtx.currentTime);
+        sfxBusGain.connect(getOutputNode());
+      } catch (_) {}
       if (typeof audioCtx.createConvolver === 'function') {
         try {
           reverbNode = audioCtx.createConvolver();
@@ -129,6 +162,150 @@ export function initAudio() {
   }
   if (audioCtx && soundEnabled && bgmEnabled) {
     ensureBgmStarted();
+  }
+  if (audioCtx && !sfxManifestPromise && typeof fetch === 'function') {
+    void preloadSfxSamples();
+  }
+}
+
+export function registerSfxBuffer(key, audioBuffer) {
+  if (!key || !SFX_CATALOG[key] || !audioBuffer) return false;
+  sfxBuffers.set(key, audioBuffer);
+  return true;
+}
+
+export function unregisterSfxBuffer(key) {
+  return sfxBuffers.delete(key);
+}
+
+export function getSfxStatus() {
+  return {
+    totalSlots: Object.keys(SFX_CATALOG).length,
+    loadedCount: sfxBuffers.size,
+    loadedKeys: Array.from(sfxBuffers.keys()),
+    manifestLoaded: sfxManifestState.loaded,
+    installedCount: sfxManifestState.installedCount,
+    failedKeys: [...sfxManifestState.failedKeys]
+  };
+}
+
+const DEFAULT_SFX_MANIFEST_URL = new URL('../../assets/sfx/manifest.json', import.meta.url).href;
+
+export async function preloadSfxSamples(manifestUrl = DEFAULT_SFX_MANIFEST_URL) {
+  if (typeof window === 'undefined' || typeof fetch !== 'function') {
+    return getSfxStatus();
+  }
+  if (sfxManifestPromise) {
+    return sfxManifestPromise;
+  }
+  sfxManifestPromise = (async () => {
+    try {
+      const resolvedManifestUrl = new URL(manifestUrl, window.location.href).href;
+      const resp = await fetch(resolvedManifestUrl, { cache: 'no-store' });
+      if (!resp.ok) {
+        return getSfxStatus();
+      }
+      const manifest = await resp.json();
+      sfxManifestState.loaded = true;
+      const samplesMap = manifest && typeof manifest.samples === 'object' && manifest.samples
+        ? manifest.samples
+        : {};
+      const appRootUrl = new URL('../../', import.meta.url).href;
+      const baseDirUrl = manifest?.basePath
+        ? new URL(manifest.basePath.endsWith('/') ? manifest.basePath : `${manifest.basePath}/`, appRootUrl).href
+        : new URL('./', resolvedManifestUrl).href;
+      const rawInstalled = Array.isArray(manifest?.installed) ? manifest.installed : [];
+      const keysToLoad = rawInstalled.includes('*')
+        ? Object.keys(SFX_CATALOG)
+        : rawInstalled.filter(k => Boolean(SFX_CATALOG[k]));
+      sfxManifestState.installedCount = keysToLoad.length;
+
+      if (!keysToLoad.length || !audioCtx) {
+        return getSfxStatus();
+      }
+
+      const failed = [];
+      await Promise.all(keysToLoad.map(async (key) => {
+        if (sfxBuffers.has(key)) return;
+        const fileName = samplesMap[key] || SFX_CATALOG[key]?.file;
+        if (!fileName) return;
+        try {
+          const audioResp = await fetch(new URL(fileName, baseDirUrl).href);
+          if (!audioResp.ok) {
+            failed.push(key);
+            return;
+          }
+          const arrBuf = await audioResp.arrayBuffer();
+          const decoded = await audioCtx.decodeAudioData(arrBuf.slice(0));
+          sfxBuffers.set(key, decoded);
+        } catch (_) {
+          failed.push(key);
+        }
+      }));
+      sfxManifestState.failedKeys = failed;
+    } catch (_) {
+      // Manifest absent or offline: cleanly stick to procedural synth fallback
+    }
+    return getSfxStatus();
+  })();
+  return sfxManifestPromise;
+}
+
+export function playFoleySample(key, opts = {}) {
+  if (!soundEnabled || typeof window === 'undefined') return false;
+  const buffer = sfxBuffers.get(key);
+  if (!buffer) return false;
+  try {
+    initAudio();
+    if (!audioCtx) return false;
+    const meta = SFX_CATALOG[key] || {};
+    const gainVal = Math.max(0.001, Math.min(1.5, opts.gain ?? meta.defaultGain ?? 0.6));
+    const baseRate = opts.rate ?? 1.0;
+    const jitter = opts.jitter ?? meta.defaultJitter ?? 0.055;
+    const delay = Math.max(0, opts.delay || 0);
+    const wet = opts.wetReverb ?? 0.12;
+    const maxDuration = Math.max(0, opts.maxDuration || 0);
+
+    const startTime = audioCtx.currentTime + delay;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    const rateJitter = jitter > 0 ? (Math.random() * 2 - 1) * jitter : 0;
+    const finalRate = Math.max(0.45, Math.min(2.6, baseRate * (1 + rateJitter)));
+    src.playbackRate.setValueAtTime(finalRate, startTime);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(gainVal, startTime);
+
+    const busTarget = sfxBusGain || getOutputNode();
+    gain.connect(busTarget);
+    if (wet && reverbSendGain) {
+      if (typeof wet === 'number' && wet > 0 && wet < 1) {
+        const wetGain = audioCtx.createGain();
+        wetGain.gain.setValueAtTime(wet, startTime);
+        gain.connect(wetGain);
+        wetGain.connect(reverbSendGain);
+      } else {
+        gain.connect(reverbSendGain);
+      }
+    }
+
+    if (maxDuration > 0) {
+      const stopAt = startTime + maxDuration;
+      gain.gain.setValueAtTime(gainVal, Math.max(startTime, stopAt - 0.02));
+      gain.gain.exponentialRampToValueAtTime(0.0001, stopAt);
+      src.start(startTime);
+      src.stop(stopAt + 0.01);
+    } else {
+      src.start(startTime);
+    }
+
+    src.onended = () => {
+      try { src.disconnect(); } catch (_) {}
+      try { gain.disconnect(); } catch (_) {}
+    };
+    return true;
+  } catch (_) {
+    return false;
   }
 }
 
@@ -394,6 +571,9 @@ export function playCardHoverTick() {
   const nowMs = performance.now();
   if (nowMs - lastHoverTickAt < 65) return;
   lastHoverTickAt = nowMs;
+  if (playFoleySample('card_hover', { gain: 0.22, rate: 1.02, jitter: 0.06, wetReverb: 0.03, maxDuration: 0.1 })) {
+    return;
+  }
   playNoiseClack(0.010, 4200, 0.026, 0);
   playTone(2150, 'sine', 0.025, 0.022, 0);
 }
@@ -402,6 +582,18 @@ export function playIgnitionPulse(stepIndex = 1, kind = 'card', tier = 'high') {
   if (!soundEnabled || typeof window === 'undefined') return;
   const idx = Math.min(7, Math.max(0, stepIndex - 1));
   const freq = PENTATONIC_SCALE[idx];
+  const foleyKey = kind === 'joker'
+    ? 'joker_click'
+    : kind === 'accuracy'
+      ? (tier === 'low' ? 'error_thud' : 'crit_chime')
+      : 'chip_thock';
+  const foleyRate = kind === 'accuracy' && tier === 'low' ? 0.96 : 1 + idx * 0.04;
+  if (playFoleySample(foleyKey, { gain: kind === 'card' ? 0.52 : 0.56, rate: foleyRate, jitter: 0.05, wetReverb: kind === 'accuracy' ? 0.2 : 0.1 })) {
+    if (!(kind === 'accuracy' && tier === 'low')) {
+      playTone(freq * (kind === 'accuracy' ? 1.25 : 1), 'sine', 0.09, 0.055, 0, kind === 'accuracy');
+    }
+    return;
+  }
   if (kind === 'card') {
     playNoiseClack(0.014, 3400, 0.065, 0);
     playTone(freq, 'triangle', 0.09, 0.14, 0);
@@ -431,6 +623,11 @@ export function playIgnitionPulse(stepIndex = 1, kind = 'card', tier = 'high') {
 
 export function playShopRefreshFlip() {
   if (!soundEnabled || typeof window === 'undefined') return;
+  if (playFoleySample('card_deal', { gain: 0.44, rate: 1.08, jitter: 0.06, wetReverb: 0.08 })) {
+    playFoleySample('card_deal', { gain: 0.34, rate: 1.15, jitter: 0.06, delay: 0.07, wetReverb: 0.08 });
+    playTone(659.25, 'triangle', 0.06, 0.05, 0.02);
+    return;
+  }
   for (let i = 0; i < 4; i++) {
     const delay = i * 0.055;
     playNoiseClack(0.018, 2400 + i * 350, 0.075, delay);
@@ -440,6 +637,12 @@ export function playShopRefreshFlip() {
 
 export function playShopPurchaseClink(itemType = 'joker') {
   if (!soundEnabled || typeof window === 'undefined') return;
+  if (playFoleySample('coin_clink', { gain: 0.55, rate: itemType === 'planet' ? 1.1 : 1.0, jitter: 0.045, wetReverb: 0.16 })) {
+    if (itemType === 'planet') {
+      playTone(1318.5, 'sine', 0.14, 0.07, 0.03, true);
+    }
+    return;
+  }
   playNoiseClack(0.020, 4600, 0.10, 0);
   playTone(1567.98, 'sine', 0.10, 0.12, 0);
   playTone(2093.0, 'sine', 0.09, 0.09, 0.02);
@@ -457,18 +660,29 @@ export function playShopPurchaseClink(itemType = 'joker') {
 }
 
 export function playCardSelectSound(selectedCount) {
+  const f = PENTATONIC_SCALE[Math.min(Math.max(0, selectedCount - 1), 4)];
+  if (playFoleySample('card_select', { gain: 0.48, rate: 1 + Math.min(selectedCount, 6) * 0.035, jitter: 0.05, wetReverb: 0.06 })) {
+    playTone(f, 'triangle', 0.065, 0.045);
+    return;
+  }
   playNoiseClack(0.022, 3400, 0.085, 0);
   playNoiseClack(0.015, 2100, 0.05, 0.012);
-  const f = PENTATONIC_SCALE[Math.min(Math.max(0, selectedCount - 1), 4)];
   playTone(f, 'triangle', 0.085, 0.13);
 }
 
 export function playCardDeselectSound() {
+  if (playFoleySample('card_deselect', { gain: 0.36, rate: 0.96, jitter: 0.05, wetReverb: 0.04 })) {
+    return;
+  }
   playNoiseClack(0.018, 1900, 0.06, 0);
   playTone(293.66, 'sine', 0.06, 0.10);
 }
 
 export function playDealShuffleSound() {
+  if (playFoleySample('card_deal', { gain: 0.42, rate: 1.0, jitter: 0.06, wetReverb: 0.05 })) {
+    playFoleySample('card_deal', { gain: 0.34, rate: 1.06, jitter: 0.06, delay: 0.045, wetReverb: 0.05 });
+    return;
+  }
   for (let i = 0; i < 3; i++) {
     playNoiseClack(0.02, 2700 + i * 350, 0.065, i * 0.038);
   }
@@ -476,17 +690,32 @@ export function playDealShuffleSound() {
 
 export function playCritChime(comboStep) {
   const base = 440 * Math.pow(1.12, comboStep);
+  if (playFoleySample('crit_chime', { gain: 0.56, rate: 0.96 + Math.min(comboStep, 6) * 0.05, jitter: 0.04, wetReverb: 0.22 })) {
+    playTone(base * 1.5, 'sine', 0.14, 0.065, 0.02, true);
+    return;
+  }
   playTone(base, 'sine', 0.14, 0.18, 0);
   playTone(base * 1.5, 'triangle', 0.22, 0.2, 0.05);
 }
 
 export function playCascadeTick(comboIndex, isMiss = false) {
   if (isMiss) {
+    if (playFoleySample('error_thud', { gain: 0.48, rate: 0.96, jitter: 0.05, wetReverb: 0.08 })) {
+      return;
+    }
     playTone(170, 'sawtooth', 0.16, 0.2);
     return;
   }
   const idx = Math.min(Math.max(0, comboIndex - 1), PENTATONIC_SCALE.length - 1);
   const freq = PENTATONIC_SCALE[idx];
+  if (playFoleySample('chip_thock', { gain: 0.58, rate: 1 + Math.min(comboIndex, 10) * 0.045, jitter: 0.055, wetReverb: 0.12 })) {
+    // Preserve musical ascending combo pitch bed subtly beneath the real tabletop thock
+    playTone(freq, 'triangle', 0.10, 0.065, 0);
+    if (comboIndex >= 3) {
+      playTone(freq * 1.5, 'sine', 0.09, 0.04, 0.012);
+    }
+    return;
+  }
   // Chunky poker-chip thock + crisp clack + layered pentatonic chord voice
   playFreqSweep(195, 72, 'triangle', 0.065, 0.24, 0);
   playNoiseClack(0.02, 2400 + Math.min(comboIndex, 10) * 200, 0.14);
@@ -500,6 +729,10 @@ export function playCascadeTick(comboIndex, isMiss = false) {
 export function playJokerPing(comboIndex) {
   const idx = Math.min(Math.max(0, comboIndex + 1), PENTATONIC_SCALE.length - 1);
   const freq = PENTATONIC_SCALE[idx];
+  if (playFoleySample('joker_click', { gain: 0.54, rate: 1 + Math.min(comboIndex, 8) * 0.04, jitter: 0.05, wetReverb: 0.16 })) {
+    playTone(freq * 1.5, 'sine', 0.11, 0.055, 0.015, true);
+    return;
+  }
   playNoiseClack(0.018, 3600, 0.11);
   playFreqSweep(170, 62, 'sine', 0.08, 0.2, 0);
   playTone(freq, 'triangle', 0.15, 0.24, 0);
@@ -509,6 +742,11 @@ export function playJokerPing(comboIndex) {
 export function playMultSlash(comboIndex = 1, isMega = false) {
   const idx = Math.min(Math.max(0, comboIndex + 2), PENTATONIC_SCALE.length - 1);
   const freq = PENTATONIC_SCALE[idx];
+  if (playFoleySample('mult_slash', { gain: isMega ? 0.68 : 0.56, rate: 1 + Math.min(comboIndex, 8) * 0.045, jitter: 0.05, wetReverb: 0.22 })) {
+    playFreqSweep(isMega ? 145 : 115, 42, 'sine', 0.12, isMega ? 0.16 : 0.10, 0, isMega, true);
+    playTone(freq * 2, 'triangle', 0.14, 0.075, 0.02, true);
+    return;
+  }
   playNoiseClack(0.032, 4200, isMega ? 0.22 : 0.16, 0);
   playFreqSweep(isMega ? 150 : 120, 42, 'sine', 0.14, isMega ? 0.30 : 0.20, 0, isMega, true);
   playTone(freq, 'sawtooth', 0.13, isMega ? 0.16 : 0.11, 0.01, true);
@@ -516,6 +754,10 @@ export function playMultSlash(comboIndex = 1, isMega = false) {
 }
 
 export function playExorcismBell(curseLevel = 2) {
+  if (playFoleySample('exorcism_bell', { gain: curseLevel >= 3 ? 0.72 : 0.56, rate: curseLevel >= 3 ? 0.95 : 1.02, jitter: 0.035, wetReverb: 0.34 })) {
+    playTone(curseLevel >= 3 ? 1046.5 : 880, 'sine', 0.28, 0.06, 0.02, true);
+    return;
+  }
   const partials = curseLevel >= 3 ? [523.25, 1046.5, 1580, 2410] : [440, 880, 1340, 2020];
   partials.forEach((f, idx) => {
     playTone(f, 'sine', 0.42 - idx * 0.05, 0.14 / (idx * 0.6 + 1), idx * 0.012, true);
@@ -523,6 +765,15 @@ export function playExorcismBell(curseLevel = 2) {
 }
 
 export function playRelicSignature(jokerId, comboIndex = 1) {
+  if (jokerId === 'j_solo_cannon' || jokerId === 'j_spectrum_prism') {
+    playMultSlash(comboIndex, jokerId === 'j_spectrum_prism');
+    return;
+  }
+  if (playFoleySample('joker_click', { gain: 0.56, rate: 1 + Math.min(comboIndex, 8) * 0.04, jitter: 0.05, wetReverb: 0.16 })) {
+    const accentFreq = jokerId === 'j_swift' ? 1318.51 : jokerId === 'j_bounty_relay' ? 1567.98 : 783.99;
+    playTone(accentFreq, 'sine', 0.12, 0.065, 0.02, true);
+    return;
+  }
   if (jokerId === 'j_swift') {
     playNoiseClack(0.012, 4800, 0.13, 0);
     playNoiseClack(0.012, 3600, 0.13, 0.045);
@@ -541,14 +792,16 @@ export function playRelicSignature(jokerId, comboIndex = 1) {
     playTone(1567.98, 'triangle', 0.15, 0.18, 0.06, true);
     return;
   }
-  if (jokerId === 'j_solo_cannon' || jokerId === 'j_spectrum_prism') {
-    playMultSlash(comboIndex, jokerId === 'j_spectrum_prism');
-    return;
-  }
   playJokerPing(comboIndex);
 }
 
 export function playScoreBombHit(isNuke = false) {
+  if (playFoleySample(isNuke ? 'impact_heavy' : 'impact_light', { gain: isNuke ? 0.78 : 0.56, rate: isNuke ? 0.96 : 1.04, jitter: 0.045, wetReverb: 0.24 })) {
+    if (isNuke) {
+      playFreqSweep(110, 38, 'sine', 0.18, 0.18, 0, true, true);
+    }
+    return;
+  }
   playNoiseClack(0.035, 3600, isNuke ? 0.20 : 0.14, 0);
   playFreqSweep(isNuke ? 160 : 130, 48, 'sine', 0.16, isNuke ? 0.30 : 0.20, 0, isNuke, true);
   playTone(1318.51, 'sine', 0.16, 0.14, 0.01, true);
@@ -558,6 +811,10 @@ export function playScoreBombHit(isNuke = false) {
 export function playQteComboHit(streakCount = 1, isSwift = false) {
   const idx = Math.min(Math.max(0, streakCount - 1), PENTATONIC_SCALE.length - 1);
   const f = PENTATONIC_SCALE[idx];
+  if (playFoleySample('crit_chime', { gain: isSwift ? 0.62 : 0.50, rate: 0.96 + Math.min(streakCount, 7) * 0.045, jitter: 0.045, wetReverb: isSwift ? 0.24 : 0.14 })) {
+    playTone(f * 1.5, 'sine', 0.14, isSwift ? 0.08 : 0.05, 0.02, isSwift);
+    return;
+  }
   playNoiseClack(0.016, 3200, 0.10, 0);
   playTone(f, 'triangle', 0.14, 0.20, 0, isSwift);
   playTone(f * 1.5, 'sine', 0.18, 0.16, 0.03, isSwift);
@@ -573,6 +830,9 @@ export function playQteHeartbeat() {
 
 export function playImpactRiser(durationSec = 0.15) {
   if (!soundEnabled || typeof window === 'undefined') return;
+  if (playFoleySample('impact_riser', { gain: 0.52, rate: 1.0, jitter: 0.03, wetReverb: 0.2, maxDuration: durationSec })) {
+    return;
+  }
   try {
     initAudio();
     if (!audioCtx) return;
@@ -607,6 +867,9 @@ export function playImpactRiser(durationSec = 0.15) {
 }
 
 export function playCashoutTick(stepIndex = 0) {
+  if (playFoleySample('coin_clink', { gain: 0.52, rate: 0.96 + Math.min(stepIndex, 6) * 0.05, jitter: 0.045, wetReverb: 0.14 })) {
+    return;
+  }
   const f = PENTATONIC_SCALE[Math.min(Math.max(0, stepIndex), 6)];
   playNoiseClack(0.014, 3400, 0.08, 0);
   playTone(f, 'triangle', 0.09, 0.16, 0);
@@ -614,8 +877,14 @@ export function playCashoutTick(stepIndex = 0) {
 }
 
 export function playCoinCascade(count = 6) {
-  const notes = [1760, 2093, 2349.32, 2637.02];
   const n = Math.min(8, Math.max(3, count));
+  if (sfxBuffers.has('coin_clink')) {
+    for (let i = 0; i < n; i++) {
+      playFoleySample('coin_clink', { gain: 0.42, rate: 0.94 + i * 0.045, jitter: 0.055, delay: i * 0.046, wetReverb: 0.16 });
+    }
+    return;
+  }
+  const notes = [1760, 2093, 2349.32, 2637.02];
   for (let i = 0; i < n; i++) {
     const f = notes[i % notes.length];
     const delay = i * 0.042;
@@ -640,6 +909,10 @@ export function playCoatingBurst(coatingId) {
 }
 
 export function playHitstopCrack(isBounty = false) {
+  if (playFoleySample(isBounty ? 'curse_shatter' : 'crit_chime', { gain: isBounty ? 0.62 : 0.54, rate: isBounty ? 1.04 : 1.0, jitter: 0.045, wetReverb: 0.22 })) {
+    playTone(isBounty ? 1046.5 : 880, 'sine', 0.14, 0.06, 0.02, true);
+    return;
+  }
   playNoiseClack(0.028, 3800, 0.13);
   playFreqSweep(900, 240, 'triangle', 0.055, 0.2, 0);
   const chord = isBounty ? [523.25, 659.25, 783.99, 1046.5] : [587.3, 880, 1174.6];
@@ -649,6 +922,12 @@ export function playHitstopCrack(isBounty = false) {
 }
 
 export function playCurseShatter(curseLevel = 1) {
+  if (playFoleySample('curse_shatter', { gain: curseLevel >= 3 ? 0.78 : 0.60, rate: curseLevel >= 3 ? 0.94 : 1.04, jitter: 0.045, wetReverb: 0.28 })) {
+    if (curseLevel >= 3) {
+      playFreqSweep(115, 32, 'sine', 0.24, 0.20, 0, true, true);
+    }
+    return;
+  }
   if (curseLevel >= 3) {
     // 3-Tier Nemesis shatter: crisp black-gold glass crack + overdriven sub-thud + blazing chord w/ reverb
     playNoiseClack(0.045, 4800, 0.24, 0);
@@ -675,12 +954,27 @@ export function playCurseShatter(curseLevel = 1) {
 }
 
 export function playCursePenaltyTick(curseLevel = 1) {
+  if (playFoleySample('error_thud', { gain: curseLevel >= 3 ? 0.56 : 0.46, rate: curseLevel >= 3 ? 0.9 : 0.98, jitter: 0.04, wetReverb: 0.10 })) {
+    return;
+  }
   const startFreq = curseLevel >= 3 ? 135 : curseLevel === 2 ? 150 : 165;
   playNoiseClack(0.026, 1100, 0.14);
   playFreqSweep(startFreq, 60, 'sawtooth', 0.20, 0.20, 0);
 }
 
 export function playCollisionImpact(tier = 'normal') {
+  const isHeavy = tier === 'surge' || tier === 'nuke';
+  if (playFoleySample(isHeavy ? 'impact_heavy' : 'impact_light', {
+    gain: tier === 'nuke' ? 0.82 : tier === 'surge' ? 0.68 : 0.56,
+    rate: tier === 'nuke' ? 0.95 : 1.02,
+    jitter: 0.04,
+    wetReverb: isHeavy ? 0.26 : 0.14
+  })) {
+    if (isHeavy) {
+      playFreqSweep(115, 30, 'sine', 0.28, tier === 'nuke' ? 0.24 : 0.16, 0, true, true);
+    }
+    return;
+  }
   if (tier === 'normal') {
     playNoiseClack(0.022, 2600, 0.12);
     playFreqSweep(135, 58, 'sine', 0.14, 0.18, 0);
@@ -716,6 +1010,9 @@ export function playCollisionImpact(tier = 'normal') {
 }
 
 export function playErrorBuzz() {
+  if (playFoleySample('error_thud', { gain: 0.52, rate: 0.94, jitter: 0.04, wetReverb: 0.08 })) {
+    return;
+  }
   playTone(155, 'sawtooth', 0.22, 0.16, 0);
   playTone(130, 'sawtooth', 0.25, 0.16, 0.08);
 }

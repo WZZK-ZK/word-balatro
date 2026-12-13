@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#191d30"/>
+      <stop offset="100%" stop-color="#111524"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f3e2ba" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#d8b46a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6e7c4"/>
+      <stop offset="55%" stop-color="#d8b46a"/>
+      <stop offset="100%" stop-color="#8b662a"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="68" fill="url(#halo)"/>
+  <!-- Astronomical etched compass rings -->
+  <circle cx="128" cy="128" r="76" fill="none" stroke="#d8b46a" stroke-width="1.2" opacity="0.42"/>
+  <circle cx="128" cy="128" r="56" fill="none" stroke="#f0e8d6" stroke-width="1" stroke-dasharray="3 5" opacity="0.4"/>
+  <!-- 5-point compass pulsar star -->
+  <path d="M 128 48 L 138 112 L 204 104 L 146 136 L 176 196 L 128 150 L 80 196 L 110 136 L 52 104 L 118 112 Z" fill="url(#brass)" stroke="#241c14" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="128" cy="128" r="10" fill="#f3ead8" stroke="#241c14" stroke-width="2"/>
+</svg>

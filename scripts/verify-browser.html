@@ -24,7 +24,9 @@
     } from '../js/data/catalog.js';
     import { PRESET_DECKS, loadDeckWords } from '../js/data/decks.js';
     import {
+      SFX_CATALOG,
       duckBgm,
+      getSfxStatus,
       isBgmEnabled,
       playCardDeselectSound,
       playCardHoverTick,
@@ -34,6 +36,7 @@
       playCoinCascade,
       playDealShuffleSound,
       playExorcismBell,
+      playFoleySample,
       playIgnitionPulse,
       playImpactRiser,
       playJokerPing,
@@ -44,8 +47,11 @@
       playScoreBombHit,
       playShopPurchaseClink,
       playShopRefreshFlip,
+      preloadSfxSamples,
+      registerSfxBuffer,
       setBgmEnabled,
-      setBgmMode
+      setBgmMode,
+      unregisterSfxBuffer
     } from '../js/engine/audio.js';
     import {
       ACCURACY_WINDOW_SIZE,
@@ -300,6 +306,37 @@
         playShopPurchaseClink('planet');
         setBgmMode('idle');
         assert(typeof isBgmEnabled === 'function' && typeof setBgmEnabled === 'function', 'All Audio exports execute cleanly');
+
+        // 10. M1 Hybrid Foley + Synth Engine checks
+        const sfxKeys = Object.keys(SFX_CATALOG);
+        assert(sfxKeys.length === 15, `SFX_CATALOG defines all 15 Foley slots (got ${sfxKeys.length})`);
+
+        const manifestResp = await fetch('../assets/sfx/manifest.json', { cache: 'no-store' });
+        assert(manifestResp.ok, 'assets/sfx/manifest.json loads with HTTP 200');
+        const manifestJson = await manifestResp.json();
+        assert(
+          manifestJson &&
+          Array.isArray(manifestJson.installed) &&
+          sfxKeys.every(k => typeof manifestJson.samples?.[k] === 'string' && manifestJson.samples[k].length > 0),
+          'manifest.json matches all 15 SFX_CATALOG keys cleanly'
+        );
+
+        assert(playFoleySample('chip_thock') === false, 'Uninstalled Foley slot cleanly returns false and falls back to synth');
+        await preloadSfxSamples();
+        const postLoadStatus = getSfxStatus();
+        assert(postLoadStatus.manifestLoaded === true && postLoadStatus.failedKeys.length === 0,
+          `preloadSfxSamples succeeded (manifestLoaded=${postLoadStatus.manifestLoaded}, failed=${postLoadStatus.failedKeys.length})`);
+
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          const probeCtx = new AC();
+          const testBuf = probeCtx.createBuffer(1, 256, probeCtx.sampleRate);
+          assert(registerSfxBuffer('chip_thock', testBuf) === true, 'registerSfxBuffer stores decoded AudioBuffer');
+          assert(playFoleySample('chip_thock', { rate: 1.08, jitter: 0.05 }) === true, 'playFoleySample routes loaded buffer with pitch jitter');
+          unregisterSfxBuffer('chip_thock');
+          assert(getSfxStatus().loadedCount === 0, 'unregisterSfxBuffer cleanly resets loadedCount to 0');
+          try { await probeCtx.close(); } catch (_) {}
+        }
 
         document.getElementById('out').className = 'pass';
         document.getElementById('out').textContent = logs.join('\n') + '\n\nALL PASSED (' + logs.length + ' checks)';
