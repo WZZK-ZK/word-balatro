@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Word Balatro Engine Verification</title>
+  <style>
+    body { font-family: monospace; background: #090415; color: #e2e8f0; padding: 20px; }
+    .pass { color: #00ff9d; font-weight: bold; }
+    .fail { color: #ff007f; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Word Balatro System Upgrade Verification</h1>
+  <pre id="out">Running...</pre>
+  <script type="module">
+    import {
+      BLIND_STAGES,
+      CONSUMABLE_POOL,
+      CURSE_TIERS,
+      JOKER_POOL,
+      PLANET_POOL,
+      POS_STYLES,
+      TIER_STYLES
+    } from '../js/data/catalog.js';
+    import { PRESET_DECKS, loadDeckWords } from '../js/data/decks.js';
+    import {
+      duckBgm,
+      isBgmEnabled,
+      playCardDeselectSound,
+      playCardHoverTick,
+      playCardSelectSound,
+      playCascadeTick,
+      playCashoutTick,
+      playCoinCascade,
+      playDealShuffleSound,
+      playExorcismBell,
+      playIgnitionPulse,
+      playImpactRiser,
+      playJokerPing,
+      playMultSlash,
+      playQteComboHit,
+      playQteHeartbeat,
+      playRelicSignature,
+      playScoreBombHit,
+      playShopPurchaseClink,
+      playShopRefreshFlip,
+      setBgmEnabled,
+      setBgmMode
+    } from '../js/engine/audio.js';
+    import {
+      ACCURACY_WINDOW_SIZE,
+      buildSettlementPlan,
+      computeAccuracyMultiplier,
+      computeSwiftCritBonus,
+      evaluateBaseCombo,
+      evaluateSelectedCombo
+    } from '../js/engine/scoring.js';
+    import {
+      assignGraduatedDrawTier,
+      drawWeightedFromPile,
+      getRequiredXp,
+      recordCardAnswer
+    } from '../js/engine/srs.js';
+    import {
+      ACTIVE_RUN_DECK_SIZE,
+      DAILY_WORD_CAP,
+      applyPlanetCard,
+      buildActiveRunDeck,
+      gameState,
+      moveJokerSlot
+    } from '../js/engine/state.js';
+
+    const logs = [];
+    function assert(cond, msg) {
+      if (!cond) throw new Error('ASSERTION FAILED: ' + msg);
+      logs.push('PASS: ' + msg);
+    }
+
+    (async () => {
+      try {
+        // 1. cet4.json async load & normalization (150 words)
+        const { words: cet4Words, usedFallback } = await loadDeckWords('cet4');
+        assert(!usedFallback, 'cet4.json loaded over HTTP without fallback');
+        assert(cet4Words.length === 150, `cet4.json count is 150 (got ${cet4Words.length})`);
+        const badWord = cet4Words.find(c => !c.word || !c.meaning || !c.sentence || !c.sentence.includes('______') || !c.mnemonic);
+        assert(!badWord, 'All 150 cet4 cards normalized cleanly');
+
+        // 2. Bug #4 & Bug #2 & streamlined Joker pool
+        const acc = PRESET_DECKS.cet4.words.find(w => w.word === 'accelerate');
+        assert(acc && !acc.distractors.some(d => d.includes('ACCOMMODATE')), 'Bug #4 fixed: accelerate distractor has no English leak');
+        assert(computeSwiftCritBonus(1, false) === 0.3 && computeSwiftCritBonus(6, true) === 2.4, 'Swift Crit (0.3/2.4) & Stage 6 Boss doubling preserved');
+        assert(JSON.stringify(BLIND_STAGES.map(b => b.target)) === JSON.stringify([450, 1250, 2800, 5800, 11500, 22000]),
+          'Stepped blind targets calibrated to [450, 1250, 2800, 5800, 11500, 22000]');
+        assert(JOKER_POOL.length === 7 && JOKER_POOL.every(j => j.orderTag && j.archetype), 'Streamlined 7-Joker pool with orderTag & archetype');
+        assert(PLANET_POOL.length === 6 && CONSUMABLE_POOL.length === 5, '6 Planet cards and 5 deck-tuning consumables present');
+
+        // 3. Daily 25-word cap + POS & syllable anti-brick coverage
+        assert(DAILY_WORD_CAP === 25 && ACTIVE_RUN_DECK_SIZE === 25, 'Daily word cap locked at 25 words');
+        const fullMock = cet4Words.map((w, idx) => ({
+          ...w,
+          uid: `cet4_${idx}`,
+          curseLevel: idx === 10 ? 3 : idx === 20 ? 1 : 0,
+          isBounty: idx === 10 || idx === 20,
+          tier: idx === 30 ? 3 : 1
+        }));
+        const active25 = buildActiveRunDeck(fullMock, ACTIVE_RUN_DECK_SIZE);
+        assert(active25.length === 25, `Active run deck size strictly 25 (got ${active25.length})`);
+        assert(active25.some(c => c.uid === 'cet4_10') && active25.some(c => c.uid === 'cet4_20'), 'Active run deck prioritizes Cursed words');
+        const posSet = new Set(active25.map(c => c.pos));
+        const sylBuckets = new Set(active25.map(c => Math.min(3, c.syllables || 1)));
+        assert(posSet.size === 4 && sylBuckets.size === 3, `Active deck covers all 4 POS & 3 syllable buckets (pos=${posSet.size}, syl=${sylBuckets.size})`);
+
+        // 4. SRS ladder + 3-Tier Curse + Lv.5 Mastery Graduation & Random Tier Cycling
+        const progressMap = {};
+        const card = { ...cet4Words[0], tier: 1, uid: 't_1' };
+        assert(getRequiredXp(1, false) === 1 && getRequiredXp(2, false) === 2 && getRequiredXp(4, false) === 3, 'Formal SRS ladder [1,2,2,3]');
+
+        const m1 = recordCardAnswer(progressMap, 'cet4', card, false, false, 1);
+        const m2 = recordCardAnswer(progressMap, 'cet4', card, false, false, 2);
+        const m3 = recordCardAnswer(progressMap, 'cet4', card, false, false, 3);
+        assert(m1.curseLevel === 1 && m2.curseLevel === 2 && m3.curseLevel === 3, 'Misses darken curse 1->2->3');
+
+        const cHit1 = recordCardAnswer(progressMap, 'cet4', card, true, false, 4);
+        assert(cHit1.preCurseLevel === 3 && cHit1.curseLevel === 2 && cHit1.bountyMultBonus === 6.0 && cHit1.newTier === 2,
+          'Cleanse 3->2 awards x6.0 and upgrades Lv.1->Lv.2');
+
+        const lv5Card = { ...cet4Words[1], tier: 5, mastered: false, uid: 't_lv5' };
+        const gradRes = recordCardAnswer(progressMap, 'cet4', lv5Card, true, false, 5);
+        assert(gradRes.graduated === true && gradRes.isMastered === true && lv5Card.mastered === true,
+          'Passing Lv.5 triggers Graduation (mastered: true)');
+        const randTier = assignGraduatedDrawTier(lv5Card, () => 0.25);
+        assert(randTier === 2 && lv5Card.tier === 2, `Graduated card assigns random tier on draw (got Lv.${randTier})`);
+        const gradMiss = recordCardAnswer(progressMap, 'cet4', lv5Card, false, false, 6);
+        assert(gradMiss.curseLevel === 1 && gradMiss.isMastered === true && lv5Card.curseLevel === 1,
+          'Missing a graduated card at random tier still darkens curse 0->1');
+
+        // 5. Multi-Dimensional Combos + Fallback + Planet Upgrade
+        const cV1 = { uid: 'v1', word: 'act', pos: 'v.', syllables: 1, tier: 1 };
+        const cN2 = { uid: 'n2', word: 'beacon', pos: 'n.', syllables: 2, tier: 1 };
+        const cAdj3 = { uid: 'a3', word: 'beautiful', pos: 'adj.', syllables: 3, tier: 1 };
+        const cAdv2 = { uid: 'd2', word: 'quickly', pos: 'adv.', syllables: 2, tier: 1 };
+        const cN1 = { uid: 'n1', word: 'cat', pos: 'n.', syllables: 1, tier: 1 };
+        const cV2 = { uid: 'v2', word: 'focus', pos: 'v.', syllables: 2, tier: 2 };
+
+        assert(evaluateBaseCombo([cV1]).id === 'gesture_solo', '1-card fallback -> gesture_solo');
+        assert(evaluateBaseCombo([cV1, cN2]).id === 'gesture_duo', '2-card non-matching fallback -> gesture_duo');
+        assert(evaluateBaseCombo([cV1, cN1]).id === 'syllable_resonance', '2 matching 1-syllable cards -> syllable_resonance');
+        assert(evaluateBaseCombo([cV1, cN2, cAdj3]).id === 'syllable_straight', '1->2->3 syllables -> syllable_straight');
+        assert(evaluateBaseCombo([cV1, cN2, cAdj3, cAdv2]).id === 'composite_spectrum', 'All 4 POS + 1-2-3 syllable straight -> composite_spectrum');
+        assert(evaluateBaseCombo([cN2, cAdv2, cV2]).id === 'syllable_resonance', '3 matching 2-syllable mixed POS -> syllable_resonance');
+
+        const baseRes = evaluateBaseCombo([cV1, cN1], 0, {});
+        const upgRes = evaluateBaseCombo([cV1, cN1], 0, { syllable_resonance: 2 });
+        assert(upgRes.chips === baseRes.chips + 32 && upgRes.mult === +(baseRes.mult + 1.2).toFixed(1),
+          `Planet upgrade adds +32 chips & +1.2 mult (${upgRes.chips} x ${upgRes.mult})`);
+
+        // 6. 10-question Sliding-window Accuracy Multiplier (calibrated floor, ramp & ceiling)
+        const zeroWindow = Array(10).fill(false);
+        const zeroAcc = computeAccuracyMultiplier(zeroWindow, 0, 2);
+        const lowAccComeback = computeAccuracyMultiplier([false, false, false, false, false, false, true, true, true, true], 2, 2);
+        const steady70Acc = computeAccuracyMultiplier([true, true, true, true, true, true, true, false, false, false]);
+        const high90Preview = computeAccuracyMultiplier([true, true, true, true, true, true, true, true, true, false]);
+        const high90AllCorrect = computeAccuracyMultiplier([true, true, true, true, true, true, true, true, true, false], 2, 2);
+        const high90WithMiss = computeAccuracyMultiplier([true, true, true, true, true, true, true, true, true, false], 1, 2);
+        const perfectPreview = computeAccuracyMultiplier(Array(10).fill(true));
+        const perfectAcc = computeAccuracyMultiplier(Array(10).fill(true), 2, 2);
+        const earlyRampAcc = computeAccuracyMultiplier([true, true], 2, 2);
+        const freshAcc = computeAccuracyMultiplier([]);
+        assert(
+          ACCURACY_WINDOW_SIZE === 10 &&
+          freshAcc.mult === 1.0 &&
+          zeroAcc.mult === 0.55 &&
+          lowAccComeback.mult === 0.65 &&
+          steady70Acc.mult === 1.0 &&
+          high90Preview.mult === 1.45 &&
+          high90AllCorrect.mult === 1.8 &&
+          high90WithMiss.mult <= 0.85 &&
+          perfectPreview.mult === 1.65 &&
+          perfectAcc.mult === 2.0 &&
+          earlyRampAcc.mult < 1.65,
+          `Accuracy window (10) calibrated: fresh=${freshAcc.mult}, <50%=${zeroAcc.mult}, comeback=${lowAccComeback.mult}, 70%=${steady70Acc.mult}, 90%p=${high90Preview.mult}, 90%c=${high90AllCorrect.mult}, miss=${high90WithMiss.mult}, 100%=${perfectAcc.mult}`
+        );
+
+        // 7. Left-to-Right Joker Ordering & Solo Cannon vs Bounty Ledger
+        const ledgerJoker = { ...JOKER_POOL.find(j => j.id === 'j_bounty_ledger'), stacks: 3 };
+        const soloCannon = { ...JOKER_POOL.find(j => j.id === 'j_solo_cannon') };
+        const planLedgerFirst = buildSettlementPlan({
+          cardResults: [{ card: cV1, preAnswerTier: 1, isCorrect: true, isSwift: false, preCurseLevel: 0 }],
+          blindIndex: 0,
+          jokers: [ledgerJoker, soloCannon],
+          recentAnswers: [true, true]
+        });
+        const planCannonFirst = buildSettlementPlan({
+          cardResults: [{ card: cV1, preAnswerTier: 1, isCorrect: true, isSwift: false, preCurseLevel: 0 }],
+          blindIndex: 0,
+          jokers: [soloCannon, ledgerJoker],
+          recentAnswers: [true, true]
+        });
+        assert(planLedgerFirst.finalMult > planCannonFirst.finalMult && planLedgerFirst.totalScore > planCannonFirst.totalScore,
+          `Left-to-right Joker order matters: [+Mult, xMult]=${planLedgerFirst.finalMult} > [xMult, +Mult]=${planCannonFirst.finalMult}`);
+
+        const accStepIdx = planLedgerFirst.steps.findIndex(s => s.type === 'accuracy_ignite');
+        const lastJokerIdx = planLedgerFirst.steps.map(s => s.type).lastIndexOf('joker_trigger');
+        const finaleIdx = planLedgerFirst.steps.findIndex(s => s.type === 'final_explode');
+        assert(accStepIdx > lastJokerIdx && finaleIdx > accStepIdx,
+          `Sequential ignition chain ordered: joker(${lastJokerIdx}) -> accuracy_ignite(${accStepIdx}) -> final_explode(${finaleIdx})`);
+
+        // Early white-board restraint & late multiplicative explosion
+        const earlyWhite = buildSettlementPlan({
+          cardResults: [
+            { card: cV1, preAnswerTier: 1, isCorrect: true, isSwift: false, preCurseLevel: 0 },
+            { card: cN1, preAnswerTier: 1, isCorrect: true, isSwift: false, preCurseLevel: 0 }
+          ],
+          blindIndex: 0,
+          jokers: [],
+          targetScore: 450,
+          recentAnswers: [true, true]
+        });
+        assert(earlyWhite.totalScore < 200, `Early white 2-card hand restrained (<200, got ${earlyWhite.totalScore})`);
+
+        const crownJoker = { ...JOKER_POOL.find(j => j.id === 'j_mastery_crown') };
+        const prismJoker = { ...JOKER_POOL.find(j => j.id === 'j_spectrum_prism') };
+        const lateExplode = buildSettlementPlan({
+          cardResults: [
+            { card: { ...cV1, tier: 3 }, preAnswerTier: 3, isCorrect: true, isSwift: false, preCurseLevel: 0 },
+            { card: { ...cN2, tier: 3 }, preAnswerTier: 3, isCorrect: true, isSwift: false, preCurseLevel: 0 },
+            { card: { ...cAdj3, tier: 3 }, preAnswerTier: 3, isCorrect: true, isSwift: false, preCurseLevel: 0 },
+            { card: { ...cAdv2, tier: 3 }, preAnswerTier: 3, isCorrect: true, isSwift: false, preCurseLevel: 0 }
+          ],
+          blindIndex: 5,
+          jokers: [ledgerJoker, crownJoker, prismJoker],
+          targetScore: 22000,
+          recentAnswers: Array(10).fill(true)
+        });
+        assert(lateExplode.totalScore > 3000, `Late +Mult -> xMult + high ACC explodes (>3000, got ${lateExplode.totalScore})`);
+
+        // State helpers: moveJokerSlot & applyPlanetCard
+        gameState.jokers = [soloCannon, ledgerJoker];
+        assert(moveJokerSlot(1, 0) === true && gameState.jokers[0].id === 'j_bounty_ledger', 'moveJokerSlot reorders left-to-right cleanly');
+        gameState.comboLevels = {};
+        applyPlanetCard(PLANET_POOL[0]);
+        assert(gameState.comboLevels[PLANET_POOL[0].comboIds[0]] === 1, 'applyPlanetCard upgrades target combo level');
+
+        // 8. Spectacle Threshold (`isSpectacleHand`) & Held-Curse Clamping
+        const simplePlan = buildSettlementPlan({
+          cardResults: [{ card: cV1, preAnswerTier: 1, isCorrect: true, isSwift: false, preCurseLevel: 0 }],
+          blindIndex: 0,
+          jokers: [],
+          preScore: 0,
+          targetScore: 450,
+          recentAnswers: [true]
+        });
+        assert(simplePlan.isSpectacleHand === false, 'Simple 1-card low hand keeps restrained (isSpectacleHand=false)');
+
+        const moderatedPlan = buildSettlementPlan({
+          cardResults: [{ card: cV1, preAnswerTier: 1, isCorrect: true, isSwift: false, preCurseLevel: 0 }],
+          heldCards: [{ uid: 'h3', word: 'hold3', curseLevel: 3 }],
+          blindIndex: 0,
+          jokers: [],
+          preScore: 200,
+          targetScore: 450,
+          recentAnswers: [true]
+        });
+        assert(
+          moderatedPlan.rawScore > 0 &&
+          moderatedPlan.totalHeldPenalty <= Math.floor(moderatedPlan.rawScore * 0.35) &&
+          moderatedPlan.totalScore > 0 &&
+          CURSE_TIERS[3].holdPenalty === 40,
+          `Held curse penalty trims moderately (penalty=${moderatedPlan.totalHeldPenalty}, raw=${moderatedPlan.rawScore}, score=${moderatedPlan.totalScore})`
+        );
+
+        // 9. Catalog translucent styles & all Audio 2.0 exports
+        assert([1, 2, 3, 4, 5].every(k => TIER_STYLES[k]?.badgeBg && TIER_STYLES[k]?.badgeText), 'All 5 translucent TIER_STYLES defined');
+        const posVals = Object.values(POS_STYLES);
+        assert(posVals.length === 4 && new Set(posVals.map(p => p.symbol)).size === 4, 'All 4 POS_STYLES use distinct poker suits');
+
+        setBgmMode('settlement');
+        duckBgm(180);
+        playExorcismBell(3);
+        playRelicSignature('j_solo_cannon', 2);
+        playRelicSignature('j_bounty_ledger', 3);
+        playRelicSignature('j_bounty_relay', 4);
+        playScoreBombHit(true);
+        playQteComboHit(3, true);
+        playQteHeartbeat();
+        playCardSelectSound(2);
+        playCardDeselectSound();
+        playDealShuffleSound();
+        playCascadeTick(4, false);
+        playJokerPing(2);
+        playMultSlash(3, true);
+        playImpactRiser(0.15);
+        playCashoutTick(1);
+        playCoinCascade(5);
+        playCardHoverTick();
+        playIgnitionPulse(1, 'card');
+        playIgnitionPulse(2, 'joker');
+        playIgnitionPulse(3, 'accuracy', 'high');
+        playShopRefreshFlip();
+        playShopPurchaseClink('planet');
+        setBgmMode('idle');
+        assert(typeof isBgmEnabled === 'function' && typeof setBgmEnabled === 'function', 'All Audio exports execute cleanly');
+
+        document.getElementById('out').className = 'pass';
+        document.getElementById('out').textContent = logs.join('\n') + '\n\nALL PASSED (' + logs.length + ' checks)';
+      } catch (err) {
+        document.getElementById('out').className = 'fail';
+        document.getElementById('out').textContent = logs.join('\n') + '\n\nERROR: ' + err.message;
+      }
+    })();
+  </script>
+</body>
+</html>

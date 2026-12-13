@@ -4,194 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>WORD BALATRO · 霓虹词场</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-  <style>
-    .backdrop-blur-md {
-      -webkit-backdrop-filter: blur(12px);
-    }
-
-    :root {
-      --bg-deep: #090415;
-      --neon-cyan: #00f3ff;
-      --neon-pink: #ff007f;
-      --neon-purple: #b829ff;
-      --neon-gold: #ffd700;
-      --neon-green: #00ff9d;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-deep);
-      color: #f8fafc;
-      overflow-x: hidden;
-      min-height: 100dvh;
-      user-select: none;
-    }
-
-    .font-mono-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* GPU-Accelerated Static Synthwave Background (Zero mobile repaint lag) */
-    .cyber-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(184, 41, 255, 0.24) 0%, transparent 55%),
-        radial-gradient(circle at 12% 88%, rgba(0, 243, 255, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 88% 85%, rgba(255, 0, 127, 0.16) 0%, transparent 45%),
-        linear-gradient(180deg, #06020e 0%, #100626 55%, #170833 100%);
-      pointer-events: none;
-    }
-
-    .cyber-grid-floor {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background-image:
-        linear-gradient(to right, rgba(0, 243, 255, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 0, 127, 0.06) 1px, transparent 1px);
-      background-size: 38px 38px;
-      pointer-events: none;
-    }
-
-    /* Playing Card Visuals & Tier Evolutions */
-    .word-card {
-      position: relative;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
-      transform-style: preserve-3d;
-      cursor: pointer;
-    }
-
-    .word-card:hover {
-      transform: translateY(-6px) scale(1.02);
-    }
-
-    .word-card.selected {
-      transform: translateY(-14px) scale(1.04);
-      border-color: #00f3ff !important;
-      box-shadow: 0 12px 26px -4px rgba(0, 243, 255, 0.55), 0 0 14px rgba(0, 243, 255, 0.35);
-      z-index: 20;
-    }
-
-    @media (max-width: 639px) {
-      .word-card:hover {
-        transform: none;
-      }
-      .word-card.selected {
-        transform: translateY(-7px) scale(1.02);
-      }
-    }
-
-    /* Balatro Cascade Pop Animation on Played Cards */
-    @keyframes cardScorePop {
-      0% { transform: translateY(-10px) scale(1.04); filter: brightness(1); }
-      40% { transform: translateY(-24px) scale(1.13) rotate(-2deg); filter: brightness(1.65); box-shadow: 0 0 28px rgba(255, 215, 0, 0.9); }
-      100% { transform: translateY(-14px) scale(1.05); filter: brightness(1.15); }
-    }
-    .card-scoring-pop {
-      animation: cardScorePop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
-      border-color: #ffd700 !important;
-      z-index: 30;
-    }
-
-    /* Tier 1-5 Card Themes */
-    .tier-1 {
-      background: linear-gradient(155deg, #16182c 0%, #0d0f1d 100%);
-      border: 2px solid #334155;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
-    }
-    .tier-2 {
-      background: linear-gradient(155deg, #0d2b3e 0%, #091726 100%);
-      border: 2px solid #00f3ff;
-      box-shadow: 0 6px 18px rgba(0, 243, 255, 0.25);
-    }
-    .tier-3 {
-      background: linear-gradient(155deg, #2a1147 0%, #140826 100%);
-      border: 2px solid #d946ef;
-      box-shadow: 0 6px 20px rgba(217, 70, 239, 0.32);
-    }
-    .tier-4 {
-      background: linear-gradient(155deg, #3b2608 0%, #1c1104 100%);
-      border: 2px solid #fbbf24;
-      box-shadow: 0 6px 22px rgba(251, 191, 36, 0.38);
-    }
-    .tier-5 {
-      background: linear-gradient(135deg, #1d0936 0%, #3b0726 48%, #072d3b 100%);
-      border: 2px solid #fde047;
-      box-shadow: 0 0 22px rgba(255, 0, 127, 0.45), 0 0 28px rgba(0, 243, 255, 0.35);
-    }
-
-    /* Screen Shake & Score Box Pop */
-    @keyframes shakeHard {
-      0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-6px, 4px); }
-      40% { transform: translate(6px, -4px); }
-      60% { transform: translate(-4px, -3px); }
-      80% { transform: translate(4px, 3px); }
-    }
-    .shake-screen {
-      animation: shakeHard 0.35s cubic-bezier(.36,.07,.19,.97) both;
-    }
-
-    @keyframes scoreBoxPop {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.22); filter: brightness(1.4); }
-      100% { transform: scale(1); }
-    }
-    .num-pop {
-      animation: scoreBoxPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes floatScore {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
-      25% { opacity: 1; transform: translate(-50%, -26px) scale(1.16); }
-      100% { opacity: 0; transform: translate(-50%, -76px) scale(0.95); }
-    }
-    .float-banner {
-      animation: floatScore 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes critFlash {
-      0% { opacity: 0.45; }
-      100% { opacity: 0; }
-    }
-    .crit-flash-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 65;
-      pointer-events: none;
-      background: radial-gradient(circle at center, rgba(255, 215, 0, 0.48) 0%, rgba(0, 243, 255, 0.24) 60%, transparent 100%);
-      animation: critFlash 0.45s ease-out forwards;
-    }
-
-    /* Prevent iOS long-press callout & 300ms tap delay on interactive cards */
-    button, .word-card, [role="button"] {
-      touch-action: manipulation;
-      -webkit-touch-callout: none;
-    }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: rgba(15, 10, 30, 0.6); }
-    ::-webkit-scrollbar-thumb { background: rgba(0, 243, 255, 0.35); border-radius: 9999px; }
-  </style>
+  <link rel="stylesheet" href="./styles/neon.css" />
 </head>
 <body class="flex flex-col min-h-dvh">
   <div class="cyber-bg"></div>
   <div class="cyber-grid-floor"></div>
+  <div id="nemesis-alarm-vignette" class="nemesis-alarm-vignette hidden"></div>
 
   <!-- Particle Canvas Overlay -->
   <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
@@ -200,11 +22,11 @@
   <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none w-full max-w-md px-3"></div>
 
   <!-- =====================================================================
-       TOP HUD: DECK SELECTOR, DIFFICULTY, TARGET SCORE, HANDS, DISCARDS, COINS
+       TOP HUD: DECK LOBBY, DIFFICULTY PILLS, TARGET SCORE, HANDS, DISCARDS, COINS
        ===================================================================== -->
-  <header class="w-full max-w-6xl mx-auto px-2.5 sm:px-4 pt-2 sm:pt-3 pb-1">
-    <div class="bg-[#0d0720]/95 border border-purple-500/35 rounded-2xl px-2.5 py-2 sm:p-3.5 shadow-[0_6px_24px_rgba(0,0,0,0.5)]">
-      <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-3">
+  <header class="w-full max-w-[1420px] mx-auto px-2 sm:px-3 pt-1.5 sm:pt-2 pb-1">
+    <div class="bg-[#0d0720]/95 border border-purple-500/35 rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2 lg:py-1.5 xl:px-4 xl:py-2.5 shadow-[0_6px_24px_rgba(0,0,0,0.5)]">
+      <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 xl:gap-3">
         <!-- Brand + Deck & Difficulty -->
         <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
           <div class="flex items-center gap-1.5">
@@ -219,82 +41,73 @@
             </div>
           </div>
 
-          <!-- Deck Lobby Button -->
-          <button id="btn-open-lobby" onclick="openDeckLobby()" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 border border-emerald-400/50 hover:border-emerald-300 text-[11px] sm:text-xs font-extrabold text-emerald-200 flex items-center gap-1 transition shadow-[0_0_10px_rgba(16,185,129,0.2)]">
+          <button id="btn-open-lobby" type="button" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 border border-emerald-400/50 hover:border-emerald-300 text-[11px] sm:text-xs font-extrabold text-emerald-200 flex items-center gap-1 transition shadow-[0_0_10px_rgba(16,185,129,0.2)]">
             <span>⚡</span>
-            <span id="active-deck-badge" class="truncate max-w-[82px] sm:max-w-[140px]">试玩模式</span>
+            <span id="active-deck-badge" class="truncate max-w-[92px] sm:max-w-[150px]">试玩演示模式</span>
             <span class="text-[9px] text-emerald-300/80">▾</span>
           </button>
 
-          <!-- Difficulty Pill Selector -->
-          <div class="relative">
-            <select id="difficulty-select" onchange="changeDifficulty(this.value)" class="appearance-none bg-[#160c33] border border-cyan-500/40 text-cyan-200 text-[11px] sm:text-xs font-bold rounded-lg sm:rounded-xl pl-2 pr-5 py-1 sm:py-1.5 focus:outline-none focus:border-cyan-400 cursor-pointer">
-              <option value="casual">🟢 轻松入门</option>
-              <option value="normal" selected>🟡 霓虹牌手</option>
-              <option value="hard">🔴 地狱词王</option>
-            </select>
-            <span class="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-cyan-400 text-[9px]">▼</span>
+          <!-- Segmented Neon Difficulty Pills -->
+          <div id="difficulty-pills" class="flex items-center gap-0.5 bg-[#070312] border border-cyan-500/35 rounded-lg sm:rounded-xl p-0.5">
+            <!-- Rendered by JS -->
           </div>
 
-          <!-- Stage Badge -->
           <div id="stage-badge" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-pink-500/20 border border-pink-400/45 text-pink-200 text-[11px] sm:text-xs font-extrabold tracking-wide">
-            S1 · 小盲
+            S1 · 小盲注
           </div>
         </div>
 
-        <!-- Score Progress & Counters -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 flex-1 sm:flex-initial justify-end w-full sm:w-auto mt-1 sm:mt-0">
-          <!-- Target Progress Box -->
-          <div class="flex-1 sm:flex-initial sm:min-w-[190px] bg-[#070312] border border-purple-400/30 rounded-lg sm:rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5">
-            <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-bold mb-0.5 sm:mb-1">
-              <span class="text-slate-400">TARGET</span>
-              <span class="font-mono-num">
-                <span id="current-score" class="text-cyan-300 text-xs sm:text-sm font-black">0</span>
-                <span class="text-slate-500"> / </span>
-                <span id="target-score" class="text-amber-300 font-extrabold">300</span>
-              </span>
-            </div>
-            <div class="w-full h-1.5 sm:h-2 bg-slate-800/90 rounded-full overflow-hidden">
-              <div id="score-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <!-- Hands / Discards / Coins -->
+        <!-- Counters & Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 justify-between sm:justify-end w-full sm:w-auto mt-0.5 sm:mt-0">
           <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            <div class="bg-[#081526] border border-cyan-500/40 rounded-lg sm:rounded-xl px-2 py-1 text-center min-w-[40px] sm:min-w-[54px]">
+            <div class="bg-[#081526] border border-cyan-500/40 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 text-center min-w-[44px] sm:min-w-[58px] xl:min-w-[68px]">
               <div class="text-[8px] sm:text-[9px] font-bold text-cyan-300/80 uppercase">HAND</div>
               <div id="hands-left" class="font-mono-num text-xs sm:text-base font-black text-cyan-300 leading-tight">4</div>
             </div>
-            <div class="bg-[#240a1a] border border-pink-500/40 rounded-lg sm:rounded-xl px-2 py-1 text-center min-w-[40px] sm:min-w-[54px]">
+            <div class="bg-[#240a1a] border border-pink-500/40 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 text-center min-w-[44px] sm:min-w-[58px] xl:min-w-[68px]">
               <div class="text-[8px] sm:text-[9px] font-bold text-pink-300/80 uppercase">DISC</div>
               <div id="discards-left" class="font-mono-num text-xs sm:text-base font-black text-pink-400 leading-tight">3</div>
             </div>
-            <div class="bg-[#241a06] border border-amber-400/40 rounded-lg sm:rounded-xl px-2 py-1 text-center min-w-[44px] sm:min-w-[58px]">
+            <div class="bg-[#241a06] border border-amber-400/40 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 text-center min-w-[48px] sm:min-w-[64px] xl:min-w-[74px]">
               <div class="text-[8px] sm:text-[9px] font-bold text-amber-300/80 uppercase">COIN</div>
               <div id="coins-count" class="font-mono-num text-xs sm:text-base font-black text-amber-300 leading-tight">$6</div>
             </div>
           </div>
 
-          <!-- Deck / Grimoire & Sound Buttons -->
           <div class="flex items-center gap-1 shrink-0">
-            <button onclick="openGrimoire()" title="词库图鉴与牌组" class="p-1.5 sm:px-2.5 sm:py-2 rounded-lg sm:rounded-xl bg-purple-900/50 hover:bg-purple-800/70 border border-purple-400/40 text-purple-200 text-xs font-bold flex items-center gap-1 transition">
+            <button id="btn-open-grimoire" type="button" class="p-1.5 sm:px-2.5 sm:py-2 rounded-lg sm:rounded-xl bg-purple-900/50 hover:bg-purple-800/70 border border-purple-400/40 text-purple-200 text-xs font-bold flex items-center gap-1 transition">
               <span>📖</span>
               <span class="hidden sm:inline">图鉴</span>
             </button>
-            <button id="sound-toggle-btn" onclick="toggleSound()" title="切换合成器音效" class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/50 text-cyan-300 text-xs sm:text-sm transition">
+            <button id="bgm-toggle-btn" type="button" class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/50 text-purple-300 text-xs sm:text-sm transition">
+              🎵
+            </button>
+            <button id="sound-toggle-btn" type="button" class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/50 text-cyan-300 text-xs sm:text-sm transition">
               🔊
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Boss Modifier Banner (Visible on Boss stages) -->
+      <!-- Dedicated Full-Width Blind Target Progress Row -->
+      <div id="target-bar-row" class="mt-1.5 sm:mt-2 lg:mt-1 xl:mt-2 w-full bg-[#070312]/95 border border-purple-400/35 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2.5 lg:py-1 xl:py-2.5 flex items-center gap-3">
+        <span class="text-[10px] sm:text-[11px] font-extrabold text-slate-300 tracking-wider whitespace-nowrap shrink-0">🎯 TARGET</span>
+        <div class="flex-1 h-2.5 sm:h-3 lg:h-2.5 xl:h-3 bg-slate-800/90 rounded-full overflow-hidden">
+          <div id="score-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+        </div>
+        <span class="font-mono-num text-[10px] sm:text-[11px] font-bold whitespace-nowrap shrink-0">
+          <span id="current-score" class="text-cyan-300 text-xs sm:text-sm font-black drop-shadow-[0_0_8px_rgba(34,211,238,0.45)]">0</span>
+          <span class="text-slate-500"> / </span>
+          <span id="target-score" class="text-amber-300 font-extrabold">300</span>
+        </span>
+      </div>
+
       <div id="boss-banner" class="hidden mt-1.5 pt-1.5 border-t border-pink-500/30 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
         <div class="flex items-center gap-1.5 text-pink-300 font-bold truncate">
           <span class="px-1.5 py-0.5 rounded bg-pink-600 text-white text-[9px] font-black uppercase shrink-0">BOSS 词缀</span>
-          <span id="boss-rule-text" class="truncate">所有单音节词基础筹码减半</span>
+          <span id="boss-rule-text" class="truncate"></span>
         </div>
-        <span class="text-pink-400/80 text-[10px] shrink-0">通关双倍赏金</span>
+        <span class="text-pink-400/80 text-[10px] shrink-0">通关高额赏金</span>
       </div>
     </div>
   </header>
@@ -302,105 +115,87 @@
   <!-- =====================================================================
        MAIN ARENA: JOKERS, CONSUMABLES, HAND CARDS & STICKY ACTION DOCK
        ===================================================================== -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-2.5 sm:px-4 py-1 flex flex-col justify-between gap-1.5 sm:gap-3">
-
-    <!-- Top Shelf: Joker Slots + Consumable Slots -->
+  <main id="main-arena" class="w-full max-w-[1420px] mx-auto px-2 sm:px-3 pt-1 pb-2 flex flex-col justify-start gap-2 sm:gap-2.5 lg:gap-2">
     <section class="grid grid-cols-12 gap-1.5 sm:gap-3 shrink-0">
-      <!-- Joker Cards (Max 4) -->
-      <div class="col-span-7 sm:col-span-8 bg-[#0c061d]/90 border border-purple-500/30 rounded-xl sm:rounded-2xl p-1.5 sm:p-2.5">
+      <div class="col-span-12 sm:col-span-8 bg-[#0c061d]/90 border border-purple-500/30 rounded-xl sm:rounded-2xl p-1.5 sm:p-2 xl:p-2.5">
         <div class="flex items-center justify-between mb-1 px-0.5">
-          <span class="text-[10px] sm:text-xs font-extrabold text-purple-300 tracking-wider flex items-center gap-1">
+          <span class="text-[10px] sm:text-xs font-extrabold text-purple-300 tracking-wider flex items-center gap-1 whitespace-nowrap">
             🃏 小丑牌 <span id="joker-count" class="text-slate-400 font-mono-num">(0/4)</span>
           </span>
-          <span class="text-[9px] sm:text-[10px] text-slate-400 hidden sm:inline">点击小丑可出售换金币</span>
+          <span class="text-[9px] sm:text-[10px] text-slate-400 whitespace-nowrap">拖拽/◀▶调序 · 点售</span>
         </div>
-        <div id="joker-slots" class="grid grid-cols-4 gap-1 sm:gap-2 min-h-[44px] sm:min-h-[76px]">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="joker-slots" class="grid grid-cols-4 gap-1.5 sm:gap-2 min-h-[54px] sm:min-h-[84px] lg:min-h-[72px] xl:min-h-[78px]"></div>
       </div>
 
-      <!-- Consumable / Stationery Slots (Max 2) -->
-      <div class="col-span-5 sm:col-span-4 bg-[#0c061d]/90 border border-cyan-500/30 rounded-xl sm:rounded-2xl p-1.5 sm:p-2.5">
-        <div class="flex items-center justify-between mb-1 px-0.5">
-          <span class="text-[10px] sm:text-xs font-extrabold text-cyan-300 tracking-wider flex items-center gap-1">
-            ⚡ 文具 <span id="consumable-count" class="text-slate-400 font-mono-num">(0/2)</span>
+      <div class="col-span-12 sm:col-span-4 bg-[#0c061d]/90 border border-cyan-500/30 rounded-xl sm:rounded-2xl p-1.5 sm:p-2 xl:p-2.5">
+        <div class="flex items-center justify-between mb-1 px-0.5 gap-1">
+          <span class="text-[10px] sm:text-xs font-extrabold text-cyan-300 tracking-wider flex items-center gap-1 whitespace-nowrap">
+            ⚡ 消耗品 <span id="consumable-count" class="text-slate-400 font-mono-num">(0/2)</span>
           </span>
-          <span class="text-[9px] sm:text-[10px] text-slate-400 hidden sm:inline">选中手牌后点击使用</span>
+          <span class="text-[9px] sm:text-[10px] text-slate-400 whitespace-nowrap">选牌后点击使用</span>
         </div>
-        <div id="consumable-slots" class="grid grid-cols-2 gap-1 sm:gap-2 min-h-[44px] sm:min-h-[76px]">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="consumable-slots" class="grid grid-cols-2 gap-1.5 sm:gap-2 min-h-[44px] sm:min-h-[84px] lg:min-h-[72px] xl:min-h-[78px]"></div>
       </div>
     </section>
 
-    <!-- Middle: Hand Cards Area -->
-    <section class="flex-1 flex flex-col bg-[#0a0518]/80 border border-slate-700/40 rounded-2xl p-2 sm:p-4 min-h-0">
-      <div class="flex items-center justify-between mb-1.5 sm:mb-2.5 px-0.5 shrink-0">
+    <section id="hand-section" class="flex flex-col bg-[#0a0518]/80 border border-slate-700/40 rounded-2xl p-2 sm:p-3 xl:p-3.5 shrink-0">
+      <div class="flex items-center justify-between mb-1 sm:mb-1.5 px-0.5 shrink-0">
         <div class="flex items-center gap-1.5">
           <span class="text-[11px] sm:text-xs font-extrabold text-slate-300 tracking-wider">HAND</span>
-          <span id="deck-remaining-pill" class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-600/60 text-[10px] font-mono-num text-cyan-300">
-            7/7
-          </span>
-          <span class="text-[10px] text-slate-400 hidden sm:inline">点选 1~5 张词牌</span>
+          <span id="deck-remaining-pill" class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-600/60 text-[10px] font-mono-num text-cyan-300">7/7</span>
+          <span class="text-[10px] text-slate-400 hidden sm:inline">点选 1~5 张词牌（悬停可看助记）</span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="sortHandByTier()" class="px-2 py-0.5 sm:py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-[10px] sm:text-[11px] font-bold text-slate-300 transition">
+          <button id="btn-sort-tier" type="button" class="px-2 py-0.5 sm:py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-[10px] sm:text-[11px] font-bold text-slate-300 transition">
             按等级
           </button>
-          <button onclick="sortHandByAlpha()" class="px-2 py-0.5 sm:py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-[10px] sm:text-[11px] font-bold text-slate-300 transition">
+          <button id="btn-sort-alpha" type="button" class="px-2 py-0.5 sm:py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-[10px] sm:text-[11px] font-bold text-slate-300 transition">
             按字母
           </button>
         </div>
       </div>
 
-      <!-- 7-Card Hand Grid: Auto-stretches vertically on tall phones (like iPhone 17 PM) while staying compact on smaller screens -->
-      <div id="hand-container" class="flex-1 grid grid-cols-4 grid-rows-2 lg:grid-cols-7 lg:grid-rows-1 gap-2 sm:gap-2.5 py-0.5 min-h-0">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="hand-container" class="flex flex-wrap justify-center content-center gap-2 sm:gap-3 lg:grid lg:grid-cols-7 lg:grid-rows-1 lg:items-center lg:content-center lg:gap-3.5 px-0.5 sm:px-2 lg:px-3 pt-3 pb-1.5 sm:pt-4 sm:pb-2 lg:pt-2 lg:pb-1 xl:py-2"></div>
     </section>
 
-    <!-- Bottom Sticky Action Dock: Combo Preview + Play / Discard / Hint -->
-    <section class="bg-[#0e0722]/98 border border-cyan-500/35 rounded-2xl p-2 sm:p-3.5 shadow-[0_-6px_28px_rgba(0,0,0,0.65)] shrink-0">
-      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 sm:gap-3">
-        <!-- Live Combo Formula Preview -->
-        <div class="flex items-center justify-between gap-2 bg-[#060210] border border-purple-500/30 rounded-xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex-1">
-          <div class="min-w-0">
-            <div id="combo-name" class="text-xs sm:text-base font-black text-white tracking-wide truncate">
-              选择 1~5 张词牌出击
-            </div>
-            <div id="combo-desc" class="text-[10px] sm:text-xs text-purple-300/85 truncate">
-              凑齐首字母、词性、音节、词缀或五阶顺子
-            </div>
-          </div>
+    <section id="dock-section" class="bg-[#0e0722]/98 border border-cyan-500/35 rounded-2xl p-2 sm:p-2.5 lg:p-2 xl:p-2.5 shadow-[0_-6px_28px_rgba(0,0,0,0.65)] shrink-0">
+      <div class="flex flex-col gap-1.5 sm:gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-1">
+          <div id="combo-name" class="text-xs sm:text-base font-black text-white tracking-wide leading-snug">选 1~5 张词牌出击</div>
+          <div id="combo-desc" class="text-[10px] sm:text-xs text-purple-300/85 leading-snug">凑词性、音节或手势牌型</div>
+        </div>
 
-          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div id="preview-chips-box" class="bg-cyan-950/80 border border-cyan-400/50 rounded-lg sm:rounded-xl px-2 py-0.5 sm:px-3 sm:py-1 text-center min-w-[54px] sm:min-w-[68px]">
-              <div class="text-[8px] sm:text-[9px] font-bold text-cyan-300 uppercase">CHIPS</div>
-              <div id="preview-chips" class="font-mono-num text-sm sm:text-lg font-black text-cyan-300 leading-tight">0</div>
-            </div>
-            <span class="text-pink-400 font-black text-sm sm:text-lg">×</span>
-            <div id="preview-mult-box" class="bg-pink-950/80 border border-pink-400/50 rounded-lg sm:rounded-xl px-2 py-0.5 sm:px-3 sm:py-1 text-center min-w-[54px] sm:min-w-[68px]">
-              <div class="text-[8px] sm:text-[9px] font-bold text-pink-300 uppercase">MULT</div>
-              <div id="preview-mult" class="font-mono-num text-sm sm:text-lg font-black text-pink-400 leading-tight">0</div>
-            </div>
+        <div id="dock-score-row" class="flex items-center justify-between gap-2 sm:gap-3 bg-[#060210]/95 border border-purple-500/35 rounded-xl p-1.5 sm:p-2">
+          <div id="preview-chips-box" class="flex-1 bg-cyan-950/75 border border-cyan-400/45 rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-4 sm:py-2 text-center flex flex-col items-center justify-center gap-0.5">
+            <div class="text-[8px] sm:text-[9px] font-bold text-cyan-300 uppercase">CHIPS</div>
+            <div id="preview-chips" class="font-mono-num text-xs sm:text-lg font-black text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.45)] leading-tight">0</div>
+          </div>
+          <span class="text-pink-400 font-black text-xs sm:text-lg shrink-0">×</span>
+          <div id="preview-mult-box" class="flex-1 bg-pink-950/75 border border-pink-400/45 rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-4 sm:py-2 text-center flex flex-col items-center justify-center gap-0.5">
+            <div class="text-[8px] sm:text-[9px] font-bold text-pink-300 uppercase">MULT</div>
+            <div id="preview-mult" class="font-mono-num text-xs sm:text-lg font-black text-pink-400 drop-shadow-[0_0_8px_rgba(244,114,182,0.45)] leading-tight">0</div>
+          </div>
+          <span class="text-emerald-300 font-black text-xs sm:text-lg shrink-0">×</span>
+          <div id="preview-acc-box" class="flex-1 bg-emerald-950/65 border border-emerald-400/45 rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-4 sm:py-2 text-center flex flex-col items-center justify-center gap-0.5">
+            <div id="preview-acc-rate" class="text-[8px] sm:text-[9px] font-bold text-emerald-300 uppercase">ACC 新局</div>
+            <div id="preview-acc" class="font-mono-num text-xs sm:text-lg font-black text-emerald-300 drop-shadow-[0_0_8px_rgba(52,211,153,0.42)] leading-tight">1.00</div>
           </div>
         </div>
 
-        <!-- Primary Action Buttons -->
-        <div class="grid grid-cols-12 gap-1.5 sm:gap-2 lg:w-[390px] shrink-0">
-          <button id="btn-play-hand" onclick="initiatePlayHand()" disabled
-            class="col-span-6 py-2.5 sm:py-3 px-2 rounded-xl font-black text-xs sm:text-sm tracking-wider uppercase transition flex items-center justify-center gap-1 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 text-slate-950 shadow-[0_0_16px_rgba(0,243,255,0.4)] disabled:opacity-35 disabled:cursor-not-allowed active:scale-95">
+        <div id="dock-actions-row" class="grid grid-cols-12 gap-2 sm:gap-3">
+          <button id="btn-play-hand" type="button" disabled
+            class="col-span-6 py-2 sm:py-2.5 xl:py-3 px-3 rounded-xl font-black text-xs sm:text-sm tracking-wider uppercase transition flex items-center justify-center gap-1.5 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 text-slate-950 shadow-[0_0_16px_rgba(0,243,255,0.4)] disabled:opacity-35 disabled:cursor-not-allowed active:scale-95">
             <span>⚡ 出牌</span>
             <span id="selected-count-badge" class="font-mono-num text-[11px]">(0/5)</span>
           </button>
 
-          <button id="btn-discard-hand" onclick="discardSelected()" disabled
-            class="col-span-3 py-2.5 sm:py-3 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-1 bg-pink-600/25 hover:bg-pink-600/40 border border-pink-500/60 text-pink-200 disabled:opacity-35 disabled:cursor-not-allowed active:scale-95">
+          <button id="btn-discard-hand" type="button" disabled
+            class="col-span-3 py-2 sm:py-2.5 xl:py-3 px-2 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-1 bg-pink-600/25 hover:bg-pink-600/40 border border-pink-500/60 text-pink-200 disabled:opacity-35 disabled:cursor-not-allowed active:scale-95">
             <span>🗑️ 弃牌</span>
           </button>
 
-          <button id="btn-hint-word" onclick="peekSelectedMeaning()" disabled
-            class="col-span-3 py-2.5 sm:py-3 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-1 bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 disabled:opacity-35 disabled:cursor-not-allowed active:scale-95">
+          <button id="btn-hint-word" type="button" disabled
+            class="col-span-3 py-2 sm:py-2.5 xl:py-3 px-2 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-1 bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 disabled:opacity-35 disabled:cursor-not-allowed active:scale-95">
             <span>💡 不认识</span>
           </button>
         </div>
@@ -409,16 +204,13 @@
   </main>
 
   <!-- =====================================================================
-       MODAL 1: FEVER QTE COMBAT MODAL (CHIPS x MULT = SCORE!)
+       MODAL 1: FEVER QTE COMBAT MODAL
        ===================================================================== -->
   <div id="qte-modal" class="fixed inset-0 z-50 bg-[#05020d]/92 hidden flex items-center justify-center p-3 sm:p-4">
     <div id="qte-card-box" class="w-full max-w-xl bg-[#0e0722] border-2 border-cyan-400 rounded-3xl p-4 sm:p-6 shadow-[0_0_50px_rgba(0,243,255,0.25)] relative overflow-hidden">
-      <!-- Top Combat Status -->
       <div class="flex items-center justify-between mb-2">
         <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400 text-cyan-300 text-xs font-black tracking-wider">
-            FEVER QTE · 词义连击
-          </span>
+          <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400 text-cyan-300 text-xs font-black tracking-wider">FEVER QTE · 词义连击</span>
           <span id="qte-progress-text" class="font-mono-num text-xs font-bold text-slate-300">1 / 3</span>
         </div>
         <div class="flex items-center gap-2">
@@ -427,48 +219,33 @@
         </div>
       </div>
 
-      <!-- Countdown Speed Bar (Swift Crit Zone) -->
       <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden mb-3 border border-slate-700/80 relative">
         <div id="qte-timer-bar" class="h-full bg-gradient-to-r from-amber-300 via-cyan-400 to-pink-500 transition-none" style="width: 100%"></div>
       </div>
-      <div class="flex justify-between text-[10px] font-bold mb-3">
-        <span id="qte-crit-hint" class="text-amber-300">⚡ 前 3.0s 内答对触发 SWIFT CRIT (+0.5x 倍率)</span>
-        <span id="qte-tier-badge" class="text-purple-300">Lv.1 初见 · 四选一</span>
+      <div class="flex justify-between text-[10px] font-bold mb-3 gap-2">
+        <span id="qte-crit-hint" class="text-amber-300">⚡ 前 3.2s 内答对触发 SWIFT CRIT</span>
+        <span id="qte-tier-badge" class="text-purple-300 shrink-0">Lv.1 初见 · 词义速判</span>
       </div>
 
-      <!-- Question Prompt -->
       <div class="bg-[#070312] border border-purple-500/30 rounded-2xl p-4 sm:p-5 text-center mb-4">
-        <div id="qte-pos-tag" class="inline-block px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[11px] font-mono-num font-bold mb-1">
-          v. / 2 syllables
-        </div>
-        <div id="qte-word-display" class="text-2xl sm:text-3xl font-black text-white tracking-wide mb-1">
-          abandon
-        </div>
-        <div id="qte-phonetic-display" class="text-xs sm:text-sm font-mono-num text-cyan-300/80 mb-2">
-          /əˈbændən/
-        </div>
+        <div id="qte-pos-tag" class="inline-block px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[11px] font-mono-num font-bold mb-1">v. / 2 syllables</div>
+        <div id="qte-word-display" class="text-2xl sm:text-3xl font-black text-white tracking-wide mb-1">abandon</div>
+        <div id="qte-phonetic-display" class="text-xs sm:text-sm font-mono-num text-cyan-300/80 mb-2">/əˈbændən/</div>
         <p id="qte-context-sentence" class="text-sm sm:text-base text-slate-200 leading-relaxed hidden mt-2 pt-2 border-t border-slate-800"></p>
       </div>
 
-      <!-- Multiple Choice Grid (Tier 1 - Tier 4) -->
-      <div id="qte-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="qte-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
 
-      <!-- Spelling Input (Tier 5 Max Mastery) -->
       <div id="qte-spelling-box" class="hidden">
         <div class="flex gap-2">
           <input id="qte-spelling-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
             placeholder="输入完整英文拼写后按回车..."
             class="flex-1 bg-[#070312] border-2 border-amber-400/60 focus:border-amber-300 rounded-xl px-4 py-3 text-lg font-mono-num font-bold text-white focus:outline-none" />
-          <button onclick="submitSpellingAnswer()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm tracking-wider">
-            确认
-          </button>
+          <button id="btn-submit-spelling" type="button" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm tracking-wider">确认</button>
         </div>
         <p class="text-[11px] text-amber-300/80 mt-2">👑 Lv.5 宗师考验：拼写全对额外 +1.5x 倍率！</p>
       </div>
 
-      <!-- Instant Feedback Banner inside QTE -->
       <div id="qte-feedback-overlay" class="hidden mt-3 rounded-xl p-3 text-center text-sm font-black border"></div>
     </div>
   </div>
@@ -476,34 +253,28 @@
   <!-- =====================================================================
        MODAL 2: SHOP / UPGRADE STAGE MODAL
        ===================================================================== -->
-  <div id="shop-modal" class="fixed inset-0 z-50 bg-[#05020d]/94 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="w-full max-w-4xl bg-[#0d061f] border-2 border-amber-400/60 rounded-3xl p-4 sm:p-6 shadow-[0_0_60px_rgba(255,215,0,0.2)] my-auto">
+  <div id="shop-modal" class="fixed inset-0 z-50 bg-[#05020d]/94 hidden flex items-center justify-center p-2.5 sm:p-4">
+    <div class="w-full max-w-5xl max-h-[92dvh] overflow-y-auto bg-[#0d061f] border-2 border-amber-400/60 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-[0_0_60px_rgba(255,215,0,0.2)]">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-black">STAGE CLEAR · 霓虹黑市</span>
-          <h2 class="text-xl sm:text-2xl font-black text-white mt-1">强化你的词牌构筑</h2>
+          <h2 class="text-xl sm:text-2xl font-black text-white mt-1">强化你的词牌构筑与元素镀层</h2>
         </div>
         <div class="flex items-center gap-3">
           <div class="bg-[#1e1505] border border-amber-400/50 rounded-xl px-3.5 py-1.5 text-amber-300 font-mono-num font-black text-base">
             💰 <span id="shop-coins">0</span>
           </div>
-          <button onclick="rerollShop()" id="btn-reroll-shop" class="px-3.5 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-400/50 text-purple-200 text-xs font-extrabold transition">
+          <button id="btn-reroll-shop" type="button" class="px-3.5 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-400/50 text-purple-200 text-xs font-extrabold transition">
             🔄 刷新 ($2)
           </button>
         </div>
       </div>
 
-      <!-- Shop Items Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 my-4" id="shop-items-grid">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 my-4"></div>
 
-      <!-- Bottom Next Stage Bar -->
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-800">
-        <p class="text-xs text-slate-400">
-          💡 提示：每关剩余出牌次数将自动转化为额外金币利息！
-        </p>
-        <button onclick="proceedToNextBlind()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-sm tracking-wider shadow-[0_0_20px_rgba(0,255,157,0.4)] hover:brightness-110 transition">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-5 pt-4 mt-2 border-t border-white/10">
+        <p class="flex-1 min-w-0 text-xs text-slate-300/80 leading-relaxed text-center sm:text-left">💡 镀层喷雾可永久强化词牌，剩余出牌次数将自动折算金币利息。</p>
+        <button id="btn-next-blind" type="button" class="w-full sm:w-auto shrink-0 whitespace-nowrap px-7 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-sm tracking-wider shadow-[0_0_20px_rgba(0,255,157,0.4)] hover:brightness-110 transition">
           进入下一盲注关卡 ➔
         </button>
       </div>
@@ -511,52 +282,45 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 3: GRIMOIRE / DECK & JOKER INSPECTOR MODAL
+       MODAL 3: 4-TAB GRIMOIRE MODAL
        ===================================================================== -->
   <div id="grimoire-modal" class="fixed inset-0 z-50 bg-[#05020d]/92 hidden flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-4xl bg-[#0e0722] border-2 border-purple-400/60 rounded-3xl p-4 sm:p-6 max-h-[88vh] flex flex-col shadow-[0_0_50px_rgba(184,41,255,0.3)]">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <div>
-          <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-            📖 霓虹词典与熟练度图鉴
-          </h2>
-          <p class="text-xs text-slate-400 mt-0.5">每次出牌答对都会提升对应词牌等级（Lv.1 → Lv.5 宗师），解锁更高基础筹码！</p>
+          <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">📖 霓虹词典与构筑图鉴</h2>
+          <p class="text-xs text-slate-400 mt-0.5">查询牌型与镀层、词库熟练度进度、小丑图鉴及错题悬赏本</p>
         </div>
-        <button onclick="closeGrimoire()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+        <button id="btn-close-grimoire" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
       </div>
 
-      <!-- Combo Rules Quick Cheat Sheet -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 my-3 text-[11px]">
-        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2">
-          <div class="font-black text-cyan-300">词义单张</div>
-          <div class="text-slate-400">基础 ×1.5 倍率</div>
-        </div>
-        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2">
-          <div class="font-black text-cyan-300">头韵双连</div>
-          <div class="text-slate-400">2张同首字母 ×2.5</div>
-        </div>
-        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2">
-          <div class="font-black text-purple-300">词性三连</div>
-          <div class="text-slate-400">3张同词性 ×3.5</div>
-        </div>
-        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2">
-          <div class="font-black text-purple-300">音节共振</div>
-          <div class="text-slate-400">3+张同音节数 ×4.0</div>
-        </div>
-        <div class="bg-slate-900/90 border border-amber-400/50 rounded-xl p-2">
-          <div class="font-black text-amber-300">词缀同源</div>
-          <div class="text-slate-400">同前后缀 ×5.0</div>
-        </div>
-        <div class="bg-slate-900/90 border border-pink-500/50 rounded-xl p-2">
-          <div class="font-black text-pink-400">词阶顺子</div>
-          <div class="text-slate-400">Lv.1~5各一张 ×7.5</div>
+      <!-- 4 Navigation Tabs -->
+      <div class="flex flex-wrap gap-2 my-3">
+        <button id="grimoire-tab-deck" type="button">📚 当前词库</button>
+        <button id="grimoire-tab-bounty" type="button" class="flex items-center gap-1.5">
+          🎯 错题悬赏本
+          <span id="grimoire-bounty-badge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-mono-num">0</span>
+        </button>
+        <button id="grimoire-tab-jokers" type="button">🃏 小丑与消耗品</button>
+        <button id="grimoire-tab-rules" type="button">⚡ 牌型与镀层</button>
+      </div>
+
+      <!-- Search & Filter Bar (Deck Tab) -->
+      <div id="grimoire-controls" class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <input id="grimoire-search" type="text" placeholder="搜索英文单词或中文释义..."
+          class="flex-1 min-w-[180px] bg-[#080414] border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none" />
+        <div class="flex flex-wrap gap-1">
+          <button type="button" data-grimoire-filter="all" class="px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-200 text-[11px] font-black">全部</button>
+          <button type="button" data-grimoire-filter="1" class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-400 text-[11px] font-bold">Lv.1</button>
+          <button type="button" data-grimoire-filter="2" class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-400 text-[11px] font-bold">Lv.2</button>
+          <button type="button" data-grimoire-filter="3" class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-400 text-[11px] font-bold">Lv.3</button>
+          <button type="button" data-grimoire-filter="4" class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-400 text-[11px] font-bold">Lv.4</button>
+          <button type="button" data-grimoire-filter="5" class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-400 text-[11px] font-bold">Lv.5</button>
+          <button type="button" data-grimoire-filter="bounty" class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-400 text-[11px] font-bold">🎯悬赏</button>
         </div>
       </div>
 
-      <!-- Deck List -->
-      <div id="grimoire-list" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pr-1">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="grimoire-content" class="flex-1 overflow-y-auto pr-1"></div>
     </div>
   </div>
 
@@ -567,7 +331,7 @@
     <div class="w-full max-w-lg bg-[#0f0724] border-2 border-pink-500 rounded-3xl p-6 text-center shadow-[0_0_60px_rgba(255,0,85,0.35)]">
       <div id="endgame-emoji" class="text-5xl mb-3">💀</div>
       <h2 id="endgame-title" class="text-2xl sm:text-3xl font-black text-white mb-2">盲注挑战失败</h2>
-      <p id="endgame-subtitle" class="text-sm text-slate-300 mb-5">本局共掌握了 12 个核心词汇，最高单手得分 640 分！</p>
+      <p id="endgame-subtitle" class="text-sm text-slate-300 mb-5"></p>
 
       <div class="grid grid-cols-3 gap-2.5 bg-[#070312] border border-slate-800 rounded-2xl p-3 mb-5">
         <div>
@@ -576,15 +340,15 @@
         </div>
         <div>
           <div class="text-[10px] text-slate-400 font-bold">累计答对词数</div>
-          <div id="endgame-words" class="font-mono-num text-lg font-black text-emerald-300">14 词</div>
+          <div id="endgame-words" class="font-mono-num text-lg font-black text-emerald-300">0 词</div>
         </div>
         <div>
           <div class="text-[10px] text-slate-400 font-bold">本局总得分</div>
-          <div id="endgame-total-score" class="font-mono-num text-lg font-black text-amber-300">1,420</div>
+          <div id="endgame-total-score" class="font-mono-num text-lg font-black text-amber-300">0</div>
         </div>
       </div>
 
-      <button onclick="restartFullGame()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 text-slate-950 font-black text-base tracking-wider shadow-[0_0_25px_rgba(0,243,255,0.45)] hover:brightness-110 transition">
+      <button id="btn-restart-game" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 text-slate-950 font-black text-base tracking-wider shadow-[0_0_25px_rgba(0,243,255,0.45)] hover:brightness-110 transition">
         🔄 再开一局霓虹词场
       </button>
     </div>
@@ -597,79 +361,54 @@
     <div class="w-full max-w-4xl bg-[#0c061e] border-2 border-cyan-400/60 rounded-3xl p-4 sm:p-6 shadow-[0_0_60px_rgba(0,243,255,0.25)] my-auto max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <div>
-          <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-black tracking-wider">DECK STUDIO · 词书与试玩配置</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-black tracking-wider">DECK STUDIO · 每日 25 词上限（毕业随机定级）</span>
           <h2 class="text-lg sm:text-2xl font-black text-white mt-1">选择词书或开启极速试玩模式</h2>
         </div>
-        <button onclick="closeDeckLobby()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+        <button id="btn-close-lobby" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
       </div>
 
-      <!-- Mode Switch Tabs -->
-      <div class="flex gap-2 my-3 border-b border-slate-800 pb-3">
-        <button id="tab-trial-mode" onclick="switchLobbyTab('trial')" class="px-3.5 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-xs font-black transition">
-          ⚡ 试玩演示模式（推荐朋友体验）
+      <div class="flex flex-wrap gap-2 my-3 border-b border-slate-800 pb-3">
+        <button id="tab-trial-mode" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-xs font-black transition">
+          ⚡ 试玩演示模式
         </button>
-        <button id="tab-decks-mode" onclick="switchLobbyTab('decks')" class="px-3.5 py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-bold transition">
-          📚 精选词库（四级 / 雅思 / 考研）
+        <button id="tab-decks-mode" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-bold transition">
+          📚 精选词库（四级 150词 / 雅思）
         </button>
-        <button id="tab-custom-mode" onclick="switchLobbyTab('custom')" class="px-3.5 py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-bold transition">
+        <button id="tab-custom-mode" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-bold transition">
           ✍️ 自定义粘贴单词本
         </button>
       </div>
 
-      <!-- Panel A: Trial Demo Mode -->
       <div id="lobby-panel-trial" class="flex-1 overflow-y-auto space-y-4">
         <div class="bg-gradient-to-br from-emerald-950/60 to-cyan-950/60 border border-emerald-400/40 rounded-2xl p-4 sm:p-5">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <h3 class="text-base sm:text-lg font-black text-emerald-300 flex items-center gap-2">
-                ⚡ 3 分钟爽玩演示模式（已默认开启）
-              </h3>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-                专为分享给朋友体验设计！开局直接赠送 <span class="text-amber-300 font-bold">1 张稀有小丑牌 + 1 张荧光升阶笔</span>，精选 20 个高频核心词且内置多种熟练度等级（Lv.1~Lv.4），第一手就能凑出同源词缀与连击爆分！
-              </p>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4 text-xs">
-            <div class="bg-[#070312]/80 border border-emerald-500/30 rounded-xl p-3">
-              <div class="font-black text-emerald-300">🎁 开局自带小丑构筑</div>
-              <div class="text-slate-400 mt-1">无需熬过前两关，第一局直接体验倍率相乘的核爆快感</div>
-            </div>
-            <div class="bg-[#070312]/80 border border-cyan-500/30 rounded-xl p-3">
-              <div class="font-black text-cyan-300">🎯 易凑牌型发牌池</div>
-              <div class="text-slate-400 mt-1">词根词缀（pre-/re-/-tion）与同词性高度聚合，随手出大牌</div>
-            </div>
-            <div class="bg-[#070312]/80 border border-amber-500/30 rounded-xl p-3">
-              <div class="font-black text-amber-300">⚡ 紧凑三关体验</div>
-              <div class="text-slate-400 mt-1">小盲 300 → 大盲 750 → Boss 1600，3 分钟打通完整闭环</div>
-            </div>
-          </div>
-          <button onclick="launchTrialSession()" class="mt-4 w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-sm tracking-wider shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:brightness-110 transition">
+          <h3 class="text-base sm:text-lg font-black text-emerald-300 flex items-center gap-2">⚡ 3 分钟爽玩演示模式</h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+            开局直接赠送 <span class="text-amber-300 font-bold">1 张小丑牌 + 升阶笔 + 金箔镀膜剂</span>，且首张手牌自带全息镀层，答对 1 次立即升阶，第一手就能体验连击与镀层爆分！
+          </p>
+          <button id="btn-launch-trial" type="button" class="mt-4 w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-sm tracking-wider shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:brightness-110 transition">
             🚀 立即重开一局【试玩演示模式】
+          </button>
+          <button id="btn-launch-bounty-demo" type="button" class="mt-2.5 w-full py-3 rounded-2xl bg-gradient-to-r from-purple-500/35 to-fuchsia-500/35 hover:from-purple-500/50 hover:to-fuchsia-500/50 border border-purple-400/70 text-purple-100 font-black text-sm tracking-wider transition">
+            🔥 三阶诅咒 + 双遗物构筑试玩（1层猩红 / 2层暗紫 / 3层宿敌）
           </button>
         </div>
       </div>
 
-      <!-- Panel B: Built-in Preset Decks -->
       <div id="lobby-panel-decks" class="hidden flex-1 overflow-y-auto">
-        <div id="preset-decks-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="preset-decks-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- Panel C: Custom Word Importer -->
       <div id="lobby-panel-custom" class="hidden flex-1 overflow-y-auto space-y-3">
         <div class="bg-[#070312] border border-purple-500/30 rounded-2xl p-4">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-extrabold text-purple-300">每行输入一个单词（格式：英文单词 - 中文释义 - 词性）</span>
-            <button onclick="fillSampleCustomWords()" class="text-xs text-cyan-300 underline hover:text-cyan-200">填入示例词表</button>
+            <button id="btn-fill-sample-custom" type="button" class="text-xs text-cyan-300 underline hover:text-cyan-200">填入示例词表</button>
           </div>
           <textarea id="custom-words-textarea" rows="7"
-            placeholder="例如：&#10;resilient - 有弹性的；适应力强的 - adj.&#10;scrutinize - 仔细检查；审查 - v.&#10;ambiguous - 模棱两可的 - adj.&#10;..."
+            placeholder="例如：&#10;resilient - 有弹性的；适应力强的 - adj.&#10;scrutinize - 仔细检查；审查 - v."
             class="w-full bg-[#0e0722] border border-slate-700 focus:border-cyan-400 rounded-xl p-3 text-xs sm:text-sm font-mono-num text-slate-100 focus:outline-none"></textarea>
-          <p class="text-[11px] text-slate-400 mt-2">
-            💡 系统会自动识别音节数、首字母、前后缀并智能生成干扰项与例句（至少输入 8 个单词即可开局）。
-          </p>
-          <button onclick="importCustomDeckAndStart()" class="mt-3 w-full py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-sm tracking-wider shadow-[0_0_20px_rgba(184,41,255,0.4)] hover:brightness-110 transition">
+          <p class="text-[11px] text-slate-400 mt-2">💡 系统自动识别音节、首字母、词缀并生成干扰项（至少输入 8 个单词）。</p>
+          <button id="btn-import-custom" type="button" class="mt-3 w-full py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-sm tracking-wider shadow-[0_0_20px_rgba(184,41,255,0.4)] hover:brightness-110 transition">
             ✨ 生成专属词牌组并开始游戏
           </button>
         </div>
@@ -678,1395 +417,35 @@
   </div>
 
   <!-- =====================================================================
-       GAME ENGINE & SYNTHWAVE AUDIO SCRIPT
+       MODAL 6: STAGE CLEAR CASH OUT CEREMONY MODAL
        ===================================================================== -->
-  <script>
-    // =========================================================================
-    // 1. SYNTHWAVE WEB AUDIO ENGINE (Zero external mp3 dependencies)
-    // =========================================================================
-    let audioCtx = null;
-    let soundEnabled = true;
-
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔊' : '🔇';
-      if (soundEnabled) {
-        initAudio();
-        playTone(523.25, 'sine', 0.08, 0.15);
-      }
-    }
-
-    function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.18, delay = 0) {
-      if (!soundEnabled) return;
-      try {
-        initAudio();
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime + delay;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(gainVal, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
-      } catch (e) {}
-    }
-
-    function playCardSelectSound(selectedCount) {
-      const scale = [330, 392, 440, 523.25, 659.25];
-      const f = scale[Math.min(selectedCount, scale.length - 1)];
-      playTone(f, 'triangle', 0.09, 0.16);
-    }
-
-    function playCritChime(comboStep) {
-      const base = 440 * Math.pow(1.12, comboStep);
-      playTone(base, 'sine', 0.14, 0.2, 0);
-      playTone(base * 1.5, 'triangle', 0.22, 0.22, 0.05);
-    }
-
-    function playErrorBuzz() {
-      playTone(155, 'sawtooth', 0.22, 0.18, 0);
-      playTone(130, 'sawtooth', 0.25, 0.18, 0.08);
-    }
-
-    function playScoreExplosion(isMega) {
-      const notes = isMega ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [440, 554.37, 659.25, 880];
-      notes.forEach((n, idx) => {
-        playTone(n, 'triangle', 0.22, 0.2, idx * 0.055);
-      });
-    }
-
-    // =========================================================================
-    // 2. PARTICLE & SHOCKWAVE CANVAS ENGINE (With Idle Sleep for Mobile 60fps)
-    // =========================================================================
-    const fxCanvas = document.getElementById('fx-canvas');
-    const fxCtx = fxCanvas.getContext('2d');
-    let particles = [];
-    let shockwaves = [];
-    let fxAnimRunning = false;
-
-    function resizeFxCanvas() {
-      fxCanvas.width = window.innerWidth;
-      fxCanvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeFxCanvas);
-    resizeFxCanvas();
-
-    function spawnBurst(color = '#00f3ff', count = 24, withShockwave = false) {
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight * 0.45;
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const speed = 3 + Math.random() * 7;
-        particles.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.5,
-          size: 2.5 + Math.random() * 3.5,
-          color,
-          alpha: 1,
-          decay: 0.022 + Math.random() * 0.018
-        });
-      }
-      if (withShockwave) {
-        shockwaves.push({
-          x: cx,
-          y: cy,
-          radius: 18,
-          maxRadius: Math.min(window.innerWidth, window.innerHeight) * 0.46,
-          color,
-          alpha: 0.9
-        });
-      }
-      if (!fxAnimRunning) {
-        fxAnimRunning = true;
-        requestAnimationFrame(loopParticles);
-      }
-    }
-
-    function loopParticles() {
-      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-
-      for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const sw = shockwaves[i];
-        sw.radius += (sw.maxRadius - sw.radius) * 0.16 + 4;
-        sw.alpha -= 0.036;
-        if (sw.alpha <= 0) {
-          shockwaves.splice(i, 1);
-          continue;
-        }
-        fxCtx.save();
-        fxCtx.beginPath();
-        fxCtx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-        fxCtx.strokeStyle = sw.color;
-        fxCtx.lineWidth = 3.5 * sw.alpha;
-        fxCtx.globalAlpha = sw.alpha;
-        fxCtx.stroke();
-        fxCtx.restore();
-      }
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.16;
-        p.alpha -= p.decay;
-        if (p.alpha <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        fxCtx.save();
-        fxCtx.globalAlpha = p.alpha;
-        fxCtx.fillStyle = p.color;
-        fxCtx.beginPath();
-        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        fxCtx.fill();
-        fxCtx.restore();
-      }
-
-      if (particles.length > 0 || shockwaves.length > 0) {
-        requestAnimationFrame(loopParticles);
-      } else {
-        fxAnimRunning = false;
-      }
-    }
-
-    function triggerScreenFlash() {
-      const flash = document.createElement('div');
-      flash.className = 'crit-flash-overlay';
-      document.body.appendChild(flash);
-      setTimeout(() => flash.remove(), 460);
-    }
-
-    function popScoreBoxes() {
-      const chipsBox = document.getElementById('preview-chips-box');
-      const multBox = document.getElementById('preview-mult-box');
-      [chipsBox, multBox].forEach(el => {
-        if (!el) return;
-        el.classList.remove('num-pop');
-        void el.offsetWidth;
-        el.classList.add('num-pop');
-      });
-    }
-
-    function showToast(msg, color = '#00f3ff') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = 'px-3.5 py-1.5 rounded-full bg-[#0d0720]/95 border text-xs font-extrabold shadow-lg transition-all duration-300';
-      el.style.borderColor = color;
-      el.style.color = color;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-10px)';
-        setTimeout(() => el.remove(), 300);
-      }, 1700);
-    }
-
-    function showFloatBanner(text, color = '#ffd700') {
-      const el = document.createElement('div');
-      el.className = 'fixed left-1/2 top-1/2 z-50 pointer-events-none font-mono-num text-2xl sm:text-4xl font-black float-banner whitespace-nowrap';
-      el.style.color = color;
-      el.style.textShadow = `0 0 20px ${color}, 0 4px 12px rgba(0,0,0,0.9)`;
-      el.textContent = text;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 1250);
-    }
-
-    // =========================================================================
-    // 3. VOCABULARY DECKS, JOKERS & CONSUMABLES DATA
-    // =========================================================================
-    const PRESET_DECKS = {
-      trial: {
-        id: 'trial',
-        name: '试玩演示模式',
-        tag: '⚡ 3分钟爽玩推荐',
-        desc: '精选大众高频同源词缀词库（re-/pre-/-tion/-er），开局自带稀有小丑牌，人人都能秒连击爆分！',
-        words: [
-          { word: 'return', phonetic: '/rɪˈtɜːrn/', pos: 'v.', syllables: 2, affix: 're-', meaning: '返回；归还', distractors: ['重复；重说', '记住；想起', '拒绝；回绝'], sentence: 'Please ______ the library books before the due date.', tier: 1 },
-          { word: 'repeat', phonetic: '/rɪˈpiːt/', pos: 'v.', syllables: 2, affix: 're-', meaning: '重复；重做', distractors: ['修理；修补', '报告；汇报', '替换；取代'], sentence: 'Could you please ______ that question a little more slowly?', tier: 1 },
-          { word: 'review', phonetic: '/rɪˈvjuː/', pos: 'v.', syllables: 2, affix: 're-', meaning: '复习；回顾；评论', distractors: ['移除；去掉', '揭示；透露', '恢复；康复'], sentence: 'It is a great habit to ______ new words before going to sleep.', tier: 2 },
-          { word: 'remind', phonetic: '/rɪˈmaɪnd/', pos: 'v.', syllables: 2, affix: 're-', meaning: '提醒；使想起', distractors: ['保持；剩余', '放松；休息', '回应；回答'], sentence: 'This song always ______ me of our summer trip.', tier: 2 },
-          { word: 'prepare', phonetic: '/prɪˈper/', pos: 'v.', syllables: 2, affix: 'pre-', meaning: '准备；预备', distractors: ['假装；装作', '偏爱；更喜欢', '保护；守卫'], sentence: 'We need to ______ well for tomorrow’s presentation.', tier: 1 },
-          { word: 'preview', phonetic: '/ˈpriːvjuː/', pos: 'v.', syllables: 2, affix: 'pre-', meaning: '预览；预告；预习', distractors: ['阻止；预防', '提供；供应', '证明；证实'], sentence: 'You can ______ the first chapter of the book for free.', tier: 2 },
-          { word: 'prevent', phonetic: '/prɪˈvent/', pos: 'v.', syllables: 2, affix: 'pre-', meaning: '预防；阻止；防止', distractors: ['预测；预言', '呈现；赠送', '按压；催促'], sentence: 'Wearing a helmet helps ______ serious head injuries.', tier: 2 },
-          { word: 'present', phonetic: '/ˈpreznt/', pos: 'n.', syllables: 2, affix: 'pre-', meaning: '礼物；现在', distractors: ['总统；校长', '压力；压强', '价格；代价'], sentence: 'She wrapped the birthday ______ in shiny golden paper.', tier: 1 },
-          { word: 'action', phonetic: '/ˈækʃn/', pos: 'n.', syllables: 2, affix: '-tion', meaning: '行动；动作；情节', distractors: ['演员；男演员', '活动；活跃', '注意；注意力'], sentence: 'Quick ______ saved the team from missing the deadline.', tier: 1 },
-          { word: 'option', phonetic: '/ˈɑːpʃn/', pos: 'n.', syllables: 2, affix: '-tion', meaning: '选项；选择权', distractors: ['观点；意见', '操作；手术', '机会；时机'], sentence: 'Going by subway is the fastest ______ during rush hour.', tier: 2 },
-          { word: 'station', phonetic: '/ˈsteɪʃn/', pos: 'n.', syllables: 2, affix: '-tion', meaning: '车站；站；台', distractors: ['状态；国家', '雕像；塑像', '标准；水准'], sentence: 'Let’s meet at the central train ______ at nine o’clock.', tier: 1 },
-          { word: 'question', phonetic: '/ˈkwestʃən/', pos: 'n.', syllables: 2, affix: '-tion', meaning: '问题；疑问', distractors: ['质量；品质', '四分之一；一刻钟', '安静；平静'], sentence: 'That is a very clever ______ that nobody expected.', tier: 1 },
-          { word: 'player', phonetic: '/ˈpleɪər/', pos: 'n.', syllables: 2, affix: '-er', meaning: '玩家；选手；演奏者', distractors: ['祈祷；祈祷者', '计划；规划师', '盘子；碟子'], sentence: 'Every ______ in the tournament gave their best performance.', tier: 1 },
-          { word: 'leader', phonetic: '/ˈliːdər/', pos: 'n.', syllables: 2, affix: '-er', meaning: '领导者；领袖', distractors: ['读者；读物', '学习者；初学者', '梯子；阶梯'], sentence: 'A good ______ always listens carefully to the whole team.', tier: 2 },
-          { word: 'speaker', phonetic: '/ˈspiːkər/', pos: 'n.', syllables: 2, affix: '-er', meaning: '演讲者；扬声器', distractors: ['作家；作者', '工人；职员', '老师；教师'], sentence: 'The keynote ______ inspired everyone in the hall.', tier: 2 },
-          { word: 'worker', phonetic: '/ˈwɜːrkər/', pos: 'n.', syllables: 2, affix: '-er', meaning: '工人；工作者', distractors: ['奇迹；奇观', '世界；地球', '作家；作者'], sentence: 'Every social ______ plays a vital role in the community.', tier: 1 },
-          { word: 'focus', phonetic: '/ˈfoʊkəs/', pos: 'v.', syllables: 2, affix: 'fo-', meaning: '专注；聚焦', distractors: ['忘记；遗忘', '跟随；遵循', '强迫；迫使'], sentence: 'Turn off phone notifications to ______ on your study.', tier: 2 },
-          { word: 'energy', phonetic: '/ˈenərdʒi/', pos: 'n.', syllables: 3, affix: 'en-', meaning: '能量；精力；活力', distractors: ['敌人；仇敌', '引擎；发动机', '入口；进入'], sentence: 'Solar panels turn sunlight directly into clean ______.', tier: 2 },
-          { word: 'victory', phonetic: '/ˈvɪktəri/', pos: 'n.', syllables: 3, affix: 'vic-', meaning: '胜利；成功', distractors: ['受害者；牺牲品', '游客；访客', '村庄；乡村'], sentence: 'The crowd cheered loudly to celebrate their final ______.', tier: 3 },
-          { word: 'legend', phonetic: '/ˈledʒənd/', pos: 'n.', syllables: 2, affix: 'leg-', meaning: '传奇；传说', distractors: ['课程；教训', '柠檬；柠檬色', '长度；长短'], sentence: 'He became a true ______ in the history of esports.', tier: 3 }
-        ]
-      },
-      cet4: {
-        id: 'cet4',
-        name: '大学英语四级核心词',
-        tag: '📘 CET-4 必考高频',
-        desc: '精选四级真题高频核心词汇，覆盖阅读与听力高频考点，稳步进阶！',
-        words: [
-          { word: 'abandon', phonetic: '/əˈbændən/', pos: 'v.', syllables: 3, affix: 'a-', meaning: '放弃；抛弃', distractors: ['吸收；吸引', '废除；取消', '陪伴；伴随'], sentence: 'Never ______ your dreams just because the path looks steep.', tier: 1 },
-          { word: 'abstract', phonetic: '/ˈæbstrækt/', pos: 'adj.', syllables: 2, affix: 'ab-', meaning: '抽象的；理论上的', distractors: ['荒谬的；可笑的', '丰富的；充裕的', '绝对的；纯粹的'], sentence: 'Mathematics often deals with highly ______ concepts.', tier: 1 },
-          { word: 'accelerate', phonetic: '/əkˈseləreɪt/', pos: 'v.', syllables: 4, affix: '-ate', meaning: '加速；促进', distractors: ['积累；积聚', ' ACCOMMODATE 容纳', '感激；欣赏'], sentence: 'Electric motors can ______ much faster than traditional engines.', tier: 2 },
-          { word: 'accomplish', phonetic: '/əˈkɑːmplɪʃ/', pos: 'v.', syllables: 3, affix: 'ac-', meaning: '完成；实现；达到', distractors: ['陪伴；伴奏', '承认；供认', '积累；堆积'], sentence: 'She managed to ______ the entire project ahead of schedule.', tier: 1 },
-          { word: 'acknowledge', phonetic: '/əkˈnɑːlɪdʒ/', pos: 'v.', syllables: 3, affix: 'ac-', meaning: '承认；致谢；确认收到', distractors: ['获得；学到', '指控；控告', '适应；改编'], sentence: 'It is important to ______ your mistakes and learn from them.', tier: 2 },
-          { word: 'acquire', phonetic: '/əˈkwaɪər/', pos: 'v.', syllables: 2, affix: 'ac-', meaning: '获得；学到；购得', distractors: ['需要；要求', '询问；打听', '钦佩；赞赏'], sentence: 'Children ______ their native language naturally through immersion.', tier: 1 },
-          { word: 'adapt', phonetic: '/əˈdæpt/', pos: 'v.', syllables: 2, affix: 'ad-', meaning: '适应；改编', distractors: ['收养；采纳', '调整；调节', '崇拜；爱慕'], sentence: 'Species must ______ to changing climates in order to survive.', tier: 1 },
-          { word: 'adequate', phonetic: '/ˈædɪkwət/', pos: 'adj.', syllables: 3, affix: '-ate', meaning: '足够的；适当的', distractors: ['优雅的；端庄的', '精确的；准确的', '敏锐的；剧烈的'], sentence: 'The shelter provided ______ food and water for the hikers.', tier: 2 },
-          { word: 'allocate', phonetic: '/ˈæləkeɪt/', pos: 'v.', syllables: 3, affix: '-ate', meaning: '分配；拨出', distractors: ['减轻；缓和', '提倡；拥护', '交替；轮流'], sentence: 'The city decided to ______ more funds to public parks.', tier: 2 },
-          { word: 'ambiguous', phonetic: '/æmˈbɪɡjuəs/', pos: 'adj.', syllables: 4, affix: '-ous', meaning: '模棱两可的；含糊不清的', distractors: ['雄心勃勃的', '宏伟的；壮丽的', '匿名的；无名的'], sentence: 'His reply was deliberately ______ so nobody knew his true stance.', tier: 3 },
-          { word: 'anticipate', phonetic: '/ænˈtɪsɪpeɪt/', pos: 'v.', syllables: 4, affix: '-ate', meaning: '预期；预料；期盼', distractors: ['参与；参加', '刺激；激励', '犹豫；踌躇'], sentence: 'We ______ a surge in online orders during the holiday weekend.', tier: 2 },
-          { word: 'apparent', phonetic: '/əˈpærənt/', pos: 'adj.', syllables: 3, affix: 'ap-', meaning: '显而易见的；表面上的', distractors: ['透明的；清澈的', '适当的；恰当的', '永久的；永恒的'], sentence: 'It soon became ______ that the old bridge needed immediate repair.', tier: 1 },
-          { word: 'appreciate', phonetic: '/əˈpriːʃieɪt/', pos: 'v.', syllables: 4, affix: '-ate', meaning: '感激；欣赏；理解', distractors: ['接近；靠近', '批准；赞成', '分配；指派'], sentence: 'I truly ______ your help during this busy week.', tier: 1 },
-          { word: 'artificial', phonetic: '/ˌɑːrtɪˈfɪʃl/', pos: 'adj.', syllables: 4, affix: '-al', meaning: '人工的；人造的；虚伪的', distractors: ['有益的；有利的', '官方的；正式的', '最初的；开始的'], sentence: '______ intelligence is transforming medical diagnosis.', tier: 1 },
-          { word: 'authentic', phonetic: '/ɔːˈθentɪk/', pos: 'adj.', syllables: 3, affix: '-ic', meaning: '真实的；正宗的；可信的', distractors: ['自动的；机械的', '巨大的；庞大的', '乐观的；积极的'], sentence: 'This tiny restaurant serves the most ______ Sichuan noodles in town.', tier: 2 },
-          { word: 'barrier', phonetic: '/ˈbæriər/', pos: 'n.', syllables: 3, affix: 'bar-', meaning: '障碍；屏障；关卡', distractors: ['载体；搬运工', '边界；边境', '负担；重担'], sentence: 'Language should never be a ______ to genuine friendship.', tier: 1 }
-        ]
-      },
-      ielts: {
-        id: 'ielts',
-        name: '雅思 / 考研高分进阶词',
-        tag: '🎓 IELTS 7.0+ 核心',
-        desc: '精选雅思阅读与写作替换高分词汇，提升学术英语硬实力！',
-        words: [
-          { word: 'mitigate', phonetic: '/ˈmɪtɪɡeɪt/', pos: 'v.', syllables: 3, affix: '-ate', meaning: '缓和；减轻；缓解', distractors: ['迁移；移居', '模仿；模拟', '操纵；操控'], sentence: 'Planting urban trees helps ______ the heat island effect.', tier: 2 },
-          { word: 'proliferate', phonetic: '/prəˈlɪfəreɪt/', pos: 'v.', syllables: 4, affix: 'pro-', meaning: '激增；迅速繁殖；扩散', distractors: ['繁荣；兴旺', '推迟；延期', '禁止；阻止'], sentence: 'Smartphones began to ______ rapidly in the early 2010s.', tier: 3 },
-          { word: 'ubiquitous', phonetic: '/juːˈbɪkwɪtəs/', pos: 'adj.', syllables: 4, affix: '-ous', meaning: '无处不在的；普遍存在的', distractors: ['模棱两可的', '自发的；无意识的', '同时发生的'], sentence: 'Coffee shops have become ______ on almost every city corner.', tier: 3 },
-          { word: 'scrutinize', phonetic: '/ˈskruːtənaɪz/', pos: 'v.', syllables: 3, affix: '-ize', meaning: '仔细检查；详细审查', distractors: ['批评；指责', '补贴；资助', '总结；概括'], sentence: 'Auditors will ______ every financial record before signing off.', tier: 2 },
-          { word: 'plausible', phonetic: '/ˈplɔːzəbl/', pos: 'adj.', syllables: 3, affix: '-ible', meaning: '貌似合理的；可信的', distractors: ['有形的；实际的', '易受影响的', '兼容的；合得来的'], sentence: 'Her explanation sounded completely ______ to the jury.', tier: 2 },
-          { word: 'deteriorate', phonetic: '/dɪˈtɪriəreɪt/', pos: 'v.', syllables: 5, affix: 'de-', meaning: '恶化；变坏；退化', distractors: ['决定；测定', '展示；演示', '偏离；背离'], sentence: 'Air quality can quickly ______ during dry winter months.', tier: 2 },
-          { word: 'catalyst', phonetic: '/ˈkætəlɪst/', pos: 'n.', syllables: 3, affix: 'cat-', meaning: '催化剂；促进因素', distractors: ['灾难；大祸', '类别；范畴', '目录；一览表'], sentence: 'The new subway line acted as a ______ for neighborhood renewal.', tier: 3 },
-          { word: 'pragmatic', phonetic: '/præɡˈmætɪk/', pos: 'adj.', syllables: 3, affix: '-ic', meaning: '务实的；实用主义的', distractors: ['戏剧性的；剧烈的', '系统的；有条理的', '悲观的；厌世的'], sentence: 'We need a ______ solution that works within our current budget.', tier: 2 },
-          { word: 'exacerbate', phonetic: '/ɪɡˈzæsərbeɪt/', pos: 'v.', syllables: 4, affix: 'ex-', meaning: '使恶化；加剧；激怒', distractors: ['夸大；夸张', '挖掘；发掘', '评估；评价'], sentence: 'Adding more lanes sometimes fails to solve and may ______ traffic.', tier: 3 },
-          { word: 'vindicate', phonetic: '/ˈvɪndɪkeɪt/', pos: 'v.', syllables: 3, affix: '-ate', meaning: '证明……清白；证实……正确', distractors: ['指示；表明', '侵犯；违背', '根除；消灭'], sentence: 'Later discoveries helped ______ the scientist’s bold theory.', tier: 3 },
-          { word: 'ephemeral', phonetic: '/ɪˈfemərəl/', pos: 'adj.', syllables: 4, affix: '-al', meaning: '短暂的；转瞬即逝的', distractors: ['永恒的；永久的', '外部的；表面的', '本质的；基本的'], sentence: 'Social media trends are notoriously ______.', tier: 2 },
-          { word: 'resilient', phonetic: '/rɪˈzɪliənt/', pos: 'adj.', syllables: 3, affix: 're-', meaning: '有弹性的；迅速恢复的', distractors: ['抗拒的；抵制的', '显著的；非凡的', '勉强的；不情愿的'], sentence: 'A ______ supply chain can withstand unexpected global shocks.', tier: 2 }
-        ]
-      }
-    };
-
-    const JOKER_POOL = [
-      { id: 'j_swift', name: '秒表幽灵', icon: '⏱️', rarity: '普通', cost: 4, desc: '每次触发【极速暴击 SWIFT CRIT】，额外 +1.2x 倍率！' },
-      { id: 'j_vowel', name: '元音狂热者', icon: '🅰️', rarity: '普通', cost: 4, desc: '打出的每张以元音 (A/E/I/O/U) 开头的词牌 +25 筹码。' },
-      { id: 'j_longword', name: '长词炼金术', icon: '📜', rarity: '稀有', cost: 5, desc: '每个 3 音节及以上的长词，额外提供 +35 筹码与 +0.5x 倍率。' },
-      { id: 'j_mastery', name: '宗师光环', icon: '👑', rarity: '稀有', cost: 6, desc: '手牌中每张 Lv.3 及以上的词牌，使最终倍率 +1.5x。' },
-      { id: 'j_combo', name: '连击永动机', icon: '🔥', rarity: '史诗', cost: 7, desc: '若本手牌全部词牌答对，总得分直接再乘以 ×1.5！' },
-      { id: 'j_allit', name: '头韵诗人', icon: '🪶', rarity: '普通', cost: 4, desc: '打出【头韵双连】或含同首字母牌时，额外 +3.0x 倍率。' }
-    ];
-
-    const CONSUMABLE_POOL = [
-      { id: 'c_upgrade', name: '荧光升阶笔', shortName: '升阶笔', icon: '🖍️', cost: 3, desc: '使当前选中的 1~2 张词牌熟练度直接 +1 级（最高 Lv.5）！' },
-      { id: 'c_gold', name: '点金词签', shortName: '点金签', icon: '🏷️', cost: 3, desc: '立即获得 $5 金币；若选中了 Lv.3+ 词牌，额外再得 $3！' },
-      { id: 'c_redraw', name: '洗牌怀表', shortName: '洗牌表', icon: '🧭', cost: 2, desc: '不消耗弃牌次数，立即免费重抽所有已选中的手牌！' }
-    ];
-
-    const BLIND_STAGES = [
-      { stage: 1, name: 'S1 · 小盲注', target: 300, reward: 4, bossRule: null },
-      { stage: 2, name: 'S1 · 大盲注', target: 750, reward: 5, bossRule: null },
-      { stage: 3, name: 'S1 · 词渊BOSS', target: 1600, reward: 8, bossRule: '【词缀封印】单张出牌基础倍率减半，请尽量凑 2 张以上组合！' },
-      { stage: 4, name: 'S2 · 小盲注', target: 3200, reward: 6, bossRule: null },
-      { stage: 5, name: 'S2 · 大盲注', target: 6000, reward: 7, bossRule: null },
-      { stage: 6, name: 'S2 · 终焉词王', target: 11000, reward: 12, bossRule: '【极速高压】所有答题阅读时间缩短 20%，答对暴击翻倍！' }
-    ];
-
-    // =========================================================================
-    // 4. GAME STATE & CORE LOGIC
-    // =========================================================================
-    let gameState = {
-      deckId: 'trial',
-      difficulty: 'normal',
-      blindIndex: 0,
-      score: 0,
-      totalRunScore: 0,
-      wordsMasteredCount: 0,
-      handsLeft: 4,
-      discardsLeft: 3,
-      coins: 6,
-      handSize: 7,
-      masterDeck: [],
-      drawPile: [],
-      hand: [],
-      selectedIds: [],
-      jokers: [],
-      consumables: []
-    };
-
-    let qteContext = null;
-    let qteRafId = null;
-    let qteTransitionTimer = null;
-    let shopItems = [];
-
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function getTierLabel(tier) {
-      const labels = {
-        1: 'Lv.1 初见',
-        2: 'Lv.2 熟悉',
-        3: 'Lv.3 掌握',
-        4: 'Lv.4 语境',
-        5: 'Lv.5 宗师'
-      };
-      return labels[tier] || 'Lv.1 初见';
-    }
-
-    function getCardBaseChips(card) {
-      const tierChips = { 1: 15, 2: 28, 3: 45, 4: 68, 5: 100 };
-      let chips = tierChips[card.tier] || 15;
-      if (card.syllables >= 3) chips += 8;
-      return chips;
-    }
-
-    function initGame(deckId = 'trial') {
-      clearQteTimers();
-      qteContext = null;
-      const deckObj = PRESET_DECKS[deckId] || PRESET_DECKS.trial;
-
-      gameState.deckId = deckObj.id;
-      gameState.blindIndex = 0;
-      gameState.score = 0;
-      gameState.totalRunScore = 0;
-      gameState.wordsMasteredCount = 0;
-      gameState.coins = deckObj.id === 'trial' ? 8 : 6;
-      gameState.selectedIds = [];
-      gameState.jokers = [];
-      gameState.consumables = [];
-
-      // Trial mode grants a starter Joker & Upgrade Pen so players immediately feel synergy
-      if (deckObj.id === 'trial') {
-        gameState.jokers.push({ ...JOKER_POOL[0] }); // 秒表幽灵
-        gameState.consumables.push({ ...CONSUMABLE_POOL[0] }); // 荧光升阶笔
-      }
-
-      const badgeEl = document.getElementById('active-deck-badge');
-      if (badgeEl) badgeEl.textContent = deckObj.name;
-
-      gameState.masterDeck = deckObj.words.map((w, idx) => ({
-        ...w,
-        uid: `${deckObj.id}_${idx}_${Math.random().toString(36).slice(2, 6)}`
-      }));
-
-      startBlind(0);
-    }
-
-    function startBlind(blindIdx) {
-      gameState.blindIndex = blindIdx;
-      gameState.score = 0;
-      gameState.handsLeft = 4;
-      gameState.discardsLeft = 3;
-      gameState.selectedIds = [];
-      gameState.drawPile = shuffleArray(gameState.masterDeck.map(c => ({ ...c })));
-      gameState.hand = [];
-
-      const blind = BLIND_STAGES[blindIdx] || BLIND_STAGES[0];
-      const bossBanner = document.getElementById('boss-banner');
-      if (bossBanner) {
-        if (blind.bossRule) {
-          bossBanner.classList.remove('hidden');
-          document.getElementById('boss-rule-text').textContent = blind.bossRule;
-        } else {
-          bossBanner.classList.add('hidden');
-        }
-      }
-
-      drawToFullHand();
-      renderAll();
-    }
-
-    function drawToFullHand() {
-      while (gameState.hand.length < gameState.handSize) {
-        if (gameState.drawPile.length === 0) {
-          const inHandUids = new Set(gameState.hand.map(c => c.uid));
-          const refill = gameState.masterDeck
-            .filter(c => !inHandUids.has(c.uid))
-            .map(c => ({ ...c }));
-          if (refill.length === 0) break;
-          gameState.drawPile = shuffleArray(refill);
-        }
-        const nextCard = gameState.drawPile.pop();
-        if (nextCard) gameState.hand.push(nextCard);
-      }
-    }
-
-    function clearQteTimers() {
-      if (qteRafId) {
-        cancelAnimationFrame(qteRafId);
-        qteRafId = null;
-      }
-      if (qteTransitionTimer) {
-        clearTimeout(qteTransitionTimer);
-        qteTransitionTimer = null;
-      }
-    }
-
-    function changeDifficulty(val) {
-      gameState.difficulty = val;
-      const blind = BLIND_STAGES[gameState.blindIndex];
-      const diffMult = val === 'casual' ? 0.75 : val === 'hard' ? 1.35 : 1.0;
-      document.getElementById('target-score').textContent = Math.round(blind.target * diffMult);
-      showToast(`已切换难度：${val === 'casual' ? '轻松入门' : val === 'hard' ? '地狱词王' : '霓虹牌手'}`);
-    }
-
-    // =========================================================================
-    // 5. POKER-WORD HAND EVALUATOR
-    // =========================================================================
-    function evaluateSelectedCombo(cards) {
-      if (!cards || cards.length === 0) {
-        return { name: '选择 1~5 张词牌出击', desc: '凑齐首字母、词性、音节、词缀或五阶顺子', chips: 0, mult: 0 };
-      }
-
-      let baseChips = cards.reduce((sum, c) => sum + getCardBaseChips(c), 0);
-      let baseMult = 1.5;
-      let comboName = '词义单张';
-      let comboDesc = '基础词汇出击';
-
-      const n = cards.length;
-      const initials = cards.map(c => c.word[0].toLowerCase());
-      const posList = cards.map(c => c.pos);
-      const syllablesList = cards.map(c => c.syllables);
-      const affixes = cards.map(c => c.affix).filter(Boolean);
-      const tiers = [...new Set(cards.map(c => c.tier))].sort((a, b) => a - b);
-
-      // Check 5-card Tier Straight (Lv.1..5)
-      if (n === 5 && tiers.length === 5) {
-        comboName = '👑 五阶词王顺子';
-        comboDesc = 'Lv.1 至 Lv.5 全阶齐聚！超高倍率爆发';
-        baseChips += 120;
-        baseMult = 7.5;
-      } else if (n >= 2 && affixes.length === n && new Set(affixes).size === 1) {
-        comboName = `🧬 同源词缀共振 (${affixes[0]})`;
-        comboDesc = `${n} 张共享相同词根/词缀，倍率暴涨！`;
-        baseChips += 60 * n;
-        baseMult = 4.0 + (n - 2) * 1.2;
-      } else if (n >= 3 && new Set(syllablesList).size === 1) {
-        comboName = `🎵 ${syllablesList[0]}音节韵律阵`;
-        comboDesc = `${n} 张完全相同的音节节奏！`;
-        baseChips += 45 * n;
-        baseMult = 3.8 + (n - 3) * 1.0;
-      } else if (n >= 3 && new Set(posList).size === 1) {
-        comboName = `📚 同词性方阵 (${posList[0]})`;
-        comboDesc = `${n} 张相同词性协同出击！`;
-        baseChips += 40 * n;
-        baseMult = 3.5 + (n - 3) * 0.8;
-      } else if (n >= 2 && new Set(initials).size === 1) {
-        comboName = `⚡ 头韵连击 (${initials[0].toUpperCase()}-)`;
-        comboDesc = `${n} 张相同首字母头韵共振！`;
-        baseChips += 30 * n;
-        baseMult = 2.5 + (n - 2) * 0.8;
-      } else if (n >= 2) {
-        // Check partial pairs
-        const freq = {};
-        initials.forEach(ch => freq[ch] = (freq[ch] || 0) + 1);
-        const maxSameInit = Math.max(...Object.values(freq));
-        if (maxSameInit >= 2) {
-          comboName = '✨ 混搭头韵组合';
-          comboDesc = `包含头韵对子与多词连击`;
-          baseChips += 20 * n;
-          baseMult = 2.2 + (n - 2) * 0.4;
-        } else {
-          comboName = `🔥 ${n}词连携出击`;
-          comboDesc = `连续答对 ${n} 张词牌即可全额结算`;
-          baseChips += 15 * n;
-          baseMult = 1.8 + (n - 1) * 0.35;
-        }
-      }
-
-      // Boss modifier check
-      const blind = BLIND_STAGES[gameState.blindIndex];
-      if (blind.stage === 3 && n === 1) {
-        baseMult = Math.max(1.0, +(baseMult * 0.5).toFixed(1));
-        comboDesc = '⚠️ BOSS封印：单张出牌倍率减半！';
-      }
-
-      // Preview Joker passive bonuses
-      gameState.jokers.forEach(j => {
-        if (j.id === 'j_vowel') {
-          const vCount = cards.filter(c => 'aeiou'.includes(c.word[0].toLowerCase())).length;
-          baseChips += vCount * 25;
-        }
-        if (j.id === 'j_longword') {
-          const lCount = cards.filter(c => c.syllables >= 3).length;
-          baseChips += lCount * 35;
-          baseMult += lCount * 0.5;
-        }
-        if (j.id === 'j_mastery') {
-          const mCount = cards.filter(c => c.tier >= 3).length;
-          baseMult += mCount * 1.5;
-        }
-        if (j.id === 'j_allit' && comboName.includes('头韵')) {
-          baseMult += 3.0;
-        }
-      });
-
-      return {
-        name: comboName,
-        desc: comboDesc,
-        chips: Math.round(baseChips),
-        mult: +baseMult.toFixed(1)
-      };
-    }
-
-    // =========================================================================
-    // 6. UI RENDERING
-    // =========================================================================
-    function renderAll() {
-      const blind = BLIND_STAGES[gameState.blindIndex];
-      const diffMult = gameState.difficulty === 'casual' ? 0.75 : gameState.difficulty === 'hard' ? 1.35 : 1.0;
-      const targetVal = Math.round(blind.target * diffMult);
-
-      document.getElementById('stage-badge').textContent = blind.name;
-      document.getElementById('current-score').textContent = gameState.score;
-      document.getElementById('target-score').textContent = targetVal;
-      document.getElementById('hands-left').textContent = gameState.handsLeft;
-      document.getElementById('discards-left').textContent = gameState.discardsLeft;
-      document.getElementById('coins-count').textContent = `$${gameState.coins}`;
-
-      const pct = Math.min(100, Math.round((gameState.score / Math.max(1, targetVal)) * 100));
-      document.getElementById('score-progress-bar').style.width = `${pct}%`;
-
-      renderJokers();
-      renderConsumables();
-      renderHand();
-      updateComboPreview();
-    }
-
-    function renderJokers() {
-      const container = document.getElementById('joker-slots');
-      document.getElementById('joker-count').textContent = `(${gameState.jokers.length}/4)`;
-      container.innerHTML = '';
-
-      for (let i = 0; i < 4; i++) {
-        const joker = gameState.jokers[i];
-        const slot = document.createElement('div');
-        if (joker) {
-          slot.className = 'bg-gradient-to-br from-purple-900/80 to-indigo-950/90 border border-purple-400/60 rounded-lg sm:rounded-xl p-1 sm:p-2 flex flex-col items-center justify-center text-center cursor-pointer hover:border-amber-300 transition relative group';
-          slot.title = `${joker.name}：${joker.desc}（点击出售 +$${Math.max(1, Math.floor(joker.cost / 2))}）`;
-          slot.onclick = () => sellJoker(i);
-          slot.innerHTML = `
-            <div class="text-base sm:text-xl leading-none">${joker.icon}</div>
-            <div class="text-[9px] sm:text-[11px] font-black text-purple-100 truncate w-full mt-0.5">${joker.name}</div>
-            <div class="hidden sm:block text-[9px] text-purple-300/80 line-clamp-1">${joker.desc}</div>
-          `;
-        } else {
-          slot.className = 'bg-[#070312]/70 border border-dashed border-purple-500/25 rounded-lg sm:rounded-xl flex items-center justify-center text-purple-500/30 text-xs font-bold';
-          slot.textContent = '+';
-        }
-        container.appendChild(slot);
-      }
-    }
-
-    function renderConsumables() {
-      const container = document.getElementById('consumable-slots');
-      document.getElementById('consumable-count').textContent = `(${gameState.consumables.length}/2)`;
-      container.innerHTML = '';
-
-      for (let i = 0; i < 2; i++) {
-        const item = gameState.consumables[i];
-        const slot = document.createElement('div');
-        if (item) {
-          slot.className = 'bg-gradient-to-br from-cyan-950/80 to-slate-900 border border-cyan-400/60 rounded-lg sm:rounded-xl p-1 sm:p-2 flex flex-col items-center justify-center text-center cursor-pointer hover:border-amber-300 transition';
-          slot.title = `${item.name}：${item.desc}`;
-          slot.onclick = () => useConsumable(i);
-          slot.innerHTML = `
-            <div class="text-base sm:text-xl leading-none">${item.icon}</div>
-            <div class="text-[9px] sm:text-[11px] font-black text-cyan-200 truncate w-full mt-0.5">${item.shortName || item.name}</div>
-          `;
-        } else {
-          slot.className = 'bg-[#070312]/70 border border-dashed border-cyan-500/25 rounded-lg sm:rounded-xl flex items-center justify-center text-cyan-500/30 text-xs font-bold';
-          slot.textContent = '+';
-        }
-        container.appendChild(slot);
-      }
-    }
-
-    function renderHand() {
-      const container = document.getElementById('hand-container');
-      document.getElementById('deck-remaining-pill').textContent = `${gameState.hand.length}/${gameState.handSize}`;
-      container.innerHTML = '';
-
-      gameState.hand.forEach(card => {
-        const isSelected = gameState.selectedIds.includes(card.uid);
-        const chips = getCardBaseChips(card);
-        const el = document.createElement('div');
-        el.dataset.cardUid = card.uid;
-        el.className = `word-card tier-${card.tier} ${isSelected ? 'selected' : ''} rounded-xl sm:rounded-2xl p-2 sm:p-3 flex flex-col justify-between h-full min-h-[108px] sm:min-h-[154px] select-none`;
-        el.onclick = () => toggleSelectCard(card.uid);
-
-        const dots = Array.from({ length: 5 }, (_, idx) =>
-          `<span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${idx < card.tier ? 'bg-cyan-300' : 'bg-slate-700'}"></span>`
-        ).join('');
-
-        el.innerHTML = `
-          <div class="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-bold">
-            <span class="px-1.5 py-0.5 rounded bg-black/40 text-slate-200 truncate">${getTierLabel(card.tier)}</span>
-            <span class="font-mono-num text-cyan-300 font-extrabold shrink-0">+${chips}</span>
-          </div>
-
-          <div class="my-auto text-center py-1">
-            <div class="text-[14px] sm:text-base font-black text-white tracking-tight break-all leading-tight">${card.word}</div>
-            <div class="text-[10px] sm:text-[11px] font-mono-num text-slate-400 mt-1 truncate">${card.phonetic}</div>
-          </div>
-
-          <div class="flex items-center justify-between pt-1 border-t border-white/10 text-[9px] sm:text-[10px]">
-            <span class="px-1.5 py-0.2 rounded bg-amber-400/15 text-amber-300 font-mono-num font-bold">${card.pos}</span>
-            <div class="flex items-center gap-0.5" title="${card.syllables} 音节">${dots}</div>
-          </div>
-        `;
-        container.appendChild(el);
-      });
-    }
-
-    function toggleSelectCard(uid) {
-      initAudio();
-      const idx = gameState.selectedIds.indexOf(uid);
-      if (idx >= 0) {
-        gameState.selectedIds.splice(idx, 1);
-        playTone(280, 'sine', 0.06, 0.12);
-      } else {
-        if (gameState.selectedIds.length >= 5) {
-          showToast('每次最多选择 5 张词牌！', '#ff007f');
-          return;
-        }
-        gameState.selectedIds.push(uid);
-        playCardSelectSound(gameState.selectedIds.length);
-      }
-      renderHand();
-      updateComboPreview();
-    }
-
-    function updateComboPreview() {
-      const selectedCards = gameState.hand.filter(c => gameState.selectedIds.includes(c.uid));
-      const combo = evaluateSelectedCombo(selectedCards);
-
-      document.getElementById('combo-name').textContent = combo.name;
-      document.getElementById('combo-desc').textContent = combo.desc;
-      document.getElementById('preview-chips').textContent = combo.chips;
-      document.getElementById('preview-mult').textContent = combo.mult;
-      document.getElementById('selected-count-badge').textContent = `(${selectedCards.length}/5)`;
-
-      const hasSel = selectedCards.length > 0;
-      document.getElementById('btn-play-hand').disabled = !hasSel || gameState.handsLeft <= 0;
-      document.getElementById('btn-discard-hand').disabled = !hasSel || gameState.discardsLeft <= 0;
-      document.getElementById('btn-hint-word').disabled = !hasSel;
-    }
-
-    function sortHandByTier() {
-      gameState.hand.sort((a, b) => b.tier - a.tier || a.word.localeCompare(b.word));
-      renderHand();
-    }
-
-    function sortHandByAlpha() {
-      gameState.hand.sort((a, b) => a.word.localeCompare(b.word));
-      renderHand();
-    }
-
-    function discardSelected() {
-      if (gameState.selectedIds.length === 0 || gameState.discardsLeft <= 0) return;
-      const selSet = new Set(gameState.selectedIds);
-      gameState.hand = gameState.hand.filter(c => !selSet.has(c.uid));
-      gameState.selectedIds = [];
-      gameState.discardsLeft -= 1;
-      drawToFullHand();
-      playTone(220, 'triangle', 0.12, 0.16);
-      renderAll();
-    }
-
-    function peekSelectedMeaning() {
-      const selectedCards = gameState.hand.filter(c => gameState.selectedIds.includes(c.uid));
-      if (selectedCards.length === 0) return;
-      const summary = selectedCards.map(c => `${c.word}: ${c.meaning}`).join(' ｜ ');
-      showToast(`💡 ${summary}`, '#ffd700');
-    }
-
-    function sellJoker(index) {
-      const joker = gameState.jokers[index];
-      if (!joker) return;
-      const refund = Math.max(1, Math.floor(joker.cost / 2));
-      gameState.coins += refund;
-      gameState.jokers.splice(index, 1);
-      playTone(660, 'sine', 0.12, 0.18);
-      showToast(`已出售【${joker.name}】，获得 +$${refund}`, '#ffd700');
-      renderAll();
-    }
-
-    function useConsumable(index) {
-      const item = gameState.consumables[index];
-      if (!item) return;
-      const selectedCards = gameState.hand.filter(c => gameState.selectedIds.includes(c.uid));
-
-      if (item.id === 'c_upgrade') {
-        if (selectedCards.length === 0 || selectedCards.length > 2) {
-          showToast('请先选中 1~2 张手牌再使用【荧光升阶笔】！', '#00f3ff');
-          return;
-        }
-        selectedCards.forEach(c => {
-          c.tier = Math.min(5, c.tier + 1);
-          const masterRef = gameState.masterDeck.find(m => m.uid === c.uid);
-          if (masterRef) masterRef.tier = c.tier;
-        });
-        gameState.consumables.splice(index, 1);
-        spawnBurst('#00ff9d', 22, true);
-        playScoreExplosion(false);
-        showToast(`✨ 选中的词牌已升阶！`, '#00ff9d');
-        renderAll();
-      } else if (item.id === 'c_gold') {
-        const bonus = selectedCards.some(c => c.tier >= 3) ? 8 : 5;
-        gameState.coins += bonus;
-        gameState.consumables.splice(index, 1);
-        spawnBurst('#ffd700', 20, false);
-        playTone(880, 'triangle', 0.18, 0.2);
-        showToast(`💰 点金成功，获得 +$${bonus} 金币！`, '#ffd700');
-        renderAll();
-      } else if (item.id === 'c_redraw') {
-        if (selectedCards.length === 0) {
-          showToast('请先选中要免费重抽的手牌！', '#00f3ff');
-          return;
-        }
-        const selSet = new Set(gameState.selectedIds);
-        gameState.hand = gameState.hand.filter(c => !selSet.has(c.uid));
-        gameState.selectedIds = [];
-        drawToFullHand();
-        gameState.consumables.splice(index, 1);
-        playTone(520, 'sine', 0.14, 0.18);
-        showToast('🧭 免费重抽完成！', '#00f3ff');
-        renderAll();
-      }
-    }
-
-    // =========================================================================
-    // 7. FEVER QTE COMBAT SYSTEM (Generous Sentence Reading Time!)
-    // =========================================================================
-    function initiatePlayHand() {
-      if (qteContext) return; // Prevent double-trigger while QTE is active
-      const selectedCards = gameState.hand.filter(c => gameState.selectedIds.includes(c.uid));
-      if (selectedCards.length === 0 || gameState.handsLeft <= 0) return;
-
-      initAudio();
-      clearQteTimers();
-      gameState.handsLeft -= 1;
-      const combo = evaluateSelectedCombo(selectedCards);
-
-      qteContext = {
-        playedCards: selectedCards,
-        currentIndex: 0,
-        chips: combo.chips,
-        mult: combo.mult,
-        correctCount: 0,
-        questionStartTime: 0,
-        durationMs: 6000,
-        critWindowSec: 3.0,
-        locked: false
-      };
-
-      document.getElementById('qte-modal').classList.remove('hidden');
-      renderNextQteQuestion();
-    }
-
-    function renderNextQteQuestion() {
-      if (!qteContext) return;
-      if (qteContext.currentIndex >= qteContext.playedCards.length) {
-        finalizePlayedHand();
-        return;
-      }
-
-      qteContext.locked = false;
-      const card = qteContext.playedCards[qteContext.currentIndex];
-      const total = qteContext.playedCards.length;
-
-      // Dynamic generous reading time:
-      // Lv.4 (Sentence cloze) & Lv.5 (Spelling) get 10.5s total / 5.5s Swift Crit!
-      // Normal vocabulary cards get 6.5s total / 3.2s Swift Crit!
-      const isLongSentenceOrSpell = card.tier >= 4;
-      const isBossSpeed = BLIND_STAGES[gameState.blindIndex].stage === 6;
-      const speedFactor = isBossSpeed ? 0.8 : 1.0;
-
-      qteContext.durationMs = (isLongSentenceOrSpell ? 10500 : 6500) * speedFactor;
-      qteContext.critWindowSec = +((isLongSentenceOrSpell ? 5.5 : 3.2) * speedFactor).toFixed(1);
-
-      document.getElementById('qte-progress-text').textContent = `${qteContext.currentIndex + 1} / ${total}`;
-      document.getElementById('qte-live-mult').textContent = `×${qteContext.mult.toFixed(1)}`;
-      document.getElementById('qte-crit-hint').textContent = `⚡ 前 ${qteContext.critWindowSec}s 内答对触发 SWIFT CRIT (+0.5x 倍率)`;
-      document.getElementById('qte-pos-tag').textContent = `${card.pos} / ${card.syllables} syllables`;
-
-      const feedbackEl = document.getElementById('qte-feedback-overlay');
-      feedbackEl.classList.add('hidden');
-
-      const wordDisplay = document.getElementById('qte-word-display');
-      const phoneticDisplay = document.getElementById('qte-phonetic-display');
-      const sentenceEl = document.getElementById('qte-context-sentence');
-      const optionsGrid = document.getElementById('qte-options-grid');
-      const spellingBox = document.getElementById('qte-spelling-box');
-
-      if (card.tier === 5) {
-        // Lv.5 Master Spelling Challenge
-        document.getElementById('qte-tier-badge').textContent = '👑 Lv.5 宗师 · 拼写考验';
-        wordDisplay.textContent = card.meaning;
-        phoneticDisplay.textContent = `${card.phonetic} (${card.word[0]}___${card.word.slice(-1)})`;
-        sentenceEl.classList.remove('hidden');
-        sentenceEl.textContent = card.sentence;
-        optionsGrid.classList.add('hidden');
-        spellingBox.classList.remove('hidden');
-        const input = document.getElementById('qte-spelling-input');
-        input.value = '';
-        setTimeout(() => input.focus(), 60);
-      } else if (card.tier === 4) {
-        // Lv.4 Context Sentence Cloze Challenge
-        document.getElementById('qte-tier-badge').textContent = '🔥 Lv.4 语境 · 长句完形';
-        wordDisplay.textContent = '语境选词填空';
-        phoneticDisplay.textContent = `释义提示：${card.meaning}`;
-        sentenceEl.classList.remove('hidden');
-        sentenceEl.textContent = card.sentence;
-        optionsGrid.classList.remove('hidden');
-        spellingBox.classList.add('hidden');
-
-        // Pick 3 other English words from deck as distractors
-        const poolWords = gameState.masterDeck
-          .filter(w => w.word !== card.word)
-          .map(w => w.word);
-        const otherWords = shuffleArray(poolWords).slice(0, 3);
-        const choices = shuffleArray([card.word, ...otherWords]);
-        renderQteChoiceButtons(choices, card.word, true);
-      } else {
-        // Lv.1 - Lv.3 Meaning Choice Challenge
-        document.getElementById('qte-tier-badge').textContent = `${getTierLabel(card.tier)} · 词义速判`;
-        wordDisplay.textContent = card.word;
-        phoneticDisplay.textContent = card.phonetic;
-        sentenceEl.classList.add('hidden');
-        optionsGrid.classList.remove('hidden');
-        spellingBox.classList.add('hidden');
-
-        const choices = shuffleArray([card.meaning, ...card.distractors.slice(0, 3)]);
-        renderQteChoiceButtons(choices, card.meaning, false);
-      }
-
-      startQteTimer();
-    }
-
-    function renderQteChoiceButtons(choices, correctAnswer, isEnglishOption) {
-      const grid = document.getElementById('qte-options-grid');
-      grid.innerHTML = '';
-      choices.forEach((optText, idx) => {
-        const btn = document.createElement('button');
-        btn.dataset.optValue = optText;
-        btn.className = `p-3 sm:p-3.5 rounded-2xl bg-[#150b30] hover:bg-cyan-950/80 border border-purple-400/40 hover:border-cyan-400 text-left transition flex items-center gap-2.5 active:scale-95`;
-        btn.onclick = () => handleQteAnswer(optText === correctAnswer, btn, correctAnswer);
-        btn.innerHTML = `
-          <span class="w-6 h-6 rounded-lg bg-purple-500/25 text-purple-200 font-mono-num text-xs font-black flex items-center justify-center shrink-0">${['A', 'B', 'C', 'D'][idx]}</span>
-          <span class="${isEnglishOption ? 'font-mono-num text-base font-extrabold text-cyan-200' : 'text-sm font-bold text-slate-100'}">${optText}</span>
-        `;
-        grid.appendChild(btn);
-      });
-    }
-
-    function advanceQteNext() {
-      if (!qteContext) return;
-      clearQteTimers();
-      qteContext.currentIndex += 1;
-      renderNextQteQuestion();
-    }
-
-    function submitSpellingAnswer() {
-      if (!qteContext || qteContext.locked) return;
-      const card = qteContext.playedCards[qteContext.currentIndex];
-      const val = document.getElementById('qte-spelling-input').value.trim().toLowerCase();
-      handleQteAnswer(val === card.word.toLowerCase(), null, card.word);
-    }
-
-    document.getElementById('qte-spelling-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') submitSpellingAnswer();
-    });
-
-    function startQteTimer() {
-      clearQteTimers();
-      qteContext.questionStartTime = performance.now();
-      const bar = document.getElementById('qte-timer-bar');
-
-      function tick(now) {
-        if (!qteContext || qteContext.locked) return;
-        const elapsed = now - qteContext.questionStartTime;
-        const pct = Math.max(0, 100 - (elapsed / qteContext.durationMs) * 100);
-        bar.style.width = `${pct}%`;
-        if (pct > 0) {
-          qteRafId = requestAnimationFrame(tick);
-        } else {
-          // Auto-resolve on timeout so the QTE modal NEVER freezes when time runs out!
-          handleQteAnswer(false, null, null, true);
-        }
-      }
-      qteRafId = requestAnimationFrame(tick);
-    }
-
-    function handleQteAnswer(isCorrect, clickedBtn, correctAnswer, isTimeout = false) {
-      if (!qteContext || qteContext.locked) return;
-      qteContext.locked = true;
-      clearQteTimers();
-
-      const card = qteContext.playedCards[qteContext.currentIndex];
-      const elapsedSec = (performance.now() - qteContext.questionStartTime) / 1000;
-      const feedbackEl = document.getElementById('qte-feedback-overlay');
-      feedbackEl.classList.remove('hidden');
-
-      if (isCorrect) {
-        qteContext.correctCount += 1;
-        gameState.wordsMasteredCount += 1;
-
-        const isSwift = elapsedSec <= qteContext.critWindowSec;
-        let multGain = 0.4;
-        if (isSwift) {
-          multGain += 0.5;
-          if (gameState.jokers.some(j => j.id === 'j_swift')) multGain += 1.2;
-        }
-        if (card.tier === 5) multGain += 1.5;
-
-        qteContext.mult = +(qteContext.mult + multGain).toFixed(1);
-        document.getElementById('qte-live-mult').textContent = `×${qteContext.mult.toFixed(1)}`;
-
-        // Level up word mastery!
-        if (card.tier < 5) {
-          card.tier += 1;
-          const masterRef = gameState.masterDeck.find(m => m.uid === card.uid);
-          if (masterRef) masterRef.tier = card.tier;
-        }
-
-        playCritChime(qteContext.correctCount);
-        spawnBurst(isSwift ? '#ffd700' : '#00ff9d', isSwift ? 22 : 12, isSwift);
-
-        feedbackEl.className = 'mt-3 rounded-xl p-2.5 text-center text-xs sm:text-sm font-black border border-emerald-400 bg-emerald-950/80 text-emerald-200';
-        feedbackEl.innerHTML = `${isSwift ? '⚡ SWIFT CRIT 极速暴击！' : '✅ 回答正确！'} +${multGain.toFixed(1)}x 倍率 · 升至 ${getTierLabel(card.tier)}`;
-
-        // Fast, snappy 420ms auto-advance on correct answer so combo flow feels effortless
-        qteTransitionTimer = setTimeout(() => {
-          advanceQteNext();
-        }, 420);
-      } else {
-        // Wrong answer or timeout: pause here so player can read the answer & sentence, then click Next!
-        qteContext.chips = Math.max(10, qteContext.chips - getCardBaseChips(card));
-        if (clickedBtn) {
-          clickedBtn.classList.add('!border-pink-500', '!bg-pink-950/90');
-        }
-        // Highlight the correct option button in green if present
-        if (correctAnswer) {
-          document.querySelectorAll('#qte-options-grid button').forEach(b => {
-            if (b.dataset.optValue === correctAnswer) {
-              b.classList.add('!border-emerald-400', '!bg-emerald-950/85');
-            }
-          });
-        }
-        playErrorBuzz();
-
-        feedbackEl.className = 'mt-3 rounded-2xl p-3.5 text-left text-xs sm:text-sm font-bold border-2 border-pink-500/80 bg-[#1a0818] text-pink-100 shadow-lg';
-        feedbackEl.innerHTML = `
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-pink-400 font-black">${isTimeout ? '⏰ 思考超时' : '❌ 记混啦'} · 正确答案如下：</span>
-            <span class="text-[11px] font-mono-num text-slate-400">${card.phonetic}</span>
-          </div>
-          <div class="text-base sm:text-lg font-black text-amber-300 mb-1">${card.word} — ${card.meaning}</div>
-          <div class="text-xs text-slate-200 bg-black/40 rounded-xl p-2.5 border border-white/10 leading-relaxed font-normal mb-3">
-            📖 ${card.sentence}
-          </div>
-          <button onclick="advanceQteNext()" class="w-full py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black text-xs sm:text-sm tracking-wider shadow-[0_0_16px_rgba(0,243,255,0.4)] hover:brightness-110 active:scale-95 transition">
-            记住了，进入下一题 ➔
-          </button>
-        `;
-      }
-    }
-
-    function finalizePlayedHand() {
-      document.getElementById('qte-modal').classList.add('hidden');
-      if (!qteContext) return;
-
-      const blind = BLIND_STAGES[gameState.blindIndex];
-      const diffMult = gameState.difficulty === 'casual' ? 0.75 : gameState.difficulty === 'hard' ? 1.35 : 1.0;
-      const targetVal = Math.round(blind.target * diffMult);
-
-      let finalChips = qteContext.chips;
-      let finalMult = qteContext.mult;
-
-      // Epic Joker: All cards answered correctly!
-      if (qteContext.correctCount === qteContext.playedCards.length && gameState.jokers.some(j => j.id === 'j_combo')) {
-        finalMult = +(finalMult * 1.5).toFixed(1);
-      }
-
-      const totalScore = Math.round(finalChips * finalMult);
-      gameState.score += totalScore;
-      gameState.totalRunScore += totalScore;
-
-      document.getElementById('preview-chips').textContent = finalChips;
-      document.getElementById('preview-mult').textContent = finalMult;
-
-      // Cascade scoring pop animation across played cards before drawing replacements
-      const playedUids = qteContext.playedCards.map(c => c.uid);
-      playedUids.forEach((uid, idx) => {
-        const el = document.querySelector(`[data-card-uid="${uid}"]`);
-        if (el) {
-          setTimeout(() => {
-            el.classList.add('card-scoring-pop');
-            playTone(520 + idx * 95, 'triangle', 0.09, 0.14);
-          }, idx * 55);
-        }
-      });
-
-      const isMegaHit = totalScore >= 280;
-      playScoreExplosion(isMegaHit);
-      spawnBurst(isMegaHit ? '#ffd700' : '#00f3ff', isMegaHit ? 34 : 20, true);
-      popScoreBoxes();
-      if (isMegaHit) {
-        triggerScreenFlash();
-        document.body.classList.add('shake-screen');
-        setTimeout(() => document.body.classList.remove('shake-screen'), 360);
-      }
-      showFloatBanner(`+${totalScore} PTS!`, isMegaHit ? '#ffd700' : '#00f3ff');
-
-      const playedSet = new Set(playedUids);
-      qteContext = null;
-
-      setTimeout(() => {
-        gameState.hand = gameState.hand.filter(c => !playedSet.has(c.uid));
-        gameState.selectedIds = [];
-        drawToFullHand();
-        renderAll();
-
-        if (gameState.score >= targetVal) {
-          setTimeout(() => handleBlindCleared(), 420);
-        } else if (gameState.handsLeft <= 0) {
-          setTimeout(() => triggerGameOver('手牌次数耗尽，未能达到本关目标分！'), 420);
-        }
-      }, Math.min(320, playedUids.length * 55 + 150));
-    }
-
-    // =========================================================================
-    // 8. SHOP, GRIMOIRE, LOBBY & ENDGAME FLOWS
-    // =========================================================================
-    function handleBlindCleared() {
-      const blind = BLIND_STAGES[gameState.blindIndex];
-      const handBonus = gameState.handsLeft * 1;
-      const totalGain = blind.reward + handBonus;
-      gameState.coins += totalGain;
-
-      playScoreExplosion(true);
-      spawnBurst('#ffd700', 36, true);
-      showToast(`🎉 盲注击破！赏金 +$${blind.reward}，余牌利息 +$${handBonus}`, '#ffd700');
-
-      if (gameState.blindIndex >= BLIND_STAGES.length - 1) {
-        triggerVictory();
-        return;
-      }
-
-      openShop();
-    }
-
-    function openShop() {
-      document.getElementById('shop-modal').classList.remove('hidden');
-      document.getElementById('shop-coins').textContent = gameState.coins;
-      generateShopItems();
-    }
-
-    function generateShopItems() {
-      const ownedIds = new Set(gameState.jokers.map(j => j.id));
-      const availJokers = shuffleArray(JOKER_POOL.filter(j => !ownedIds.has(j.id))).slice(0, 2);
-      const availCons = shuffleArray([...CONSUMABLE_POOL]).slice(0, 1);
-      shopItems = [
-        ...availJokers.map(j => ({ ...j, itemType: 'joker', sold: false })),
-        ...availCons.map(c => ({ ...c, itemType: 'consumable', sold: false }))
-      ];
-      renderShopGrid();
-    }
-
-    function renderShopGrid() {
-      document.getElementById('shop-coins').textContent = gameState.coins;
-      const grid = document.getElementById('shop-items-grid');
-      grid.innerHTML = '';
-
-      shopItems.forEach((item, idx) => {
-        const card = document.createElement('div');
-        card.className = `rounded-2xl p-4 border flex flex-col justify-between transition ${
-          item.sold
-            ? 'bg-slate-900/50 border-slate-800 opacity-45'
-            : 'bg-gradient-to-br from-[#170c36] to-[#0c0620] border-purple-400/50 hover:border-amber-300'
-        }`;
-        card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="px-2 py-0.5 rounded text-[10px] font-black ${item.itemType === 'joker' ? 'bg-purple-500/25 text-purple-200' : 'bg-cyan-500/25 text-cyan-200'}">
-                ${item.itemType === 'joker' ? `🃏 小丑牌 · ${item.rarity}` : '⚡ 消耗文具'}
-              </span>
-              <span class="font-mono-num text-sm font-black text-amber-300">$${item.cost}</span>
-            </div>
-            <div class="text-3xl my-2">${item.icon}</div>
-            <h3 class="text-base font-black text-white">${item.name}</h3>
-            <p class="text-xs text-slate-300 mt-1 leading-relaxed">${item.desc}</p>
-          </div>
-          <button onclick="buyShopItem(${idx})" ${item.sold ? 'disabled' : ''}
-            class="mt-4 w-full py-2.5 rounded-xl font-black text-xs tracking-wider transition ${
-              item.sold
-                ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                : 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 hover:brightness-110 active:scale-95'
-            }">
-            ${item.sold ? '已售罄' : `购买 ($${item.cost})`}
-          </button>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function buyShopItem(idx) {
-      const item = shopItems[idx];
-      if (!item || item.sold) return;
-      if (gameState.coins < item.cost) {
-        showToast('金币不足！', '#ff007f');
-        return;
-      }
-      if (item.itemType === 'joker' && gameState.jokers.length >= 4) {
-        showToast('小丑牌槽位已满 (4/4)，可先点击顶部小丑出售！', '#ff007f');
-        return;
-      }
-      if (item.itemType === 'consumable' && gameState.consumables.length >= 2) {
-        showToast('文具槽位已满 (2/2)！', '#ff007f');
-        return;
-      }
-
-      gameState.coins -= item.cost;
-      item.sold = true;
-      if (item.itemType === 'joker') {
-        gameState.jokers.push({ ...item });
-      } else {
-        gameState.consumables.push({ ...item });
-      }
-
-      playTone(784, 'triangle', 0.16, 0.2);
-      renderShopGrid();
-      renderAll();
-    }
-
-    function rerollShop() {
-      if (gameState.coins < 2) {
-        showToast('刷新需要 $2 金币！', '#ff007f');
-        return;
-      }
-      gameState.coins -= 2;
-      playTone(440, 'sine', 0.1, 0.15);
-      generateShopItems();
-      renderAll();
-    }
-
-    function proceedToNextBlind() {
-      document.getElementById('shop-modal').classList.add('hidden');
-      startBlind(gameState.blindIndex + 1);
-    }
-
-    function openGrimoire() {
-      document.getElementById('grimoire-modal').classList.remove('hidden');
-      const list = document.getElementById('grimoire-list');
-      list.innerHTML = '';
-
-      const sorted = [...gameState.masterDeck].sort((a, b) => b.tier - a.tier || a.word.localeCompare(b.word));
-      sorted.forEach(c => {
-        const item = document.createElement('div');
-        item.className = 'bg-[#080414] border border-slate-800 rounded-xl p-3 flex flex-col justify-between';
-        item.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="font-black text-white text-sm">${c.word} <span class="text-xs font-mono-num text-slate-400 font-normal">${c.phonetic}</span></span>
-            <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px] font-bold">${getTierLabel(c.tier)}</span>
-          </div>
-          <div class="text-xs text-amber-300 font-bold mt-1">${c.pos} ${c.meaning}</div>
-          <div class="text-[11px] text-slate-400 mt-1 line-clamp-2">${c.sentence}</div>
-        `;
-        list.appendChild(item);
-      });
-    }
-
-    function closeGrimoire() {
-      document.getElementById('grimoire-modal').classList.add('hidden');
-    }
-
-    function triggerGameOver(reason) {
-      const blind = BLIND_STAGES[gameState.blindIndex];
-      document.getElementById('endgame-emoji').textContent = '💀';
-      document.getElementById('endgame-title').textContent = '盲注挑战失败';
-      document.getElementById('endgame-subtitle').textContent = reason;
-      document.getElementById('endgame-stage').textContent = blind.name;
-      document.getElementById('endgame-words').textContent = `${gameState.wordsMasteredCount} 词`;
-      document.getElementById('endgame-total-score').textContent = gameState.totalRunScore.toLocaleString();
-      document.getElementById('endgame-modal').classList.remove('hidden');
-    }
-
-    function triggerVictory() {
-      document.getElementById('endgame-emoji').textContent = '👑';
-      document.getElementById('endgame-title').textContent = '霓虹词场·全盲注制霸！';
-      document.getElementById('endgame-subtitle').textContent = '恭喜你击败终焉词王，完成了本轮所有词牌构筑试炼！';
-      document.getElementById('endgame-stage').textContent = 'ALL CLEAR';
-      document.getElementById('endgame-words').textContent = `${gameState.wordsMasteredCount} 词`;
-      document.getElementById('endgame-total-score').textContent = gameState.totalRunScore.toLocaleString();
-      document.getElementById('endgame-modal').classList.remove('hidden');
-    }
-
-    function restartFullGame() {
-      document.getElementById('endgame-modal').classList.add('hidden');
-      initGame(gameState.deckId);
-    }
-
-    // =========================================================================
-    // 9. DECK LOBBY & CUSTOM VOCABULARY IMPORTER
-    // =========================================================================
-    function openDeckLobby() {
-      document.getElementById('lobby-modal').classList.remove('hidden');
-      renderPresetDecksGrid();
-    }
-
-    function closeDeckLobby() {
-      document.getElementById('lobby-modal').classList.add('hidden');
-    }
-
-    function switchLobbyTab(tab) {
-      const tabs = ['trial', 'decks', 'custom'];
-      tabs.forEach(t => {
-        const btn = document.getElementById(`tab-${t}-mode`);
-        const panel = document.getElementById(`lobby-panel-${t}`);
-        if (t === tab) {
-          btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-xs font-black transition';
-          panel.classList.remove('hidden');
-        } else {
-          btn.className = 'px-3.5 py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-bold transition';
-          panel.classList.add('hidden');
-        }
-      });
-    }
-
-    function launchTrialSession() {
-      closeDeckLobby();
-      initGame('trial');
-      showToast('⚡ 已开启【试玩演示模式】！', '#00ff9d');
-    }
-
-    function renderPresetDecksGrid() {
-      const grid = document.getElementById('preset-decks-grid');
-      grid.innerHTML = '';
-      Object.values(PRESET_DECKS).forEach(deck => {
-        const card = document.createElement('div');
-        card.className = 'bg-[#080414] border border-cyan-500/35 hover:border-cyan-300 rounded-2xl p-4 flex flex-col justify-between transition';
-        card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px] font-black">${deck.tag}</span>
-              <span class="font-mono-num text-xs text-slate-400">${deck.words.length} 词</span>
-            </div>
-            <h3 class="text-base font-black text-white">${deck.name}</h3>
-            <p class="text-xs text-slate-300 mt-1 leading-relaxed">${deck.desc}</p>
-          </div>
-          <button onclick="selectPresetDeck('${deck.id}')" class="mt-4 w-full py-2.5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400 text-cyan-200 font-black text-xs transition">
-            使用此词书开局
-          </button>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function selectPresetDeck(deckId) {
-      closeDeckLobby();
-      initGame(deckId);
-      showToast(`📚 已切换词书：${PRESET_DECKS[deckId].name}`, '#00f3ff');
-    }
-
-    function fillSampleCustomWords() {
-      document.getElementById('custom-words-textarea').value = [
-        'resilient - 有弹性的；适应力强的 - adj.',
-        'scrutinize - 仔细检查；详细审查 - v.',
-        'ambiguous - 模棱两可的；含糊的 - adj.',
-        'mitigate - 缓和；减轻 - v.',
-        'catalyst - 催化剂；促进因素 - n.',
-        'pragmatic - 务实的；实用主义的 - adj.',
-        'ubiquitous - 无处不在的 - adj.',
-        'ephemeral - 短暂的；转瞬即逝的 - adj.',
-        'consensus - 共识；一致意见 - n.',
-        'advocate - 提倡；拥护 - v.'
-      ].join('\n');
-    }
-
-    function estimateSyllables(word) {
-      const m = word.toLowerCase().match(/[aeiouy]{1,2}/g);
-      return m ? Math.max(1, m.length) : 1;
-    }
-
-    function importCustomDeckAndStart() {
-      const raw = document.getElementById('custom-words-textarea').value.trim();
-      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
-      if (lines.length < 8) {
-        showToast('请至少输入 8 个单词再生成牌组！', '#ff007f');
-        return;
-      }
-
-      const parsed = lines.map(line => {
-        const parts = line.split(/[-—:：]/).map(s => s.trim());
-        const word = (parts[0] || 'word').replace(/[^a-zA-Z-]/g, '');
-        const meaning = parts[1] || '自定义核心词汇';
-        const pos = parts[2] || 'v.';
-        return {
-          word,
-          phonetic: `/${word.toLowerCase()}/`,
-          pos,
-          syllables: estimateSyllables(word),
-          affix: word.length >= 4 ? word.slice(0, 2).toLowerCase() + '-' : '',
-          meaning,
-          distractors: [],
-          sentence: `The word "${word}" is essential in advanced English contexts.`,
-          tier: 1
-        };
-      });
-
-      // Populate distractors from other custom meanings
-      const allMeanings = parsed.map(p => p.meaning);
-      parsed.forEach((p, i) => {
-        const others = shuffleArray(allMeanings.filter((_, idx) => idx !== i)).slice(0, 3);
-        while (others.length < 3) others.push('其他干扰释义');
-        p.distractors = others;
-      });
-
-      PRESET_DECKS.custom = {
-        id: 'custom',
-        name: '我的自定义词本',
-        tag: '✍️ 自定义',
-        desc: '用户导入的专属词牌组',
-        words: parsed
-      };
-
-      closeDeckLobby();
-      initGame('custom');
-      showToast(`✨ 成功导入 ${parsed.length} 个自定义词牌！`, '#00ff9d');
-    }
-
-    // =========================================================================
-    // 10. BOOTSTRAP ON WINDOW LOAD
-    // =========================================================================
-    window.onload = function () {
-      initGame('trial');
-    };
-  </script>
+  <div id="cashout-modal" class="fixed inset-0 z-50 bg-[#05020d]/45 backdrop-blur-[2px] hidden flex items-center justify-center py-20 sm:py-24 px-3">
+    <div id="cashout-card-box" class="w-full max-w-[356px] sm:max-w-[392px] bg-gradient-to-b from-[#170c2e]/95 via-[#0e0720]/96 to-[#0a0518]/96 border border-amber-400/45 rounded-3xl p-4 sm:p-5 shadow-[0_18px_50px_rgba(0,0,0,0.68),0_0_34px_rgba(251,191,36,0.22)]">
+      <div class="flex items-start justify-between gap-2 pb-2">
+        <div>
+          <span id="cashout-stage-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400/18 text-amber-300 text-[10px] font-black tracking-wider">STAGE CLEAR</span>
+          <h2 class="text-lg sm:text-xl font-black text-white mt-1.5 tracking-wide">盲注击破 · 赏金入账</h2>
+        </div>
+        <div class="text-right shrink-0 bg-emerald-500/10 rounded-xl px-2.5 py-1.5">
+          <div class="text-[9px] text-emerald-300/75 font-bold uppercase tracking-wider">过关得分</div>
+          <div id="cashout-score-line" class="font-mono-num text-xs sm:text-sm font-black text-emerald-300">0 / 300</div>
+        </div>
+      </div>
+
+      <div id="cashout-rows" class="space-y-1.5 my-3 min-h-[68px]"></div>
+
+      <div class="bg-gradient-to-r from-amber-500/12 via-yellow-400/18 to-amber-500/12 rounded-2xl px-4 py-3 mb-3 text-center">
+        <div class="text-[10px] font-extrabold text-amber-200/80 uppercase tracking-widest mb-0.5">本关总入账赏金</div>
+        <div id="cashout-total-gain" class="font-mono-num text-4xl sm:text-5xl font-black tracking-tight text-amber-300 drop-shadow-[0_0_16px_rgba(251,191,36,0.55)]">+$0</div>
+      </div>
+
+      <button id="btn-cashout-collect" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 text-slate-950 font-black text-sm sm:text-base tracking-wider shadow-[0_0_24px_rgba(251,191,36,0.45)] hover:brightness-110 active:scale-95 transition">
+        💰 领赏并进入霓虹黑市 ➔
+      </button>
+      <p class="text-center text-[10px] text-slate-400/80 mt-2">点击任意处跳过动画或直接继续</p>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
