@@ -30,6 +30,9 @@ export function createDefaultSave() {
       soundEnabled: true,
       bgmEnabled: true,
       autoExpandNewWords: false,
+      tutorialCompleted: false,
+      tutorialCurseTipSeen: false,
+      tutorialShopTipSeen: false,
       difficulty: 'normal',
       activeDeckId: 'trial'
     },
@@ -173,6 +176,50 @@ export function getSelectedCardsOrdered() {
 export function initSettingsFromSave() {
   setSoundEnabled(saveData.settings.soundEnabled);
   setBgmEnabled(saveData.settings.bgmEnabled !== false);
+}
+
+export function isTutorialCompleted() {
+  if (saveData.settings.tutorialCompleted) return true;
+  // Veteran saves from prior versions with existing word or run history stay undisturbed
+  if ((saveData.stats?.totalCorrect || 0) > 0) return true;
+  if (saveData.wordProgress && Object.keys(saveData.wordProgress).length > 0) return true;
+  return false;
+}
+
+export function setTutorialCompleted(done = true, { markEventsToo = true } = {}) {
+  saveData.settings.tutorialCompleted = Boolean(done);
+  if (done && markEventsToo) {
+    saveData.settings.tutorialCurseTipSeen = true;
+    saveData.settings.tutorialShopTipSeen = true;
+  } else if (!done) {
+    saveData.settings.tutorialCurseTipSeen = false;
+    saveData.settings.tutorialShopTipSeen = false;
+  }
+  persistSaveData(saveData);
+}
+
+export function isCurseTipSeen() {
+  return Boolean(saveData.settings.tutorialCurseTipSeen);
+}
+
+export function markCurseTipSeen() {
+  saveData.settings.tutorialCurseTipSeen = true;
+  persistSaveData(saveData);
+}
+
+export function isShopTipSeen() {
+  return Boolean(saveData.settings.tutorialShopTipSeen);
+}
+
+export function markShopTipSeen() {
+  saveData.settings.tutorialShopTipSeen = true;
+  persistSaveData(saveData);
+}
+
+export function resetTutorialEventTips() {
+  saveData.settings.tutorialCurseTipSeen = false;
+  saveData.settings.tutorialShopTipSeen = false;
+  persistSaveData(saveData);
 }
 
 export function getTargetScoreForBlind(blindIndex = gameState.blindIndex, difficulty = gameState.difficulty) {

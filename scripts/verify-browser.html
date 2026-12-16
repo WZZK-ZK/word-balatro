@@ -72,8 +72,15 @@
       DAILY_WORD_CAP,
       applyPlanetCard,
       buildActiveRunDeck,
+      createDefaultSave,
       gameState,
-      moveJokerSlot
+      isCurseTipSeen,
+      isShopTipSeen,
+      isTutorialCompleted,
+      moveJokerSlot,
+      persistSaveData,
+      saveData,
+      setTutorialCompleted
     } from '../js/engine/state.js';
 
     const logs = [];
@@ -337,6 +344,36 @@
           assert(getSfxStatus().loadedCount === 0, 'unregisterSfxBuffer cleanly resets loadedCount to 0');
           try { await probeCtx.close(); } catch (_) {}
         }
+
+        // 11. Tutorial state defaults, veteran auto-detection & persistence helpers
+        const defSave = createDefaultSave();
+        assert(
+          defSave.settings.tutorialCompleted === false &&
+          defSave.settings.tutorialCurseTipSeen === false &&
+          defSave.settings.tutorialShopTipSeen === false,
+          'Default save initializes tutorialCompleted, tutorialCurseTipSeen, and tutorialShopTipSeen to false'
+        );
+        const prevSettings = { ...saveData.settings };
+        const prevTotalCorrect = saveData.stats.totalCorrect;
+        const prevWordProgress = { ...saveData.wordProgress };
+
+        saveData.settings.tutorialCompleted = false;
+        saveData.stats.totalCorrect = 0;
+        saveData.wordProgress = {};
+        assert(isTutorialCompleted() === false, 'Clean save with zero progress reports isTutorialCompleted() === false');
+
+        saveData.stats.totalCorrect = 5;
+        assert(isTutorialCompleted() === true, 'Veteran save with stats.totalCorrect > 0 auto-detects as tutorialCompleted');
+
+        saveData.stats.totalCorrect = 0;
+        setTutorialCompleted(true, { markEventsToo: true });
+        assert(isTutorialCompleted() === true && isCurseTipSeen() === true && isShopTipSeen() === true,
+          'Skipping tutorial marks main tutorial + Curse & Shop JIT tips completed');
+
+        saveData.settings = prevSettings;
+        saveData.stats.totalCorrect = prevTotalCorrect;
+        saveData.wordProgress = prevWordProgress;
+        persistSaveData(saveData);
 
         document.getElementById('out').className = 'pass';
         document.getElementById('out').textContent = logs.join('\n') + '\n\nALL PASSED (' + logs.length + ' checks)';

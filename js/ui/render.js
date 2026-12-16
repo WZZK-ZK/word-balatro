@@ -29,6 +29,7 @@ import {
   saveData
 } from '../engine/state.js';
 import { attachTooltip, hideTooltip, suppressDeskTooltipsFor } from './tooltip.js';
+import { syncTutorialHighlightsAfterRender } from './tutorial.js';
 import { getSfxStatus, playCardHoverTick } from '../engine/audio.js';
 import { clearSelectionSynergyArc, setNemesisAmbientActive, setSelectionSynergyArc } from './fx.js';
 
@@ -112,6 +113,17 @@ export function renderAll(handlers) {
         accent: '#00f3ff'
       };
     });
+  }
+
+  const quickrefBtn = document.getElementById('btn-open-quickref');
+  if (quickrefBtn && !quickrefBtn.dataset.tooltipBound) {
+    quickrefBtn.dataset.tooltipBound = '1';
+    attachTooltip(quickrefBtn, () => ({
+      title: '玩法速查 · 实战引导',
+      tag: '3 条口诀',
+      body: '随时查看 10 秒核心口诀，或一键重启新手实战引导。',
+      accent: '#e9c46a'
+    }));
   }
 
   renderDifficultyPills(handlers.onDifficultyChange);
@@ -510,6 +522,8 @@ export function renderHand(onToggleCard) {
       setTimeout(clearFly, 460 + delayMs);
     });
   }
+
+  syncTutorialHighlightsAfterRender();
 }
 
 export function updateComboPreview() {

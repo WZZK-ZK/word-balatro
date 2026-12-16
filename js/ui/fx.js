@@ -50,7 +50,7 @@ let isSettlementPlaying = false;
 let fxAnimRunning = false;
 let activeCleanup = null;
 
-const MODAL_IDS = ['qte-modal', 'shop-modal', 'cashout-modal', 'grimoire-modal', 'lobby-modal', 'endgame-modal'];
+const MODAL_IDS = ['qte-modal', 'shop-modal', 'cashout-modal', 'grimoire-modal', 'lobby-modal', 'endgame-modal', 'quickref-modal', 'tut-welcome-modal'];
 
 const vfxSpriteImages = {};
 const vfxTintedCache = new Map();

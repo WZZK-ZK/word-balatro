@@ -58,8 +58,14 @@ import {
   DAILY_WORD_CAP,
   applyPlanetCard,
   buildActiveRunDeck,
+  createDefaultSave,
   gameState,
-  moveJokerSlot
+  isCurseTipSeen,
+  isShopTipSeen,
+  isTutorialCompleted,
+  moveJokerSlot,
+  saveData,
+  setTutorialCompleted
 } from '../js/engine/state.js';
 
 // 1. Verify decks/cet4.json loading & normalization (150 entries)
@@ -188,5 +194,14 @@ assert.equal(getSfxStatus().totalSlots, 15);
 assert.equal(typeof preloadSfxSamples, 'function');
 assert.equal(typeof registerSfxBuffer, 'function');
 assert.equal(typeof unregisterSfxBuffer, 'function');
+assert.equal(createDefaultSave().settings.tutorialCompleted, false);
+assert.equal(createDefaultSave().settings.tutorialCurseTipSeen, false);
+assert.equal(createDefaultSave().settings.tutorialShopTipSeen, false);
+saveData.stats.totalCorrect = 3;
+assert.equal(isTutorialCompleted(), true);
+saveData.stats.totalCorrect = 0;
+setTutorialCompleted(true, { markEventsToo: true });
+assert.equal(isCurseTipSeen(), true);
+assert.equal(isShopTipSeen(), true);
 
 console.log('ALL SYSTEM UPGRADE VERIFY CHECKS PASSED!');

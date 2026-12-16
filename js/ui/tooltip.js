@@ -4,7 +4,7 @@
  * and auto-clears/blocks when modals, DOM card rebuilds, or Spotlight Settlement are active.
  */
 
-const MODAL_IDS = ['qte-modal', 'cashout-modal', 'endgame-modal', 'shop-modal', 'grimoire-modal', 'lobby-modal'];
+const MODAL_IDS = ['qte-modal', 'cashout-modal', 'endgame-modal', 'shop-modal', 'grimoire-modal', 'lobby-modal', 'quickref-modal', 'tut-welcome-modal'];
 
 let tooltipEl = null;
 let activeTarget = null;

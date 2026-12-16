@@ -70,6 +70,21 @@ import {
   updateComboPreview
 } from './ui/render.js';
 import { hideTooltip } from './ui/tooltip.js';
+import {
+  armAutoTutorialIfNeeded,
+  handleWelcomeSkip,
+  handleWelcomeStart,
+  maybeTriggerCurseEventTip,
+  notifyTutorialAction,
+  notifyTutorialCardToggle,
+  notifyTutorialHandSettled,
+  notifyTutorialPlayHand,
+  notifyTutorialSettlementStart,
+  notifyTutorialShopAction,
+  notifyTutorialShopOpened,
+  startManualTutorial,
+  syncTutorialHighlightsAfterRender
+} from './ui/tutorial.js';
 
 let qteContext = null;
 let qteRafId = null;
@@ -120,6 +135,7 @@ async function bootOrSwitchDeck(deckId, showWelcomeToast = false) {
   const { deckMeta, usedFallback } = await startNewGame(deckId);
   renderAll(uiHandlers);
   syncIdleBgmMode();
+  armAutoTutorialIfNeeded();
   if (showWelcomeToast) {
     const isCuratedSubset = gameState.fullDeck.length > gameState.masterDeck.length;
     showToast(
@@ -159,6 +175,7 @@ function handleToggleSelectCard(uid) {
   }
   renderHand(handleToggleSelectCard);
   updateComboPreview();
+  notifyTutorialCardToggle(gameState.selectedIds.length);
 }
 
 function handleSellJoker(index) {
@@ -203,6 +220,7 @@ function discardSelected() {
   if (isSettling || isDiscarding) return;
   if (gameState.selectedIds.length === 0 || gameState.discardsLeft <= 0) return;
   hideTooltip();
+  notifyTutorialAction('discard');
 
   const selIds = [...gameState.selectedIds];
   const selSet = new Set(selIds);
@@ -219,6 +237,7 @@ function discardSelected() {
     drawToFullHand();
     renderAll(uiHandlers);
     syncIdleBgmMode();
+    maybeTriggerCurseEventTip();
   };
 
   playDealShuffleSound();
@@ -236,6 +255,7 @@ function discardSelected() {
 }
 
 function peekSelectedMeaning() {
+  notifyTutorialAction('hint');
   const selectedCards = getSelectedCardsOrdered();
   if (selectedCards.length === 0) return;
   const summary = selectedCards.map(c => `${c.word}: ${c.meaning}`).join(' ｜ ');
@@ -246,12 +266,14 @@ function sortHandByTier() {
   gameState.hand.sort((a, b) => b.tier - a.tier || a.word.localeCompare(b.word));
   renderHand(handleToggleSelectCard);
   updateComboPreview();
+  notifyTutorialCardToggle(gameState.selectedIds.length);
 }
 
 function sortHandByAlpha() {
   gameState.hand.sort((a, b) => a.word.localeCompare(b.word));
   renderHand(handleToggleSelectCard);
   updateComboPreview();
+  notifyTutorialCardToggle(gameState.selectedIds.length);
 }
 
 // ============================================================================
@@ -266,6 +288,7 @@ function initiatePlayHand() {
   clearQteTimers();
   clearSelectionSynergyArc();
   hideTooltip();
+  notifyTutorialPlayHand();
   setBgmMode('qte');
   gameState.handsLeft -= 1;
 
@@ -573,6 +596,7 @@ function finalizePlayedHand() {
   };
 
   const blindMeta = BLIND_STAGES[gameState.blindIndex] || BLIND_STAGES[0];
+  notifyTutorialSettlementStart();
   runSettlementSequence(plan, {
     playedUids,
     preScore,
@@ -587,7 +611,9 @@ function finalizePlayedHand() {
       renderAll(uiHandlers);
       syncIdleBgmMode();
 
-      if (gameState.score >= targetVal) {
+      const cleared = gameState.score >= targetVal;
+      notifyTutorialHandSettled(cleared);
+      if (cleared) {
         setTimeout(() => handleBlindCleared(), 260);
       } else if (gameState.handsLeft <= 0) {
         setTimeout(() => triggerGameOver('手牌次数耗尽，未能达到本关目标分！'), 260);
@@ -753,6 +779,7 @@ function openShop() {
   generateShopItems();
   renderShopGrid(buyShopItem, { animateDeal: true });
   playShopRefreshFlip();
+  notifyTutorialShopOpened();
 }
 
 function buyShopItem(idx) {
@@ -799,6 +826,7 @@ function buyShopItem(idx) {
 
   renderShopGrid(buyShopItem);
   renderAll(uiHandlers);
+  notifyTutorialShopAction();
 
   if (item.itemType === 'joker') {
     const acquiredEl = document.querySelector(`[data-joker-index="${gameState.jokers.length - 1}"]`);
@@ -822,15 +850,18 @@ function rerollShop() {
 }
 
 function proceedToNextBlind() {
+  notifyTutorialShopAction();
   document.getElementById('shop-modal').classList.add('hidden');
   blindClearedStage = -1;
   startBlind(gameState.blindIndex + 1);
   renderAll(uiHandlers);
   syncIdleBgmMode();
+  armAutoTutorialIfNeeded();
 }
 
 function openGrimoire(tab = 'deck') {
   hideTooltip();
+  notifyTutorialAction('grimoire');
   setGrimoireState({ tab });
   document.getElementById('grimoire-modal').classList.remove('hidden');
   renderGrimoire(() => {
@@ -858,7 +889,7 @@ function triggerGameOver(reason) {
 
 function triggerVictory() {
   document.getElementById('endgame-emoji').textContent = '👑';
-  document.getElementById('endgame-title').textContent = '霓虹词场·全盲注制霸！';
+  document.getElementById('endgame-title').textContent = 'WORD BALATRO · 全盲注制霸！';
   document.getElementById('endgame-subtitle').textContent = '恭喜你击败终焉词王，完成了本轮所有词牌构筑试炼！';
   document.getElementById('endgame-stage').textContent = 'ALL CLEAR';
   document.getElementById('endgame-words').textContent = `${gameState.wordsMasteredCount} 词`;
@@ -868,6 +899,7 @@ function triggerVictory() {
 
 function openDeckLobby() {
   hideTooltip();
+  notifyTutorialAction('lobby');
   document.getElementById('lobby-modal').classList.remove('hidden');
   renderPresetDecksGrid(async (deckId) => {
     closeDeckLobby();
@@ -877,6 +909,17 @@ function openDeckLobby() {
 
 function closeDeckLobby() {
   document.getElementById('lobby-modal').classList.add('hidden');
+}
+
+function openQuickRefModal() {
+  hideTooltip();
+  document.getElementById('quickref-modal')?.classList.remove('hidden');
+  syncTutorialHighlightsAfterRender();
+}
+
+function closeQuickRefModal() {
+  document.getElementById('quickref-modal')?.classList.add('hidden');
+  syncTutorialHighlightsAfterRender();
 }
 
 function switchLobbyTab(tab) {
@@ -916,6 +959,27 @@ function wireStaticEvents() {
   document.getElementById('btn-close-lobby').onclick = closeDeckLobby;
   document.getElementById('btn-open-grimoire').onclick = () => openGrimoire('deck');
   document.getElementById('btn-close-grimoire').onclick = closeGrimoire;
+  document.getElementById('btn-open-quickref')?.addEventListener('click', openQuickRefModal);
+  document.getElementById('btn-close-quickref')?.addEventListener('click', closeQuickRefModal);
+  document.getElementById('btn-dismiss-quickref')?.addEventListener('click', closeQuickRefModal);
+  document.getElementById('btn-start-tutorial')?.addEventListener('click', () => {
+    closeQuickRefModal();
+    startManualTutorial();
+  });
+  const quickrefModal = document.getElementById('quickref-modal');
+  if (quickrefModal) {
+    quickrefModal.addEventListener('click', (e) => {
+      if (e.target === quickrefModal) closeQuickRefModal();
+    });
+  }
+  document.getElementById('btn-tut-welcome-start')?.addEventListener('click', handleWelcomeStart);
+  document.getElementById('btn-tut-welcome-skip')?.addEventListener('click', handleWelcomeSkip);
+  const welcomeModal = document.getElementById('tut-welcome-modal');
+  if (welcomeModal) {
+    welcomeModal.addEventListener('click', (e) => {
+      if (e.target === welcomeModal) handleWelcomeSkip();
+    });
+  }
   const bgmBtn = document.getElementById('bgm-toggle-btn');
   if (bgmBtn) {
     bgmBtn.onclick = () => {
